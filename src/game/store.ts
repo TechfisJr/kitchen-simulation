@@ -1,7 +1,7 @@
 import {create} from 'zustand';
 import {entities,logEvent,canPerform} from './registry';
 import {findPath,isWalkable,segmentWalkable,stepWalkable,approachCandidates,setDoorBlocked,setFridgeOpen,type Point} from './navigation';
-import {expand3,plan} from '../data/layout';
+import {expand3,plan,SPACE_MODE} from '../data/layout';
 type InteractionHooks={command:(kind:string)=>boolean;interrupt:()=>void;paused:(actor:string)=>boolean};
 let interactionHooks:InteractionHooks|null=null;
 export function setInteractionHooks(hooks:InteractionHooks){interactionHooks=hooks;}
@@ -16,8 +16,9 @@ interface GameState{
  moveTo:(destination:Point)=>boolean;approach:()=>void;moveDirect:(forward:number,strafe:number,dt:number,run?:boolean,facingYaw?:number)=>void;
  tick:(dt:number)=>void;toggleOpen:()=>void;toggleCarry:()=>void;cancel:()=>void;
 }
-// Both chefs start in the middle of the (widened) FOH aisle, between prep island and hot line.
-const initialChefs:ChefState[]=[{id:'chef-01',name:'Linh',position:[9.07,5.1],yaw:0,color:'#cf6b40',path:[],carrying:null,gait:0,speed:0},{id:'chef-02',name:'Minh',position:[10.42,5.1],yaw:Math.PI,color:'#478488',path:[],carrying:null,gait:0,speed:0}];
+// Both chefs start mid FOH aisle, between prep island and hot line (aisle centre differs per space mode).
+const AISLE_Y=SPACE_MODE==='drawing'?4.46:5.1;
+const initialChefs:ChefState[]=[{id:'chef-01',name:'Linh',position:[9.07,AISLE_Y],yaw:0,color:'#cf6b40',path:[],carrying:null,gait:0,speed:0},{id:'chef-02',name:'Minh',position:[10.42,AISLE_Y],yaw:Math.PI,color:'#478488',path:[],carrying:null,gait:0,speed:0}];
 const OVERVIEW:Point=[plan.room.width/2,plan.room.depth/2];
 
 /* ---------- Locomotion ----------

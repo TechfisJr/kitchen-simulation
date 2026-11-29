@@ -1,12 +1,13 @@
 import {addInteractionAssets} from '../interaction/content';
 import {setContentObstacles,insidePlan} from '../game/navigation';
 import {create} from 'zustand';
+import {LAYOUT_SIGNATURE} from '../data/layout';
 import {makeSeed} from './seed';
 import {validateContent,validateAssets} from './validate';
 import {entities,logEvent,setRuntimePolicy} from '../game/registry';
 import {useGame} from '../game/store';
 import type {ContentPack,ResolvedObject} from './schema';
-export const STORAGE_KEY='solavita.content.v3-wide';
+export const STORAGE_KEY='solavita.content.v4:'+LAYOUT_SIGNATURE;
 let initial=makeSeed(),startupErrors:string[]=[];
 try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);startupErrors=validateContent(parsed);if(!startupErrors.length)initial=parsed;}}catch(e){startupErrors=['Không thể nạp cấu hình đã lưu: '+String(e)];}
 initial=addInteractionAssets(initial);

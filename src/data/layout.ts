@@ -25,10 +25,31 @@ const original = source as unknown as FloorPlan;
  *  - x=14.3  dining room, east of the kitchen/beverage block                   (+0.50 m)
  * Partition walls that cross a strip are lengthened; other crossing items stay centred.
  */
-export const EXPANSION={
-  x:[{at:14.3,add:.5}],
-  y:[{at:2.36,add:.35},{at:4.33,add:.6}],
-} as const;
+const readStore=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
+const writeStore=(key:string,value:string|null)=>{try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{/* storage unavailable */}};
+
+/** 'drawing' = exact dimensions of the CAD drawing (use for measurement); 'expanded' = widened aisles (presentation). */
+export type SpaceMode='drawing'|'expanded';
+export const SPACE_MODE_KEY='solavita.space.mode';
+export const SPACE_MODE:SpaceMode=readStore(SPACE_MODE_KEY)==='drawing'?'drawing':'expanded';
+const STRIPS={x:[{at:14.3,add:.5}],y:[{at:2.36,add:.35},{at:4.33,add:.6}]};
+export const EXPANSION:{x:{at:number;add:number}[];y:{at:number;add:number}[]}=SPACE_MODE==='expanded'?STRIPS:{x:[],y:[]};
+
+/* ---------- Layout variants ----------
+ * A variant moves/rotates equipment. Moves are stored in drawing coordinates so a variant
+ * works in both space modes. Navigation is built once at load, so switching reloads the page. */
+export interface LayoutMove{x:number;y:number;rot:number}
+export interface LayoutVariant{id:string;name:string;moves:Record<string,LayoutMove>;created:string}
+export const VARIANTS_KEY='solavita.layout.variants',ACTIVE_VARIANT_KEY='solavita.layout.active';
+export function loadVariants():LayoutVariant[]{try{const list=JSON.parse(readStore(VARIANTS_KEY)||'[]');return Array.isArray(list)?list.filter(v=>v&&typeof v.id==='string'&&v.moves&&typeof v.moves==='object'):[];}catch{return [];}}
+export function saveVariants(list:LayoutVariant[]){writeStore(VARIANTS_KEY,JSON.stringify(list));}
+export const ACTIVE_VARIANT:LayoutVariant|null=loadVariants().find(v=>v.id===readStore(ACTIVE_VARIANT_KEY))||null;
+function hash(text:string){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+/** Identifies the geometry in use; persisted world state is keyed by it so positions never go stale. */
+export const LAYOUT_SIGNATURE=`${SPACE_MODE}:${ACTIVE_VARIANT?ACTIVE_VARIANT.id+'-'+hash(JSON.stringify(ACTIVE_VARIANT.moves)):'base'}`;
+export const LAYOUT_LABEL=`${ACTIVE_VARIANT?ACTIVE_VARIANT.name:'Bản vẽ gốc'} · ${SPACE_MODE==='drawing'?'kích thước bản vẽ':'đã giãn lối đi'}`;
+export function setSpaceMode(mode:SpaceMode){writeStore(SPACE_MODE_KEY,mode);location.reload();}
+export function activateVariant(id:string|null){writeStore(ACTIVE_VARIANT_KEY,id);location.reload();}
 const shift=(bands:readonly {at:number;add:number}[],v:number)=>{let r=v;for(const b of bands)if(v>b.at)r+=b.add;return r;};
 export const wx=(x:number)=>shift(EXPANSION.x,x);
 export const wy=(y:number)=>shift(EXPANSION.y,y);
@@ -57,10 +78,13 @@ function expandItem(it:PlanItem):PlanItem{
 // Centre is calibrated approximately from the drawing. Height is a presentation assumption.
 export const pdfAdditions:PlanItem[]=[{id:'pdf_flower_table',catalogKey:'round_decor_table',name:'Bàn hoa trang trí Ø0.95 m · PDF trang 2',x:8.6,y:8.05,w:.95,d:.95,h:.8,rot:0,fixed:true,mep:{source:'PDF page 2',positionAccuracy:'approximate',heightAssumed:true}}];
 const walls=original.room.walls.map(([x,y])=>expand(x,y));
+const moved=(it:PlanItem):PlanItem=>{const m=ACTIVE_VARIANT?.moves[it.id];return m?{...it,x:m.x,y:m.y,rot:m.rot}:it;};
+/** Unmodified drawing items (drawing coordinates), used by the layout editor. */
+export const sourceItems:PlanItem[]=[...original.items];
 export const plan:FloorPlan={
   ...original,
   room:{...original.room,walls,width:Math.max(...walls.map(p=>p[0])),depth:Math.max(...walls.map(p=>p[1]))},
-  items:[...original.items,...pdfAdditions].map(expandItem),
+  items:[...original.items,...pdfAdditions].map(moved).map(expandItem),
   flows:original.flows.map(f=>({...f,points:f.points.map(([x,y])=>expand(x,y))})),
 };
 export const SLICE = { minX: 0, maxX: plan.room.width, minY: 0, maxY: plan.room.depth } as const;

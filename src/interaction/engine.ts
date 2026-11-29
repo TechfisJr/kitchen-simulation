@@ -8,7 +8,8 @@ import {approachCandidates,findPath,isWalkable,setFridgeOpen,setDoorBlocked,setI
 import type {Vec3,Value} from '../content/schema';
 import type {Body,Relation,Profile,InteractionConfig,Request,Job,ActionEvent,Predicate,Composite,Status} from './types';
 import {seedConfig} from './config';
-export const CONFIG_KEY='solavita.interaction.v3',WORLD_KEY='solavita.world.v4-wide';
+import {LAYOUT_SIGNATURE} from '../data/layout';
+export const CONFIG_KEY='solavita.interaction.v3',WORLD_KEY='solavita.world.v5:'+LAYOUT_SIGNATURE;
 export const actorCapabilities=['manipulate','navigate','inspect'];
 export const terminal=(status:Status)=>['completed','failed','cancelled'].includes(status);
 export interface Processor {approach?:(j:Job,position:Point)=>boolean;validate:(j:Job)=>string|null;commit:(j:Job)=>void;}
