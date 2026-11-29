@@ -107,3 +107,7 @@
 .insights{display:grid;gap:5px}.insight{border-radius:10px;padding:8px 10px;background:#0d221e;border-left:3px solid #8fb79a}.insight strong{display:block;font-size:12px;color:#f0ecdd}.insight span{display:block;font-size:11px;color:#b5c6b3;line-height:1.45;margin-top:2px}
 .insight.warn{border-left-color:#e7b85d;background:#2a2414aa}.insight.bad{border-left-color:#e2786a;background:#3b1f19aa}.insight.good{border-left-color:#7fd39a}
 .hotspots{display:grid;gap:4px}.hotspots button{text-align:left;border:1px solid #e2786044;background:#2b1d18;color:#f1ddd3;border-radius:9px;padding:7px 10px;font-size:11px}.hotspots b{color:#ffb39f;margin-right:4px}.hotspots small{display:block;color:#c9a99c;font-size:10px}
+
+.quiet-banner{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(230,196,140,.12);border:1px solid rgba(230,196,140,.35);color:#f1dcb4;font-size:12px;line-height:1.35}
+.quiet-banner .pulse{flex:none;width:8px;height:8px;border-radius:50%;background:#e6c48c;animation:quietPulse 1s ease-in-out infinite}
+@keyframes quietPulse{50%{opacity:.25;transform:scale(.7)}}

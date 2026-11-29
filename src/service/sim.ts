@@ -494,6 +494,7 @@ export const useShift=create<ShiftUI>((set,get)=>({active:false,running:false,sp
   world=createWorld(cfg,script);setIncidentObstacles([]);
   useGame.setState({chefs:useGame.getState().chefs.map(c=>({...c,path:[],seatedAt:undefined})),selected:null,pending:null,faceTarget:null});
   set({active:true,running:true,config:cfg,version:get().version+1,replaying:!!replay,placing:null});
+  carry=0;const pass=world.stations.k_pass?.point;if(pass)useGame.getState().focusAt([pass[0],pass[1]+1.2]);
  },
  stop:()=>{world=null;setIncidentObstacles([]);set({active:false,running:false,placing:null,version:get().version+1});},
  toggleRun:()=>set({running:!get().running}),setSpeed:speed=>set({speed}),
@@ -509,10 +510,20 @@ export const shiftActive=()=>useShift.getState().active;
 
 /** Advance the simulation by real `delta` seconds at the chosen speed (fixed steps). */
 let carry=0;
+/** When nobody is on the floor and no one has work, the next guest arrival time (else null). */
+export function quietUntil(w:World):number|null{
+ if(w.ended||w.arrivalIndex>=w.arrivals.length)return null;
+ if(w.groups.some(g=>g.state!=='gone'&&g.state!=='lost'))return null;
+ if(w.agents.some(a=>a.task||a.next)||w.incidents.some(i=>i.resolvedAt===undefined))return null;
+ const next=w.arrivals[w.arrivalIndex].t;return next-w.t>4?next:null;
+}
+/** Idle stretches play at this speed so the shift never looks frozen (fixed steps ⇒ identical results). */
+export const QUIET_SPEED=60;
 export function advance(delta:number){
  const s=useShift.getState();if(!world||!s.running||world.ended)return;
- carry+=Math.min(delta,.1)*s.speed;let steps=0;
- while(carry>=STEP&&steps<400){stepWorld(world);carry-=STEP;steps++;}
+ const quiet=quietUntil(world)!==null;
+ carry+=Math.min(delta,.1)*(quiet?Math.max(s.speed,QUIET_SPEED):s.speed);let steps=0;
+ while(carry>=STEP&&steps<400){stepWorld(world);carry-=STEP;steps++;if(quiet&&quietUntil(world)===null){carry=0;break;}}
  mirrorChefs(world);
 }
 /** Evaluate a configuration over several seeds (same incident script) and average the results. */

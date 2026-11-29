@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {useShift,getWorld,summarize,stationIssues,insights,hotspots,evaluateSeeds,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
+import {useShift,getWorld,summarize,quietUntil,QUIET_SPEED,stationIssues,insights,hotspots,evaluateSeeds,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
 import {STATION_DEFS} from '../service/model';
 import {SPACE_MODE,setSpaceMode,LAYOUT_LABEL,LAYOUT_SIGNATURE,loadVariants,activateVariant,ACTIVE_VARIANT} from '../data/layout';
 import {useGame} from '../game/store';
@@ -66,7 +66,7 @@ function ShiftLive(){
  if(!w)return null;const sum=summarize(w);
  const seated=w.groups.filter(g=>['seated','ordered','eating','dessert','paying'].includes(g.state)).length,waiting=w.groups.filter(g=>g.state==='waiting').length;
  const inKitchen=w.orders.filter(o=>['queued','prep','cooking','cooked','plating'].includes(o.status)).length,ready=w.orders.filter(o=>o.status==='ready').length;
- const open=w.incidents.filter(i=>!i.resolvedAt);
+ const open=w.incidents.filter(i=>!i.resolvedAt);const quiet=quietUntil(w);
  return <>
   <header className="shift-head"><div><span className="eyebrow">VẬN HÀNH CA · {s.replaying?'PHÁT LẠI KỊCH BẢN':'TRỰC TIẾP'}</span><h2>{fmt(w.t)} <small>/ {fmt(w.config.duration)} nhận khách</small></h2><small className="layout-label">{LAYOUT_LABEL} · luật {w.config.policy}</small></div></header>
   <div className="transport">
@@ -75,6 +75,7 @@ function ShiftLive(){
    <button onClick={s.stop} title="Kết thúc và quay về thiết lập">■</button>
   </div>
   <div className="progress"><span style={{width:Math.min(100,w.t/w.config.duration*100)+'%'}}/></div>
+  {quiet!==null&&<div className="quiet-banner"><span className="pulse"/>Chưa có khách · đang tua nhanh ×{QUIET_SPEED} tới nhóm khách đầu tiên (còn {fmt(quiet-w.t)} giờ mô phỏng)</div>}
   {w.ended?<ShiftSummary w={w} sum={sum}/>:<>
   <div className="kpis">
    <Kpi label="Khách đã phục vụ" value={`${sum.guests}`} sub={`${seated} bàn đang ngồi${waiting?` · ${waiting} nhóm chờ bàn`:''}`} tone={waiting?'warn':''}/>
