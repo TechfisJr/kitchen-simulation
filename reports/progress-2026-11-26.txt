@@ -1,0 +1,88 @@
+SOLAVITA — vertical slice progress, 2026-11-26
+
+STATUS
+Working development prototype. Phase 1 is NOT complete or ready for acceptance.
+No expansion to Phase 2 or mass asset production has been performed.
+
+RUN
+npm install
+npm run dev
+Open http://localhost:5173
+npm run build performs TypeScript and production build checks.
+
+CONTROLS
+WASD / arrow keys: movement relative to camera. Click floor: navigation.
+Drag in overview: orbit. 1–4: overview, follow, first person, orthographic plan.
+Tab: switch chef. Click equipment: inspect / approach / open.
+G: pick up nearby tray, or put it on floor. Tray has exclusive ownership.
+
+SOURCE MAPPING
+173 source records, 173 distinct IDs, no numeric-transform validation errors.
+28 records intersect the sample region x=7..11.55, y=2.4..6.25 metres.
+CAD x,y -> Three x,z; CAD rotation -> negative Three Y rotation.
+Rotated bounds determine inclusion. Front anchor follows (-sin(a), cos(a)).
+Source JSON and reference project are preserved.
+The nominal ID/number checks are not full geometric validation of the building.
+
+CHANGES
+Corrected rotated interaction anchors; reduced stand-off to 0.4m for narrow aisle.
+Navigation rejects blocked destinations instead of silently relocating them.
+Returned route segments are sampled every <=4cm against static colliders.
+Normalized diagonal movement; blocked manual input cancels prior navigation.
+Added character separation checks. A blocked NPC route stops rather than replans.
+WASD uses camera orientation; turning is visually interpolated.
+Character walk animation pauses when stopped; repeated fade-out was removed.
+First-person view hides the active chef mesh.
+Top view uses orthographic projection and stable north-up orientation.
+Camera orbit control only exists in overview; keyboard clears on window blur.
+Open state now triggers scene updates; doors animate around separate pivots.
+Added hollow refrigerator shell and shelves.
+Opening requires proximity to the front anchor.
+Tray persists after placement and cannot be owned by both chefs.
+Removed invented architectural framing and restored source columns.
+Moved utensils from unsupported aisle positions onto worktops.
+Loading indicator uses actual asset loading state.
+
+CHECKS EXECUTED
+Production build: PASS. Bundle warning remains, main JS 1.284MB / gzip 360.81KB.
+Browser regression script: scripts/browser-checks.js.
+Run in development browser console:
+await (await import('/scripts/browser-checks.js?t='+Date.now())).runChecks()
+PASS: nearby grab, exclusive ownership, persistent placement, remote open rejection,
+anchor navigation, open, close, blocked destination rejection.
+42 returned navigation segments passed sampled static collision checks.
+Chrome console inspection: no application warnings/errors at checkpoint.
+Top camera visually inspected in browser and confirmed north-up.
+
+PERFORMANCE OBSERVATION — NOT A TARGET-HARDWARE BENCHMARK
+Automated Chrome, development build, viewport 1920x889, device pixel ratio 1.
+One ~3.94s requestAnimationFrame sample produced only 3 retained intervals,
+median/p95 approximately 1006.8ms, average approximately 0.99fps.
+Reported JS heap approximately 79MiB. GPU/driver and throttling were not identified.
+This sample is poor and too small to establish gameplay performance; investigate
+automation throttling/rendering environment and profile on actual target hardware.
+No 30/60fps claim is made. GPU memory and sustained play are not yet measured.
+
+REMAINING BEFORE VERTICAL SLICE ACCEPTANCE
+Art quality remains below requested reference; equipment is mostly procedural.
+Need representative authored Blender assets, saved source, optimized GLBs/materials.
+Need proper idle, turn, run, reach, carry clips; currently walk freezes when idle.
+Tray hand attachment needs visual calibration and reach/pick/place animation.
+Placement currently supports floor only, not validated counter surfaces.
+Need dynamic door colliders, camera collision, and route replanning around chefs.
+First-person camera does not yet support free mouse look.
+Some anchors are outside sample region and correctly cannot be reached.
+Need polished sinks, lamps, oven, drawer separation and equipment-specific details.
+Need measured performance optimization, durable screenshots, spatial comparison,
+and user visual review before expanding the whole floor.
+
+CHARACTER ASSETS
+public/assets/characters/chef-woman.glb
+Source: https://grab3d.com/models/characters/chef-woman/
+public/assets/characters/chef-man.glb
+Source: https://grab3d.com/models/characters/chef/
+Upstream license: CC0 1.0; AI-assisted Meshy base and Blender cleanup.
+License references:
+https://grab3d.com/dl/chef-woman/LICENSE.txt
+https://grab3d.com/dl/chef/LICENSE.txt
+Original supplied rigged GLBs retained; optimization and animation work pending.

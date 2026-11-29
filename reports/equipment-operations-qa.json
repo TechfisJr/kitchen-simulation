@@ -1,0 +1,1902 @@
+{
+  "equipment": {
+    "passed": 51,
+    "total": 51,
+    "checks": [
+      {
+        "name": "Extended configuration validates",
+        "pass": true
+      },
+      {
+        "name": "k_dish_washer load / close / power / timer / start",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.97,
+              1.1600000000000001
+            ],
+            "time": 8.999999999999995
+          },
+          {
+            "action": "insert",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 1.3000000000000185
+          },
+          {
+            "action": "close",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 1.2500000000000178
+          },
+          {
+            "action": "on",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 0.9500000000000135
+          },
+          {
+            "action": "set_timer",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 0.9500000000000135
+          },
+          {
+            "action": "start_cycle",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 1.1000000000000156
+          }
+        ]
+      },
+      {
+        "name": "k_dish_washer cannot open while running",
+        "pass": true
+      },
+      {
+        "name": "k_dish_washer cannot remove during cycle",
+        "pass": true
+      },
+      {
+        "name": "k_dish_washer pause",
+        "pass": true,
+        "detail": [
+          {
+            "action": "pause_cycle",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 0.8500000000000121
+          }
+        ]
+      },
+      {
+        "name": "k_dish_washer pause freezes timer",
+        "pass": true
+      },
+      {
+        "name": "k_dish_washer resume",
+        "pass": true,
+        "detail": [
+          {
+            "action": "resume_cycle",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 0.8500000000000121
+          }
+        ]
+      },
+      {
+        "name": "k_dish_washer completes and cleans loaded item",
+        "pass": true
+      },
+      {
+        "name": "k_dish_washer unload",
+        "pass": true,
+        "detail": [
+          {
+            "action": "off",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 0.9500000000000135
+          },
+          {
+            "action": "open",
+            "target": "k_dish_washer",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 1.2500000000000178
+          },
+          {
+            "action": "remove",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              5.88,
+              1.1600000000000001
+            ],
+            "time": 1.2500000000000178
+          }
+        ]
+      },
+      {
+        "name": "k_glass_washer load / close / power / timer / start",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 8.849999999999746
+          },
+          {
+            "action": "insert",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "close",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "on",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "set_timer",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "start_cycle",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 1.0999999999999375
+          }
+        ]
+      },
+      {
+        "name": "k_glass_washer cannot open while running",
+        "pass": true
+      },
+      {
+        "name": "k_glass_washer cannot remove during cycle",
+        "pass": true
+      },
+      {
+        "name": "k_glass_washer pause",
+        "pass": true,
+        "detail": [
+          {
+            "action": "pause_cycle",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 0.8499999999999517
+          }
+        ]
+      },
+      {
+        "name": "k_glass_washer pause freezes timer",
+        "pass": true
+      },
+      {
+        "name": "k_glass_washer resume",
+        "pass": true,
+        "detail": [
+          {
+            "action": "resume_cycle",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 0.8499999999999517
+          }
+        ]
+      },
+      {
+        "name": "k_glass_washer completes and cleans loaded item",
+        "pass": true
+      },
+      {
+        "name": "k_glass_washer unload",
+        "pass": true,
+        "detail": [
+          {
+            "action": "off",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "open",
+            "target": "k_glass_washer",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "remove",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              6.255,
+              1.18
+            ],
+            "time": 1.249999999999929
+          }
+        ]
+      },
+      {
+        "name": "Oven load / program / timer / preheat",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 2.0999999999998806
+          },
+          {
+            "action": "insert",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "close",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "select_program",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "set_timer",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "preheat",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 1.0999999999999446
+          }
+        ]
+      },
+      {
+        "name": "Cold oven refuses cooking cycle",
+        "pass": true
+      },
+      {
+        "name": "Oven start",
+        "pass": true,
+        "detail": [
+          {
+            "action": "start_cycle",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 1.0999999999999375
+          }
+        ]
+      },
+      {
+        "name": "Oven transforms loaded ingredient",
+        "pass": true
+      },
+      {
+        "name": "Oven switches off and cools",
+        "pass": true,
+        "detail": [
+          {
+            "action": "cool_down",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 0.949999999999946
+          }
+        ]
+      },
+      {
+        "name": "Hot oven cannot be cleaned",
+        "pass": true
+      },
+      {
+        "name": "Cool oven can be cleaned / sanitized",
+        "pass": true,
+        "detail": [
+          {
+            "action": "clean",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 2.3999999999998636
+          },
+          {
+            "action": "sanitize",
+            "target": "k_combi",
+            "status": "completed",
+            "position": [
+              7.72,
+              4.29
+            ],
+            "time": 2.3999999999998636
+          }
+        ]
+      },
+      {
+        "name": "Fryer without oil rejects power",
+        "pass": true
+      },
+      {
+        "name": "Fryer oil",
+        "pass": true,
+        "detail": [
+          {
+            "action": "fill_oil",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 2.6499999999998494
+          }
+        ]
+      },
+      {
+        "name": "Fryer load / lower / preheat",
+        "pass": true,
+        "detail": [
+          {
+            "action": "insert",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "lower_basket",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 1.0999999999999375
+          },
+          {
+            "action": "set_timer",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "preheat",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 1.0999999999999375
+          }
+        ]
+      },
+      {
+        "name": "Fryer starts",
+        "pass": true,
+        "detail": [
+          {
+            "action": "start_cycle",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 1.1000000000002501
+          }
+        ]
+      },
+      {
+        "name": "Fryer cannot lift basket during cycle",
+        "pass": true
+      },
+      {
+        "name": "Fryer transforms ingredient",
+        "pass": true
+      },
+      {
+        "name": "Fryer stop heating / lift",
+        "pass": true,
+        "detail": [
+          {
+            "action": "cool_down",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 0.950000000000216
+          },
+          {
+            "action": "raise_basket",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 1.1000000000002501
+          }
+        ]
+      },
+      {
+        "name": "Hot oil drain rejected",
+        "pass": true
+      },
+      {
+        "name": "Cooled oil drain",
+        "pass": true,
+        "detail": [
+          {
+            "action": "drain_oil",
+            "target": "k_fryer",
+            "status": "completed",
+            "position": [
+              9.515,
+              4.529999999999999
+            ],
+            "time": 2.4000000000005457
+          }
+        ]
+      },
+      {
+        "name": "Ice cycle",
+        "pass": true,
+        "detail": [
+          {
+            "action": "on",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.5200000000000005,
+              4.18
+            ],
+            "time": 8.200000000001864
+          },
+          {
+            "action": "set_timer",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.5200000000000005,
+              4.18
+            ],
+            "time": 0.950000000000216
+          },
+          {
+            "action": "start_cycle",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.5200000000000005,
+              4.18
+            ],
+            "time": 1.1000000000002501
+          }
+        ]
+      },
+      {
+        "name": "Ice produced with bounded quantity",
+        "pass": true
+      },
+      {
+        "name": "Open ice bin",
+        "pass": true,
+        "detail": [
+          {
+            "action": "off",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.5200000000000005,
+              4.18
+            ],
+            "time": 0.950000000000216
+          },
+          {
+            "action": "open",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.12,
+              4.18
+            ],
+            "time": 1.500000000000341
+          }
+        ]
+      },
+      {
+        "name": "Collect ice into held container",
+        "pass": true,
+        "detail": [
+          {
+            "action": "collect_ice",
+            "target": "k_ice",
+            "status": "completed",
+            "position": [
+              5.12,
+              4.18
+            ],
+            "time": 1.4000000000003183
+          }
+        ]
+      },
+      {
+        "name": "Ice transfer conserves count",
+        "pass": true
+      },
+      {
+        "name": "Refrigeration temperature / power",
+        "pass": true,
+        "detail": [
+          {
+            "action": "set_temperature",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.77,
+              1.32
+            ],
+            "time": 6.95000000000158
+          },
+          {
+            "action": "on",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.77,
+              1.32
+            ],
+            "time": 0.950000000000216
+          }
+        ]
+      },
+      {
+        "name": "Refrigerator reaches selected temperature",
+        "pass": true
+      },
+      {
+        "name": "Retrieve while refrigerator is powered",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 1.350000000000307
+          },
+          {
+            "action": "remove",
+            "target": "prop_tray",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 1.2500000000002842
+          }
+        ]
+      },
+      {
+        "name": "Defrost requires empty and powered-off fridge",
+        "pass": true
+      },
+      {
+        "name": "Sink fill / drain / hands",
+        "pass": true,
+        "detail": [
+          {
+            "action": "on",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 5.85000000000133
+          },
+          {
+            "action": "fill_sink",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 2.4000000000005457
+          },
+          {
+            "action": "wash_hands",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 3.4500000000007844
+          },
+          {
+            "action": "drain_sink",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 1.4000000000003183
+          },
+          {
+            "action": "off",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 0.950000000000216
+          }
+        ]
+      },
+      {
+        "name": "Sink state changed",
+        "pass": true
+      },
+      {
+        "name": "Invalid temperature rejected",
+        "pass": true
+      },
+      {
+        "name": "Invalid timer rejected",
+        "pass": true
+      },
+      {
+        "name": "Invalid program rejected",
+        "pass": true
+      },
+      {
+        "name": "Dispose / empty bin",
+        "pass": true,
+        "detail": [
+          {
+            "action": "dispose",
+            "target": "k_bin_90",
+            "status": "completed",
+            "position": [
+              11.440000000000001,
+              1.63
+            ],
+            "time": 5.750000000001279
+          },
+          {
+            "action": "empty_bin",
+            "target": "k_bin_90",
+            "status": "completed",
+            "position": [
+              11.440000000000001,
+              1.63
+            ],
+            "time": 2.4000000000005457
+          }
+        ]
+      },
+      {
+        "name": "Empty bin releases waste slots without resurrecting food",
+        "pass": true
+      },
+      {
+        "name": "Result world validates",
+        "pass": true
+      },
+      {
+        "name": "All processors registered",
+        "pass": true
+      }
+    ]
+  },
+  "misc": [
+    {
+      "action": "on",
+      "target": "k_hood",
+      "status": "completed",
+      "position": [
+        9.515,
+        4.52
+      ],
+      "time": 4.4000000000010004
+    },
+    {
+      "action": "adjust",
+      "target": "k_hood",
+      "status": "completed",
+      "position": [
+        9.515,
+        4.52
+      ],
+      "time": 1.1000000000002501
+    },
+    {
+      "action": "off",
+      "target": "k_hood",
+      "status": "completed",
+      "position": [
+        9.515,
+        4.52
+      ],
+      "time": 0.950000000000216
+    },
+    {
+      "action": "clean_filter",
+      "target": "k_hood",
+      "status": "completed",
+      "position": [
+        9.515,
+        4.52
+      ],
+      "time": 2.4000000000005457
+    },
+    {
+      "action": "on",
+      "target": "k_lamp_1",
+      "status": "completed",
+      "position": [
+        7.720000000000001,
+        4.569999999999999
+      ],
+      "time": 2.1000000000004775
+    },
+    {
+      "action": "adjust",
+      "target": "k_lamp_1",
+      "status": "completed",
+      "position": [
+        7.720000000000001,
+        4.569999999999999
+      ],
+      "time": 1.1000000000002501
+    },
+    {
+      "action": "off",
+      "target": "k_lamp_1",
+      "status": "completed",
+      "position": [
+        7.720000000000001,
+        4.569999999999999
+      ],
+      "time": 0.950000000000216
+    },
+    {
+      "action": "on",
+      "target": "k_lamp_2",
+      "status": "completed",
+      "position": [
+        8.12,
+        4.609999999999999
+      ],
+      "time": 1.2000000000002728
+    },
+    {
+      "action": "adjust",
+      "target": "k_lamp_2",
+      "status": "completed",
+      "position": [
+        8.12,
+        4.609999999999999
+      ],
+      "time": 1.1000000000002501
+    },
+    {
+      "action": "off",
+      "target": "k_lamp_2",
+      "status": "completed",
+      "position": [
+        8.12,
+        4.609999999999999
+      ],
+      "time": 0.950000000000216
+    },
+    {
+      "action": "on",
+      "target": "k_lamp_3",
+      "status": "completed",
+      "position": [
+        9.74,
+        4.66
+      ],
+      "time": 1.9500000000004434
+    },
+    {
+      "action": "adjust",
+      "target": "k_lamp_3",
+      "status": "completed",
+      "position": [
+        9.74,
+        4.66
+      ],
+      "time": 1.1000000000002501
+    },
+    {
+      "action": "off",
+      "target": "k_lamp_3",
+      "status": "completed",
+      "position": [
+        9.74,
+        4.66
+      ],
+      "time": 0.950000000000216
+    }
+  ],
+  "coverage": [
+    {
+      "id": "column_square",
+      "instances": 18,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "reception_cashier",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "place",
+        "open",
+        "close",
+        "wipe",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "credenza_sideboard",
+      "instances": 7,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "place",
+        "open",
+        "close",
+        "wipe",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "planter_divider",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize",
+        "water_plant"
+      ]
+    },
+    {
+      "id": "waiter_station",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "place",
+        "open",
+        "close",
+        "wipe",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "wc_toilet",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize",
+        "flush"
+      ]
+    },
+    {
+      "id": "wc_lavabo",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "fill_sink",
+        "drain_sink",
+        "wash_hands",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "staircase_fire_exit",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "door_single",
+      "instances": 9,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "sanitize",
+        "lock",
+        "unlock"
+      ]
+    },
+    {
+      "id": "elevator_door_bank",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "dishwasher_hood_type",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "sanitize",
+        "clean_filter"
+      ]
+    },
+    {
+      "id": "under_counter_washer",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "sanitize",
+        "clean_filter"
+      ]
+    },
+    {
+      "id": "prerinse_sink",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean",
+        "fill_sink",
+        "drain_sink",
+        "wash_hands",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "soiled_dish_table",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "floor_drain",
+      "instances": 4,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize",
+        "unclog"
+      ]
+    },
+    {
+      "id": "hand_wash_sink",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean",
+        "fill_sink",
+        "drain_sink",
+        "wash_hands",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "vented_shelf_4tier",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "chiller_2_door",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "set_temperature",
+        "defrost",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "prep_sink_double",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean",
+        "fill_sink",
+        "drain_sink",
+        "wash_hands",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "waste_bin_90l",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "dispose",
+        "label",
+        "clean",
+        "empty_bin",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sink_counter_trash",
+      "instances": 4,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean",
+        "fill_sink",
+        "drain_sink",
+        "wash_hands",
+        "empty_bin",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "counter_chiller_1door",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "set_temperature",
+        "defrost",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "storage_counter",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "counter_chiller_1d2dr",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "set_temperature",
+        "defrost",
+        "sanitize",
+        "open_drawer",
+        "close_drawer"
+      ]
+    },
+    {
+      "id": "combi_oven_compact",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "set_temperature",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "preheat",
+        "cool_down",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "counter_freezer_1door",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "set_temperature",
+        "defrost",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "neutral_table",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "induction_cooktop_4",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean",
+        "set_temperature",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "preheat",
+        "cool_down",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "induction_frytop_oven",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean",
+        "set_temperature",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "preheat",
+        "cool_down",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "electric_fryer_single",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "insert",
+        "transfer",
+        "adjust",
+        "set_temperature",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "preheat",
+        "cool_down",
+        "fill_oil",
+        "drain_oil",
+        "lower_basket",
+        "raise_basket",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "induction_wok",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean",
+        "set_temperature",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "preheat",
+        "cool_down",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "heating_lamp_ceiling",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "adjust",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "exhaust_hood",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "adjust",
+        "sanitize",
+        "clean_filter"
+      ]
+    },
+    {
+      "id": "stone_pass_counter",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "ice_maker_bin",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off",
+        "open",
+        "close",
+        "set_timer",
+        "select_program",
+        "start_cycle",
+        "pause_cycle",
+        "resume_cycle",
+        "stop_cycle",
+        "collect_ice",
+        "sanitize",
+        "clean_filter"
+      ]
+    },
+    {
+      "id": "door_double",
+      "instances": 6,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "sanitize",
+        "lock",
+        "unlock"
+      ]
+    },
+    {
+      "id": "dining_table_2",
+      "instances": 33,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "push",
+        "pull",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "partition_wall",
+      "instances": 44,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "round_decor_table",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "tray",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "prep_knife",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "chop",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "ingredient_container",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "extension-container",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_pan",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "insert",
+        "transfer",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_plate",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "stack",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_tomato",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_carrot",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_herbs",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "sim_cabinet",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "dining_chair",
+      "instances": 66,
+      "actions": [
+        "sit",
+        "stand",
+        "push",
+        "pull",
+        "clean",
+        "move",
+        "face",
+        "wait",
+        "label",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "service_trolley",
+      "instances": 1,
+      "actions": [
+        "push",
+        "pull",
+        "clean",
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "sanitize"
+      ]
+    }
+  ],
+  "configErrors": [],
+  "worldErrors": [],
+  "regression": {
+    "base": 43,
+    "additional": 11,
+    "furniture": 21
+  }
+}

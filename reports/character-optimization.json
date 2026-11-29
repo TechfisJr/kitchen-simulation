@@ -1,0 +1,20 @@
+[
+  {
+    "asset": "chef-woman",
+    "before_faces": 299508,
+    "after_faces": 83860,
+    "animations": [
+      "run",
+      "walk"
+    ]
+  },
+  {
+    "asset": "chef-man",
+    "before_faces": 245251,
+    "after_faces": 68669,
+    "animations": [
+      "run",
+      "walk"
+    ]
+  }
+]

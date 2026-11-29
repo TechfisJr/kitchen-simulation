@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('src/ui/ObjectPreview.tsx');s=p.read_text().replace('Bounds,OrbitControls,Html','Bounds,OrbitControls');s=s.replace('<Html style={{fontSize:10,color:"#ffe2a0",whiteSpace:"nowrap",pointerEvents:"none"}}>{a.id}</Html>','');s=s.replace('<small>Kéo để xoay', '<div className="anchor-legend">{anchors.map(a=><span key={a.id}>● {a.id} </span>)}</div><small>Kéo để xoay');p.write_text(s)
+p=Path('src/world/InteractionWorld.tsx');s=p.read_text().replace("import {Html} from '@react-three/drei';\n",'');s=s.replace('<Html distanceFactor={7} style={{pointerEvents:\'none\',color:\'#ffe6a5\',fontSize:11,whiteSpace:\'nowrap\'}}>{a.id}</Html>','');p.write_text(s)

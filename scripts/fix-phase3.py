@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('src/interaction/engine.ts');s=p.read_text();s=s.replace(" if(!destination){finish(j,'failed','Không có vị trí tiếp cận an toàn');continue;}"," if(!destination&&chef.id===G().activeChef){for(const p of points){if(G().moveTo(p)){destination=p;path=G().chefs.find(c=>c.id===chef.id)!.path;break;}}}\n if(!destination){finish(j,'failed','Không có vị trí tiếp cận an toàn');continue;}");p.write_text(s)

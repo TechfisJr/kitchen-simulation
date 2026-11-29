@@ -1,0 +1,840 @@
+{
+  "date": "2026-11-26T07:17:04.773Z",
+  "functional": {
+    "checks": [
+      {
+        "name": "Configuration validates",
+        "pass": true
+      },
+      {
+        "name": "Seed world validates",
+        "pass": true
+      },
+      {
+        "name": "Complete vertical slice",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 7.29999999999998
+          },
+          {
+            "action": "remove",
+            "target": "prop_tray",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 1.2500000000000133
+          },
+          {
+            "action": "close",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 1.2500000000000178
+          },
+          {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              6.76,
+              5.85
+            ],
+            "time": 4.95000000000007
+          },
+          {
+            "action": "grab",
+            "target": "demo_knife",
+            "status": "completed",
+            "position": [
+              8.315000000000001,
+              4.529999999999999
+            ],
+            "time": 7.550000000000107
+          },
+          {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              8.115,
+              6.41
+            ],
+            "time": 6.400000000000091
+          },
+          {
+            "action": "grab",
+            "target": "sim_pan",
+            "status": "completed",
+            "position": [
+              8.91,
+              6.41
+            ],
+            "time": 1.7500000000000249
+          },
+          {
+            "action": "place",
+            "target": "k_induction_4",
+            "status": "completed",
+            "position": [
+              8.11,
+              4.529999999999999
+            ],
+            "time": 6.049999999999709
+          },
+          {
+            "action": "on",
+            "target": "k_induction_4",
+            "status": "completed",
+            "position": [
+              8.11,
+              4.529999999999999
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "adjust",
+            "target": "k_induction_4",
+            "status": "completed",
+            "position": [
+              8.11,
+              4.529999999999999
+            ],
+            "time": 1.0999999999999375
+          },
+          {
+            "action": "off",
+            "target": "k_induction_4",
+            "status": "completed",
+            "position": [
+              8.11,
+              4.529999999999999
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "grab",
+            "target": "sim_pan",
+            "status": "completed",
+            "position": [
+              8.11,
+              4.529999999999999
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "on",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 6.449999999999633
+          },
+          {
+            "action": "wash",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 3.2499999999998153
+          },
+          {
+            "action": "off",
+            "target": "k_utensil_sink",
+            "status": "completed",
+            "position": [
+              10.92,
+              1.2
+            ],
+            "time": 0.949999999999946
+          },
+          {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              9.441666666666666,
+              6.41
+            ],
+            "time": 6.4999999999996305
+          }
+        ]
+      },
+      {
+        "name": "Wash changes cleanliness",
+        "pass": true
+      },
+      {
+        "name": "Power switched off",
+        "pass": true
+      },
+      {
+        "name": "Nested ingredients retained",
+        "pass": true
+      },
+      {
+        "name": "No reservations after slice",
+        "pass": true
+      },
+      {
+        "name": "Closed storage blocks removal",
+        "pass": true
+      },
+      {
+        "name": "Invalid target fails",
+        "pass": true
+      },
+      {
+        "name": "Missing required tool rejected",
+        "pass": true
+      },
+      {
+        "name": "Self containment prohibited",
+        "pass": true
+      },
+      {
+        "name": "Nested cycle prohibited",
+        "pass": true
+      },
+      {
+        "name": "Full container rejected",
+        "pass": true
+      },
+      {
+        "name": "Occupied surface rejected",
+        "pass": true
+      },
+      {
+        "name": "Wrong object on stove rejected",
+        "pass": true
+      },
+      {
+        "name": "Both hands occupied",
+        "pass": true
+      },
+      {
+        "name": "Two handed action rejected",
+        "pass": true
+      },
+      {
+        "name": "Navigating lifecycle entered",
+        "pass": true
+      },
+      {
+        "name": "Cancel navigation releases reservations",
+        "pass": true
+      },
+      {
+        "name": "Cancel execution keeps previous state",
+        "pass": true
+      },
+      {
+        "name": "Reservation blocks second actor",
+        "pass": true
+      },
+      {
+        "name": "Out of reach revalidated before commit",
+        "pass": true
+      },
+      {
+        "name": "Inaccessible path fails safely",
+        "pass": true
+      },
+      {
+        "name": "Idempotent request ID",
+        "pass": true
+      },
+      {
+        "name": "Reorder pending jobs",
+        "pass": true
+      },
+      {
+        "name": "Paused queue does not execute",
+        "pass": true
+      },
+      {
+        "name": "Remove pending action",
+        "pass": true
+      },
+      {
+        "name": "Composite uses registered primitives",
+        "pass": true
+      },
+      {
+        "name": "Failed composite stops safely",
+        "pass": true
+      },
+      {
+        "name": "Extension cabinet shares open processor",
+        "pass": true
+      },
+      {
+        "name": "Extension cabinet actual state",
+        "pass": true
+      },
+      {
+        "name": "Extension cabinet close",
+        "pass": true
+      },
+      {
+        "name": "Source extension processor",
+        "pass": true
+      },
+      {
+        "name": "Unknown processors rejected",
+        "pass": true
+      },
+      {
+        "name": "Executable effects rejected",
+        "pass": true
+      },
+      {
+        "name": "Persisted world validates",
+        "pass": true
+      },
+      {
+        "name": "Persisted supported state",
+        "pass": true
+      },
+      {
+        "name": "Corrupt save cycle rejected",
+        "pass": true
+      },
+      {
+        "name": "Repeated execution preserves identities",
+        "pass": true
+      },
+      {
+        "name": "Events bounded",
+        "pass": true
+      },
+      {
+        "name": "Reservations cleaned after repeats",
+        "pass": true
+      },
+      {
+        "name": "Stable event order",
+        "pass": true
+      },
+      {
+        "name": "Queued removed target cancelled",
+        "pass": true
+      }
+    ],
+    "passed": 43,
+    "total": 43
+  },
+  "additional": {
+    "checks": [
+      {
+        "name": "Stack / unstack preserves identity and occupancy",
+        "pass": true,
+        "detail": [
+          {
+            "action": "grab",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              9.309999999999999,
+              6.41
+            ],
+            "time": 5.09999999999971
+          },
+          {
+            "action": "stack",
+            "target": "sim_plate_2",
+            "status": "completed",
+            "position": [
+              9.309999999999999,
+              6.41
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "unstack",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              9.309999999999999,
+              6.41
+            ],
+            "time": 1.249999999999929
+          },
+          {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              7.451666666666666,
+              6.41
+            ],
+            "time": 2.3999999999998636
+          }
+        ]
+      },
+      {
+        "name": "Configuration-only cabinet storage",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "sim_cabinet",
+            "status": "completed",
+            "position": [
+              10.768333333333333,
+              6.41
+            ],
+            "time": 4.149999999999892
+          },
+          {
+            "action": "grab",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              10.104999999999999,
+              6.41
+            ],
+            "time": 1.6500000000003752
+          },
+          {
+            "action": "insert",
+            "target": "sim_cabinet",
+            "status": "completed",
+            "position": [
+              10.768333333333333,
+              6.41
+            ],
+            "time": 1.6500000000003752
+          },
+          {
+            "action": "close",
+            "target": "sim_cabinet",
+            "status": "completed",
+            "position": [
+              10.768333333333333,
+              6.41
+            ],
+            "time": 1.2500000000002842
+          }
+        ]
+      },
+      {
+        "name": "Closed cabinet blocks contents",
+        "pass": true
+      },
+      {
+        "name": "Retrieve from new cabinet",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "sim_cabinet",
+            "status": "completed",
+            "position": [
+              10.768333333333333,
+              6.41
+            ],
+            "time": 1.2500000000002842
+          },
+          {
+            "action": "remove",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              10.768333333333333,
+              6.41
+            ],
+            "time": 1.2500000000002842
+          },
+          {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              7.451666666666666,
+              6.41
+            ],
+            "time": 3.3500000000007617
+          }
+        ]
+      },
+      {
+        "name": "Disposal updates lifecycle and bin occupancy",
+        "pass": true,
+        "detail": [
+          {
+            "action": "open",
+            "target": "k_upright_chiller",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 7.30000000000166
+          },
+          {
+            "action": "remove",
+            "target": "sim_tomato",
+            "status": "completed",
+            "position": [
+              8.57,
+              1.28
+            ],
+            "time": 1.2500000000002842
+          },
+          {
+            "action": "dispose",
+            "target": "k_bin_90",
+            "status": "completed",
+            "position": [
+              11.07,
+              1.26
+            ],
+            "time": 3.2000000000007276
+          }
+        ]
+      },
+      {
+        "name": "Free placement rejects out-of-bounds",
+        "pass": true
+      },
+      {
+        "name": "Constrained free placement changes local transform",
+        "pass": true,
+        "detail": {
+          "action": "place",
+          "target": "k_pass",
+          "status": "completed",
+          "position": [
+            7.4816666666666665,
+            6.41
+          ],
+          "time": 6.550000000001489
+        }
+      },
+      {
+        "name": "Free placement save remains valid",
+        "pass": true
+      },
+      {
+        "name": "Drop transitions to collidable world object",
+        "pass": true,
+        "detail": {
+          "action": "drop",
+          "target": "sim_plate",
+          "status": "completed",
+          "position": [
+            9.07,
+            4.47
+          ],
+          "time": 1.0000000000002274
+        }
+      },
+      {
+        "name": "Dropped object can be picked up again",
+        "pass": true,
+        "detail": {
+          "action": "grab",
+          "target": "sim_plate",
+          "status": "completed",
+          "position": [
+            9.010186111080793,
+            4.4652778508747994
+          ],
+          "time": 1.2500000000002842
+        }
+      },
+      {
+        "name": "Processor failure rolls back effects atomically",
+        "pass": true,
+        "detail": {
+          "action": "rollback-test",
+          "target": "sim_plate",
+          "status": "failed",
+          "reason": "Giao dịch đã hoàn tác: Error: injected failure",
+          "position": [
+            9.07,
+            4.47
+          ],
+          "time": 0.8000000000001819
+        }
+      }
+    ],
+    "passed": 11,
+    "total": 11
+  },
+  "navigation": {
+    "navigationInfo": {
+      "cell": 0.1,
+      "radius": 0.22,
+      "cells": 39804,
+      "walkableCells": 13132,
+      "obstacles": 217
+    },
+    "paths": [
+      {
+        "id": "restaurant",
+        "point": [
+          18.4,
+          7.3
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 26.7
+      },
+      {
+        "id": "lobby",
+        "point": [
+          4.2,
+          7.8
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 22.3
+      },
+      {
+        "id": "open-kitchen",
+        "point": [
+          9.1,
+          4.45
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 1,
+        "safe": true,
+        "ms": 0
+      },
+      {
+        "id": "back-kitchen",
+        "point": [
+          8.6,
+          1.75
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 12.5
+      },
+      {
+        "id": "beverage",
+        "point": [
+          12.5,
+          2.65
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 3,
+        "safe": true,
+        "ms": 7.1
+      },
+      {
+        "id": "vip22",
+        "point": [
+          5.6,
+          13
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 26.2
+      },
+      {
+        "id": "vip23",
+        "point": [
+          10.9,
+          14.1
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 19
+      },
+      {
+        "id": "south",
+        "point": [
+          12.2,
+          14.4
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 7,
+        "safe": true,
+        "ms": 16.5
+      },
+      {
+        "id": "washroom",
+        "point": [
+          4.6,
+          12.9
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 8,
+        "safe": true,
+        "ms": 49.7
+      }
+    ],
+    "tables": [
+      {
+        "id": "tb_diag_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_diag_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_c1",
+        "reachable": true
+      },
+      {
+        "id": "tb_c2",
+        "reachable": true
+      },
+      {
+        "id": "tb_c3",
+        "reachable": true
+      },
+      {
+        "id": "tb_c4",
+        "reachable": true
+      },
+      {
+        "id": "tb_e1",
+        "reachable": true
+      },
+      {
+        "id": "tb_e2",
+        "reachable": true
+      },
+      {
+        "id": "tb_e3",
+        "reachable": true
+      },
+      {
+        "id": "tb_e4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_5",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_6",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_5",
+        "reachable": true
+      }
+    ],
+    "total": 174
+  },
+  "contentErrors": [],
+  "assetErrors": [],
+  "definitions": 49,
+  "instances": 185
+}

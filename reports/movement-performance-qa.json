@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-27",
+  "environment": "Chrome localhost:5173, 1536x674 CSS pixels, quality low, DPR 0.8",
+  "baseline": {
+    "accepted": true,
+    "fps": 3.1305139734770044,
+    "p95": 694.3999999994412,
+    "max": 972.0999999996275,
+    "over50": 21,
+    "position": [
+      10.769711343454151,
+      4.604187737641115
+    ],
+    "calls": 311,
+    "triangles": 298407,
+    "viewport": [
+      1536,
+      674
+    ]
+  },
+  "afterSame6500ms": {
+    "accepted": true,
+    "fps": 49.48669084648771,
+    "p95": 27.700000000000728,
+    "max": 846.8999999999996,
+    "over50": 5,
+    "position": [
+      9.07,
+      1.7
+    ],
+    "calls": 171,
+    "triangles": 131702,
+    "viewport": [
+      1536,
+      674
+    ]
+  },
+  "walkingOnlyAfterCameraWarmup": [
+    {
+      "mode": "third",
+      "accepted": true,
+      "arrived": true,
+      "position": [
+        9.07,
+        1.7
+      ],
+      "fps": 54.813897975436596,
+      "p95": 21.19999999999891,
+      "max": 145.3000000000011,
+      "over50": 1,
+      "geometries": 365
+    },
+    {
+      "mode": "first",
+      "accepted": true,
+      "arrived": true,
+      "position": [
+        9.07,
+        1.7
+      ],
+      "fps": 58.61761500612387,
+      "p95": 41.400000000001455,
+      "max": 110.79999999999927,
+      "over50": 15,
+      "geometries": 327
+    },
+    {
+      "mode": "isometric",
+      "accepted": true,
+      "arrived": true,
+      "position": [
+        9.07,
+        1.7
+      ],
+      "fps": 69.43949861121924,
+      "p95": 21,
+      "max": 117.79999999999927,
+      "over50": 2,
+      "geometries": 458
+    },
+    {
+      "mode": "top",
+      "accepted": true,
+      "arrived": true,
+      "position": [
+        9.07,
+        1.7
+      ],
+      "fps": 71.82222222222222,
+      "p95": 21,
+      "max": 118.09999999999854,
+      "over50": 2,
+      "geometries": 458
+    }
+  ],
+  "checks": {
+    "functionalPassed": 43,
+    "functionalTotal": 43,
+    "turnLeftWithoutStrafe": true,
+    "firstPersonReticleSelection": true
+  },
+  "limitations": "Observed occasional 110–145ms frames in final walking runs. High shadow quality and other hardware not benchmarked."
+}

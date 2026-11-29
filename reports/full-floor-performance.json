@@ -1,0 +1,57 @@
+{
+  "samples": [
+    {
+      "mode": "isometric",
+      "quality": "smooth",
+      "frames": 198,
+      "fps": 65.9,
+      "p95Ms": 20.9,
+      "pixelRatio": 0.8,
+      "calls": 385
+    },
+    {
+      "mode": "top",
+      "quality": "smooth",
+      "frames": 206,
+      "fps": 68.8,
+      "p95Ms": 20.9,
+      "pixelRatio": 0.8,
+      "calls": 385
+    },
+    {
+      "mode": "third",
+      "quality": "smooth",
+      "frames": 113,
+      "fps": 37.8,
+      "p95Ms": 34.8,
+      "pixelRatio": 0.8,
+      "calls": 263
+    },
+    {
+      "mode": "first",
+      "quality": "smooth",
+      "frames": 176,
+      "fps": 58.3,
+      "p95Ms": 20.9,
+      "pixelRatio": 0.8,
+      "calls": 296
+    }
+  ],
+  "viewport": [
+    1920,
+    889
+  ],
+  "gpu": "Intel UHD / ANGLE D3D11",
+  "memory": {
+    "geometries": 235,
+    "textures": 14
+  },
+  "heapMB": 238,
+  "notes": [
+    "Development build; foreground browser; 3-second samples after 1-second warm-up.",
+    "Default Smooth mode uses 0.8 render pixel ratio and contact shading.",
+    "Not a sustained hardware benchmark or a 60 FPS guarantee.",
+    "Dynamic-shadow mode remains slower, especially in close views.",
+    "Background-tab samples near 1 FPS were discarded."
+  ]
+}

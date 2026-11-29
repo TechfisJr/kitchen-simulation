@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('src/interaction/engine.ts');s=p.read_text().replace("useGame.setState({chefs:G().chefs.map(c=>c.id===j!.actor?{...c,yaw:Math.atan2(point[0]-c.position[0],point[2]-c.position[1])}:c)});", "if(body(j.target).relation.kind!=='HeldBy')useGame.setState({chefs:G().chefs.map(c=>c.id===j!.actor?{...c,yaw:Math.atan2(point[0]-c.position[0],point[2]-c.position[1])}:c)});");p.write_text(s)

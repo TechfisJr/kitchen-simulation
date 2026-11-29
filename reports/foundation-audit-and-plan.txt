@@ -1,0 +1,553 @@
+AI-POWERED KITCHEN SIMULATION & SOP STUDIO
+AUDIT NỀN TẢNG VÀ KẾ HOẠCH PHASE 3.5
+Ngày: 26/11/2026 · Workspace: C:\ThienDM\kitchen-simulation
+Trạng thái: CHỜ DUYỆT KẾ HOẠCH. Chưa triển khai thay đổi lớn vào ứng dụng.
+
+0. KẾT LUẬN ĐIỀU HÀNH
+
+Tôi đồng ý chuyển trọng tâm sang nền tảng mô phỏng quy trình và đào tạo.
+Kiến trúc hiện tại phù hợp để phát triển tiếp, nhưng chưa đủ để tuyên bố mô phỏng
+vận hành nhiều nhân viên, đánh giá năng suất thực tế hoặc tự động chạy SOP do AI tạo.
+Không cần viết lại toàn bộ. Cần sửa ranh giới dữ liệu, chuyển động và hiển thị trước.
+
+Các kết luận quan trọng:
+1) Không tìm thấy lỗi đổi đơn vị hoặc dịch chuyển hàng loạt trong metadata mặt bằng:
+   173/173 mục JSON có ID, loại, vị trí, góc, scale và kích thước instance khớp nguồn.
+   Hai file JSON giống nhau từng byte. Nhưng điều này KHÔNG chứng minh mesh đúng.
+2) Có sai khác hình dáng/ý nghĩa thiết bị và cao độ bề mặt. Một renderer Appliance
+   đang phục vụ cả máy rửa chụp, máy rửa ly, lò và máy đá. Bàn bán nguyệt thành hình
+   chữ nhật. Thang bộ chỉ là minh họa 10 bậc. Cần sửa asset theo từng loại.
+3) Bếp mở thực sự hẹp trong JSON: đoạn đại diện khoảng 0.87–0.90 m. Với bán kính
+   agent 0.22 m, hai người cần xấp xỉ 0.90 m chỉ để vừa hai đĩa va chạm và khe 0.02 m,
+   chưa tính vai, tay, khay và khoảng thoải mái. Không được tự nới mặt bằng.
+4) Đã tái hiện deadlock đối đầu tại cả bếp mở và bếp trong. Bộ nhường lối hiện tại
+   không phải bộ tránh va chạm nhiều agent; lỗi không chỉ do hành lang hẹp.
+5) Chưa có baseline FPS hợp lệ cho phiên hiện tại. Mẫu tự động bị nhịp ~1 giây;
+   đã loại khỏi kết luận hiệu năng. Không có số cải thiện trước/sau vì chưa tối ưu.
+6) Cần hợp nhất registry hành động/capability và chuẩn hóa anchor theo instance.
+   Không nên làm thêm một Action Studio mới độc lập với bản Phase 3 đang tồn tại.
+7) SOP, task scheduling, analytics và AI Director cần các tầng mới có hợp đồng rõ,
+   dùng lại Action Engine; không cần mô phỏng chất lỏng/cắt mesh/nhiệt hóa học.
+
+PHẠM VI CHỨNG CỨ VÀ GIỚI HẠN
+
+Đã đọc: src/data, content, game, interaction, world, UI chính, bộ kiểm tra hiện có,
+asset inventory, báo cáo Phase 1–3; đọc JSON gốc và bản dùng bởi layout.ts; truy cập
+runtime Vite, đo scene/rig/bounds, chạy thử đối đầu, thu mẫu rAF và Chrome trace.
+Đã xem ảnh floor3-plan-highres.png và screenshot runtime top-down orthographic.
+Không đọc lại PDF gốc trong lượt này: JSON là thẩm quyền theo yêu cầu mới; ảnh CAD
+đã có trong repo chỉ làm tham chiếu trực quan, không dùng để tự sửa tọa độ JSON.
+Blender MCP: get_addon_status thất bại, không kết nối localhost:9876. Không kiểm tra
+live .blend hoặc chỉnh asset trong Blender. GLB được đo qua scene Three đang chạy.
+GitNexus: đã liệt kê repo; kitchen-simulation chưa được index. Audit dùng đọc nguồn
+trực tiếp, không nhận nhầm index transcript_crawl là index workspace này.
+Chrome trace đã thu khoảng 29.02 giây, CPU throttle 1x, network không throttle.
+Summary chỉ cung cấp CLS 0.02 và các track React; chưa có CPU flamechart attribution.
+Không dùng CLS như đại diện độ mượt game. Không có GPU timing hay heap snapshot dài.
+Công cụ screenshot từ chối ghi file trong workspace do cấu hình root riêng của MCP;
+đã xem screenshot inline. Không có PNG runtime đã lưu để đính kèm trong báo cáo.
+
+Các artifact:
+- foundation-runtime-initial.json: snapshot metadata, scene counters, rig bounds.
+- foundation-measurements.json: spatial, circulation, mẫu performance bị loại.
+- foundation-spatial-full-height.json: bounds cả 174 root khi bật chế độ full height.
+- foundation-spatial-discrepancies.csv: 185 hàng, gồm 173 nguồn và 12 bổ sung;
+  expected/actual, discrepancy, severity, proposed correction, validation status,
+  AABB đo được. Mỗi hàng metadata đúng không có nghĩa asset đã được chứng nhận.
+- foundation-source-overlaps.json: 5 ứng viên giao nhau OBB trong nguồn.
+- foundation-spatial-comparison.html: hai bản trực giao cùng tỷ lệ của footprint
+  JSON và metadata instance runtime. Đây không phải screenshot mesh hay raster diff.
+- scripts/foundation-audit.js và foundation-spatial-report.py: chẩn đoán, không
+  import vào ứng dụng. Script circulation dùng dt cố định để kiểm tra logic, không
+  đo FPS. Mẫu performance snapshot/restore state và localStorage ở cuối.
+Các báo cáo QA cũ là chứng cứ lịch sử, không phải kiểm thử mới ở lượt này.
+
+A. ĐÁNH GIÁ HỆ THỐNG HIỆN TẠI
+
+Giữ lại:
+- Toàn tầng bất quy tắc, 173 đối tượng gốc, bảng chuyển x/y CAD -> x/z Three,
+  33 bàn + 66 ghế sinh thêm, 9 điểm khu vực, nội thất và vật liệu procedural.
+- Hai rig GLB có walk/run, idle dựng từ clip, IK tay, lựa chọn nhân vật.
+- A* grid 0.1 m, spatial buckets, kiểm tra segment, cửa có collider động.
+- Selection giữ entity ID qua static batching; inspect, knowledge, SOP, GLB preview.
+- Definition/instance schema, import/export, validation, bảo vệ mặt bằng nguồn.
+- Action lifecycle, queue, reservations, ownership, slots, conditions, processors,
+  composite tuần tự, Testing Lab, timeline, local persistence.
+- Geometry batching, asset gốc và .blend tối ưu, chất lượng hình ảnh hai mức.
+
+Đang hoạt động nhưng chưa đủ chất lượng sản phẩm:
+- Phase 3 có 22 action definitions, processor mở/đóng/cầm/đặt/rửa/lau/bật/tắt...
+  và composite retrieve. Báo cáo cũ ghi 54/54 checks; lượt này không chạy lại cả suite.
+- Scene hiện có 49 definitions, 185 instances (có extension-container từ phiên trước).
+- Interaction animation là thủ tục/IK; wash là state clean, không có đánh giá vệ sinh
+  thực. Door checks thử vị trí cuối, chưa chứng minh toàn swept volume của cánh.
+- Action Studio đã có library, JSON editor, numeric anchors, preview, lab; chưa có
+  asset/animation version management, migration history hoặc replay xác định.
+- Navigator phục vụ hai nhân vật cố định; chưa phải hệ thống Character Registry.
+- Knowledge/SOP vẫn chứa mô tả Phase 2 đã lỗi thời, ví dụ dao/hộp chỉ khám xét,
+  bật nguồn chưa triển khai, trong khi Phase 3 có subset thao tác tương ứng.
+
+Chưa có:
+- Task Engine, DAG workflow runtime, role binding, parallel/join, resource waiting,
+  fairness, scheduler nhiều nhân vật, deadlock recovery, run manifests.
+- Replay xác định, lưu toàn bộ event run, phân tích đường đi, heatmap, chấm điểm.
+- AI structured authoring, phê duyệt draft, registry snapshot/version pinning.
+- Layout scenario editing đúng nghĩa: validateContent cấm thay transform nguồn.
+  Đây là bảo vệ hữu ích; muốn thử layout phải tạo scenario override riêng.
+
+Nên refactor:
+- Registry Phase 1 entities + content v2 actions/caps + interaction v3 profiles/actions.
+- App và ChefModel đọc cả chefs array/object, làm React tham gia vòng chuyển động.
+- Simulation time nằm trong Zustand và được set mỗi frame; render/update và clock
+  gắn browser delta clamp 0.05. Không phù hợp so sánh thời gian vận hành đáng tin.
+- lookup find/filter lặp lại trong resolveObject/profile/held/transform và anchor.
+- Những renderer đoán behavior theo catalogKey/regex; cần capability/part metadata.
+
+B. ĐỊNH HƯỚNG SẢN PHẨM
+
+Phù hợp: Explorer, cấu hình thiết bị, trình diễn SOP, task simulation, đào tạo.
+Không ưu tiên: arbitrary cooking, runtime cutting, fluid solver, food chemistry,
+rigid-body stacking tổng quát. Push/Pull cũng không phải việc bắt buộc của Phase 3.5;
+chỉ bổ sung khi SOP thật cần xe đẩy hoặc thiết bị di động.
+The Sims là tham chiếu presentation/camera. Không nên lấy độ chân thực vật lý hoặc
+độ rộng lối đi của một game làm tiêu chuẩn cho mô hình hoạt động của nhà hàng này.
+Training assessment cần phân biệt 'đúng thao tác trong phần mềm' và 'đủ năng lực thực tế'.
+Layout có thẩm quyền phải bất biến; layout thử nghiệm là bản scenario có diff truy vết.
+
+C. CÁC VẤN ĐỀ KỸ THUẬT — BẰNG CHỨNG, NGUYÊN NHÂN, CÁCH SỬA
+
+C1 — P0: Hình học và loại thiết bị không bảo đảm đúng nguồn.
+Chứng cứ: Equipment.tsx Appliance dùng chung cho 4 loại; CounterFrame đặt mặt bàn
+ở tâm y=h và thickness .055, nên đỉnh vượt h 27.5 mm. k_neutral_1 h=.85 nhưng
+render maxY=.877505; k_pass h=1.05 nhưng maxY=1.1275 gồm gờ. k_upright_chiller
+nominal depth=.8, closed assembly AABB=.84 do tay nắm/mặt trước. Bàn bán nguyệt
+it_hall_decor có footprint hình chữ nhật; stairs dùng 10 bậc dù nhãn nguồn 20 bậc.
+Nguyên nhân xác nhận: renderer diễn giải thiết bị bằng primitive, thêm chi tiết ngoài
+envelope, thiếu phân biệt nominal body/worktop/overall envelope. Không phải lỗi 100x.
+Giải pháp: asset manifest cho mỗi loại; nominal body, worktop height, handle clearance,
+door swept volume riêng; giữ transform nguồn. Model hãng chỉ khi có datasheet/reference.
+Phụ thuộc: quyết định nghĩa h ở từng category, mẫu mặt trước thiết bị chưa có.
+Rủi ro: ép tất cả assembly vào w/d/h sẽ bóp vòi nước/tay nắm; không làm máy móc.
+Validation: bounds theo semantic component, landmark origin/front, OBB/clearance,
+ảnh trực giao 4 hướng + close-up; catalog type checklist có người dùng duyệt.
+
+C2 — P0: Kích thước người/lối đi và va chạm.
+Đo từ pose hiện tại, không phải anthropometry hay bind-pose chuẩn:
+Linh: skinned AABB height ~1.798 m, minY ~.038; Minh ~1.894 m, minY ~-.058.
+Chiều cao bao gồm mũ; AABB ngang 0.769/0.858 m phụ thuộc yaw/pose/tay cầm.
+Khoảng khớp vai đo được .268/.349 m, không phải độ rộng cơ thể bên ngoài áo.
+24 bones mỗi rig. Root GLB có scale ~.01; outer scale 1.04 và .93. Tích scale được
+phản ánh trong bounds thực. Chưa có cơ sở thu nhỏ cả hai nhân vật.
+BODY_RADIUS=.22, đường kính .44; khoảng cách người-người .46. Không có capsule 3D
+thật; collider là đĩa 2D. Không xét tray width, elbow envelope, height khi đi.
+Phần chân Minh âm khoảng 58 mm cần kiểm tra pose/skin bbox chính xác trước sửa origin.
+Giải pháp: đo bind/idle/walk envelope bằng precise skinned vertices, feet landmark,
+character profile theo mét; collision profile tách khỏi render, carry envelope bổ sung.
+Rủi ro: tăng radius tùy tiện khiến tuyến đóng; phải báo constraint từ floor nguồn.
+Validation: hai chiều, người đứng/đi/đang cầm, cửa mở/đóng, nhiều điểm xuất phát.
+
+C3 — P0: Deadlock di chuyển nhiều nhân vật (ĐÃ TÁI HIỆN).
+scripts/foundation-audit.js circulation(): hai path đơn lẻ hợp lệ, phát đồng thời,
+1200 tick x .05 s = tối đa 60 s mô phỏng; không đánh giá animation bằng phép thử này.
+- Bếp mở [8,4.45] <-> [10.4,4.45]: dừng ở [8.93,4.45]/[9.3925,4.45], gap tâm .4625;
+  1187 tick không đổi vị trí; cả hai còn path.
+- Bếp trong [7.3,1.75] <-> [10.8,1.75]: dừng [8.7725,1.75]/[9.25,1.75], gap .4775;
+  1180 tick không đổi vị trí; cả hai còn path.
+Nguyên nhân nguồn: game/store.ts tick xử lý colleague trước, khi active bị chặn và
+colleague còn path thì return; colleague cũng không tự tìm tránh. route() có tìm
+parking cho người nhường, nhưng không phải cơ chế xử lý conflict đang xảy ra.
+Thử đối đầu không chứng minh mọi lệnh moveTo UI đều thất bại; chứng minh runtime
+không có giải quyết đối đầu tổng quát cho task song song.
+Giải pháp: deterministic right-of-way + waiting + local passing candidates, path
+reservation theo đoạn hẹp, timeout/replan có backoff; sau đó mới đánh giá ORCA/navmesh
+nếu quy mô yêu cầu. Không cần thay A* ngay trước khi có số liệu.
+Phụ thuộc: geometry clearance chính xác, N-actor data, event clock.
+Rủi ro: starvation, oscillation, yield đẩy actor đang thao tác; cần priority và cancel.
+Validation: hành lang đủ rộng vượt qua; hành lang hẹp chờ tại passing bay; không xuyên,
+không đứng vô hạn; repeatable result với cùng seed/input; báo failed nếu không có lối.
+
+C4 — P0: Camera che khuất.
+Scene.tsx: third-person lấy mẫu .25..3.2 m bước .08 rồi đặt camera tức thời; không
+smooth damping vị trí, không raycast target visibility, không thiết bị fade. First
+person cố định mắt 1.62 m cho mọi nhân vật. cameraClear chỉ test point+radius .12
+theo chiều cao, chưa bảo vệ near plane/frustum/ceiling hoặc swept camera volume.
+Architecture/Wall: tường được hạ đồng loạt theo mode; hood/lamp ẩn ở top/isometric.
+StaticBatch gộp nhiều entity trong một mesh theo material+ô 6 m; fade toàn mesh sẽ
+làm mất cả các vật không che. Đây là phụ thuộc kiến trúc phải giải quyết trước fade.
+Giải pháp theo mode:
+- Top: orthographic, bỏ ceiling/overhead, tùy chọn full/low walls; giữ thiết bị rõ.
+- Isometric: cutaway theo camera-target cho architecture; selective fade thiết bị
+  thật sự che actor hoặc workstation. Hysteresis và restore opacity có timeout.
+- Third/follow: swept sphere/near-plane collision, spring smoothing + fade vật sát;
+  giới hạn đổi elevation, không tự xoay giật. First: eye socket theo rig, xử lý clip
+  và camera collision; không làm tủ biến mất tùy tiện khi người đứng trước tủ.
+- Workstation focus: framing bounding box actor+target+interaction area, giữ orientation.
+Tạo VisibilityController thuần presentation: không gọi setRelation, door state,
+setContentObstacles, capability hoặc navigation. Batch architecture/occluder riêng,
+hoặc per-entity visibility metadata/shader; benchmark ảnh hưởng draw calls.
+Validation: ma trận 4 mode x 2 actor x 9 zone và equipment interaction; không flicker,
+không sửa world-state hash/collision/path khi bật tắt visibility.
+
+C5 — P0 điều tra: Chậm khi di chuyển, CHƯA KẾT LUẬN BOTTLENECK CHÍNH.
+Chứng cứ code: game.tick tạo chefs array/object mới mỗi tick; App, ChefModel, Minimap,
+PathPreview và menu subscribe chuyển động. App render kéo theo subtree Canvas/Scene;
+PathPreview tạo Vector3/Line data theo position; hành động cập nhật jobs array mỗi
+frame. IK gọi getObjectByName, updateWorldMatrix và tạo nhiều vectors/quaternions.
+profile -> resolveObject -> runtime transform vừa tìm mảng vừa dựng states object.
+First-person raycast recursive toàn scene mỗi .15 s. Shadow high cập nhật ~12.5 Hz
+khi pose đổi. Static grid được dựng một lần, KHÔNG thấy navmesh rebuild mỗi frame.
+Không có physics engine để quy trách nhiệm cho rigid-body solver.
+Giải pháp chỉ sau profiling: render transforms qua refs; UI subscribe scalar/chậm hơn;
+cache indexes/bone refs; reuse math temporaries; giới hạn raycast selectable meshes;
+instrument path cost; budget shadow/LOD theo đo đạc. Không đổi asset thành hộp xấu.
+Rủi ro: refactor cập nhật imperative làm selected/held/animation lệch một frame;
+gates cần visual và action regression. Chưa áp dụng tối ưu suy đoán.
+
+C6 — P1 nâng lên chặn nền tảng: Registry/anchor không thống nhất.
+content/schema.ts ActionDefinition và interaction/types.ts ActionSpec là hai contract.
+content/validate.ts còn whitelist processor Phase 1 và cấm GLB mới thực thi open,
+trong khi interaction/models.ts + profiles.parts cho phép sim_cabinet mở bằng GLB.
+Capabilities string trong v3 không phải toàn bộ registry v2; actorCapabilities là
+mảng chung hard-coded cho mọi người. Component chỉ là metadata, chưa có runtime
+component registry mạnh, type validation hoặc versioned part binding.
+seedConfig lấy w/h/d từ definition đầu tiên của mỗi catalog. Instance có width/depth
+override không tự sinh slots/anchors theo kích thước của nó. Ví dụ neutral tables
+.39/.41/.40 m dùng profile cùng một definition. 78 stand-anchor depth mismatches
+trong snapshot, gồm cả tường/cột không cần approach; không gọi cả 78 là lỗi tác vụ.
+Giải pháp: canonical action/capability/component schema, adapter migrate v2/v3;
+profile resolver nhận resolved instance dimensions, local-space anchor chuẩn; giữ
+explicit overrides; slots theo semantic surfaces; bind pivot với full matrix.
+Rủi ro: save cũ, authored overrides, registry ID đang được SOP tham chiếu.
+Validation: import old packs, migrator idempotent, unknown refs reject, custom cabinet
+không sửa core, instance dimensions khác nhau có contact/slot đúng.
+
+D. ĐỐI CHIẾU KHÔNG GIAN
+
+Nguồn: m-t-b-ng-t-ng-3-nh-h-ng-b-p-solavita-ki-n-tr-c-chu-n-1-50-.json.
+SHA256 cả hai bản: f16a83d93ae467fedd92c8b6e85351a56dd155916900b9bc8f858ff87701b080.
+Schema thực: room.width/depth/height = 21.4/18.6/3.2; walls 28 đỉnh; room.doors=[];
+cửa nằm trong items (9 single, 6 double). 173 items, 38 catalog keys.
+x/y là tâm footprint; w/d/h theo mét trong implementation và nhãn thiết bị, rot độ;
+world=[x,elevation,y], yaw=-rot*pi/180. scale=45 cấp tài liệu không được dùng làm
+world scale. Cần schema ghi units:'m', rotationUnit:'deg', origin:'center-bottom'.
+Ý nghĩa scale=45 có khả năng là tỷ lệ editor; chưa đọc editor gốc để chứng minh.
+Không được hiểu số 45 hay nhãn 1:50 là hệ số phóng vật thể trong Three.
+
+173/173 source metadata matches; full-height runtime có 174/174 source/PDF roots.
+Isometric không tạo root hood: đây là display filter, không phải thiếu entity.
+Runtime thêm 12 instance ngoài JSON: pdf_flower_table + 11 prop/demo/extension.
+66 ghế đi cùng 33 bàn và các đèn/chậu/đồ đặt bàn là geometry sinh thêm, không có
+source object ID riêng. Không coi chúng là thiết bị nguồn hoặc duplicate IDs.
+Không thấy duplicate source IDs hoặc thiếu instance gốc trong snapshot.
+9 zones là heuristic của layout.ts, không phải polygon zones được nhập từ JSON.
+Flows nguồn hiện là minh họa đường dịch vụ; không phải trajectories đã đo.
+
+Khoảng cách tính trực tiếp từ source footprint (chưa tính handles/cánh mở):
+- k_cold_chiller_s mép trước z=3.685+.67/2=4.020;
+  k_fryer/neutral mép đối diện z=5.27-.76/2=4.890 => gap .870 m.
+- k_counter_freezer mép 3.67+.64/2=3.990 => gap .900 m.
+- k_upright_chiller mép .52+.8/2=.920;
+  dãy dessert mép 2.84-.7/2=2.490 => gap 1.570 m tại đoạn footprint giao nhau.
+Đây là section samples, không phải chiều rộng nhỏ nhất của mọi tuyến. Door swing,
+shelf/cột, .1 m grid và carrying envelope tiếp tục giảm clearance khả dụng.
+JSON có đủ w/d/h cho 173 items; thiếu hãng/model, footprint chân thật, worktop datum,
+hinge side/swing, handle projection, weight thật, actor envelope và zone polygons.
+Tường ngoài được dựng thêm thickness .10/.12 và kính theo vị trí heuristic;
+room.height=3.2 nhưng ceiling hard-code3.22, wall assembled top cao hơn3.2.
+Chưa có dữ liệu chứng minh cửa mở hướng hiện tại đúng bản vẽ. door_wc_vest swing=-1
+là giả định cũ ghi trong code; phải hiện trong assumption register.
+
+OBB overlap nguồn, có xét interval elevation/h: 5 cặp, đều tường nối nhau:
+w_02/w_03, w_04/w_07, w_05/w_07, w_05/w_11, w_41/w_42.
+Chưa có bằng chứng đây là sai sót thiết kế; không tự sửa junction tường.
+Phép kiểm tra này không gồm boundary wall thickness, ghế sinh thêm, tay nắm,
+cánh mở hoặc child props. Cần swept/mesh overlap phase3.5, chưa chứng nhận không giao nhau.
+
+Đối chiếu trực quan: screenshot top-down orthographic đã kiểm tra camera flag=true,
+position≈[10.7,30,9.3], zoom≈20.8925; xem cạnh ảnh CAD repo. Outline toàn tầng và dãy
+thiết bị nhìn tương ứng, nhưng ảnh overview nhỏ, vật liệu sáng và thiếu semantic
+labels chưa đủ review từng loại. HTML cùng tỷ lệ có metadata overlay để tra ID;
+chưa có phép image registration/raster diff chính xác giữa ảnh CAD và rendered mesh.
+
+E. HIỆU NĂNG — SỐ ĐO HIỆN CÓ VÀ KẾ HOẠCH ĐO
+
+Scene hiện tại, isometric low, viewport CSS1536x674, render DPR .8, Intel UHD/ANGLE D3D11:
+428 draw calls, 354755 triangles ở frame idle mẫu; di chuyển khoảng430 calls.
+Scene graph chứa1434 Mesh và754 material identities, bao gồm original meshes ẩn sau
+batching. Không được hiểu1434 là draw calls. Renderer memory426 geometry/14 textures;
+không phải số bytes VRAM. Heap mẫu166–208 MiB; GC dao động, không chứng minh leak.
+Rig inventory: GLB tối ưu ~6.47MB nữ/~8.31MB nam, 24 bones mỗi rig; báo cáo tối ưu
+cũ ghi83860/68669 faces, chưa xác nhận đây là triangle counts hiện tại từng asset.
+
+Mẫu rAF 6 giây hiện tại (KHÔNG HỢP LỆ làm baseline FPS):
+Idle2actor .99fps; camera .99; walk .997; navigate1.26; label interaction2.83;
+multi .75. rAF intervals ~1006ms, một số >1500ms, visible flag vẫn true.
+Nguyên nhân throttle/occlusion/automation chưa xác định; bringToFront không khắc phục.
+Render submission mean11.69/15.74/34.79/27.44/8.82/16.10ms tương ứng; đây là wrapper
+WebGLRenderer.render, KHÔNG phải full CPU frame time hay GPU elapsed time. Mẫu ít và
+bị throttle nên không dùng so sánh/khẳng định CPU/GPU bottleneck.
+Interaction mẫu là label processor, không đại diện IK mở cửa/cầm/rửa.
+Static environment không rig và one-rig-idle chưa tách riêng: hiding rig không dừng
+mixer và sẽ làm phép đo sai. GPU timer extension có sẵn nhưng chưa thu query hợp lệ.
+Chrome trace summary không đủ xác định self-time từng hàm. Không có before/after.
+
+Số lịch sử reports/full-floor-performance.json (Phase1, 3s,1920x889,DPR.8):
+isometric65.9, top68.8, third37.8, first58.3fps. Không dùng làm baseline Phase3.
+
+Baseline gate cần làm đầu Phase3.5 trước sửa performance:
+1. Production build/preview, foreground thật, nguồn điện ổn định, ghi GPU/driver,
+   CPU/RAM/resolution/DPR/quality/version/seed. 5s warmup + 30s x3 mỗi ca.
+2. Fixtures tách static world, camera-only,1actor idle,continuous walk, A* destination,
+   equipment interaction có IK,2actors moving. Cùng camera/lộ trình/bodies snapshot.
+3. Frame histogram p50/p95/p99 + longframes, CPU main-thread/profile React commit,
+   animation/IK/navigation/render spans, path latency/count, allocations/GC.
+4. GPU queries khi supported và !disjoint; texture dimensions/format/mips estimates,
+   renderer draw/triangles/programs; không suy GPU time từ JS render duration.
+5. 10–20 phút repeat navigation/actions/camera switches, heap afterGC và resource
+   counters; kiểm tra dispose cho texture, clone/material và imported preview.
+6. Fix từng bottleneck, đo lại cùng fixture; chart before/after + quality screenshot.
+Đề xuất gate để duyệt: low profile trên máy Intel UHD hiện tại p95 frame≤20ms,
+không stall tương tác>100ms; high desktop mục tiêu60fps, p95≤16.7ms khi đạt khả thi.
+Đây là mục tiêu đề xuất, chưa đạt và chưa có target desktop/quality chính thức chốt.
+
+F. KHẢ NĂNG MỞ RỘNG
+
+Configuration extension: action dùng processor hiện hữu, duration/conditions/effects,
+capabilities, anchors/parts/slots hợp lệ. Ví dụ cabinet mới dùng open/close với pivot.
+Composition extension: retrieve tuần tự từ action có sẵn; cần resource refs thật.
+Engine extension: behavior mới như xe đẩy, handover đồng thời, navigation3D, sweep
+physics, branching/parallel scheduler, authored animation controller cần source code.
+Không phải mọi tương tác đều tạo được bằng JSON; effects hiện chủ yếu setState
+clean/marked/label và processor vật lý được đăng ký bằng TypeScript.
+
+Điểm cần sửa để tránh chỉnh core liên tục:
+- Processor interface validate/commit giữ lại, thêm typed parameter schema,
+  declared resource requirements, cancellation semantics, version/migration.
+- Core xử lý lifecycle, không chứa catalog-specific routes; adapters chứa binding.
+- Configuration validation và runtime validation dùng chung registry snapshot.
+- Canonical event stream có runId, actorId, taskId, actionId, entity IDs, time unit,
+  outcome/failure code, provenance; tách log UI khỏi event vận hành.
+- Durable run store + initial snapshot + inputs + seeded decisions + content versions.
+  Event400/job60 chỉ là buffer UI, không đủ replay/analysis/audit.
+- Current transaction rollback chỉ simulation bodies, không rollback mọi side effect.
+  Processors nên trả state delta; commit atomically rồi cập nhật presentation/nav.
+- Anchor component phải dùng full node world/local matrix gồm pivot origin/scale;
+  hiện anchorWorld chỉ xoay Y quanh local origin với named part, không tổng quát.
+
+G. KIẾN TRÚC ĐỀ XUẤT
+
+                    AI Authoring (draft + validation + approval)
+                                       |
+                Versioned Definitions / Registries / Scenario
+                                       |
+                       SOP Engine (DAG, roles, branches)
+                                       |
+                 Task Engine (assignment, resource requests)
+                                       |
+                    Action Engine (lifecycle, processors)
+                            /                    \
+               Character/Navigation         Object State/Ownership
+                            \                    /
+                  Simulation Kernel (fixed clock, command queue,
+                   resource arbitration, snapshots, stable IDs)
+                          /                    \
+              3D World Presentation        Canonical Events
+              + VisibilityController           |
+              + Animation bindings       Analytics / Replay / Academy
+
+Explorer, Kitchen Studio, Action Studio, SOP Studio và Academy là views trên cùng
+project/scenario/run model, không thành sáu app với sáu store trạng thái khác nhau.
+Không cần ECS hoàn chỉnh ngay. Dùng typed maps/indexes, adapters, hệ thống clock và
+contracts nhỏ; tách modules dần, giữ R3F/Three/Zustand cho UI và presentation.
+
+SOP executable phải có schema riêng với steps typed, role->actor binding, resource
+selectors, sequential/parallel dependencies, condition/join, timeouts, retry/abort,
+completion predicates; đồ thị validate cycle và unknown refs trước run.
+Demonstration mode: lịch dẫn và camera/annotation, có thể có thời lượng hướng dẫn.
+Simulation mode: kiểm tra world thực, chờ resource/di chuyển/thất bại thật. Cả hai
+dùng Action Engine; không báo một cinematic là bằng chứng throughput.
+
+AI ban đầu chỉ compose action có sẵn. Pipeline: request -> registry retrieval ->
+typed draft -> missing dependencies -> schema/semantic validation -> preview ->
+user approval -> immutable approved workflow -> execution. Sửa draft phải duyệt lại.
+Không eval JS/Python từ AI. Không tự invent actor thứ3 khi app chỉ có2; nêu thiếu
+Character Registry/actor instance. Model/provider cụ thể chưa chọn và chưa tích hợp.
+
+Analytics tối thiểu nên instrument từ Phase3.5:
+- Distance: tích lũy displacement thật của root theo tick; duration theo sim clock.
+- Wait/resource conflict: state transitions lý do rõ; occupancy từ zone polygons.
+- Workstation time/utilization: reservation + action execution intervals, phân biệt
+  booked vs busy; không suy trạng thái chỉ từ actor đứng gần thiết bị.
+- Congestion/path intersections: temporal overlap và actual trajectories, không chỉ
+  vẽ hai đường cắt nhau. Run IDs cho scenario comparison; record sampling frequency.
+Walk speed1.55m/s, run2.65m/s, action durations .5–2.8s, carrylimit8kg, capacity12kg,
+bin10 và weight mặc định là tham số prototype; cần đo thực tế trước quyết định nhân sự.
+Không dùng chúng để tuyên bố năng suất/ROI. Training chuyên môn cần người phụ trách
+duyệt SOP/datasheet, confidence/provenance ghi ngay trong nội dung.
+
+H. ROADMAP ĐÃ ĐIỀU CHỈNH — PHẠM VI / PHỤ THUỘC / GATE
+
+R0 — Audit này (đã có kết quả; còn measurement gaps ghi rõ).
+Deliverables: báo cáo, per-ID CSV, source/runtime comparison, circulation reproduction.
+Acceptance: người dùng duyệt hướng sản phẩm và corrective plan. Complexity: vừa.
+Risk: nhầm source fidelity với asset fidelity; đã tách hai lớp.
+
+R1 — Phase3.5A: đo lường, nguồn không gian và tỷ lệ.
+Depends: audit approval; sourceJSON được khóa hash; datasheet nếu có.
+Scope: reproducible baseline, assumptions manifest, semantic geometry/bounds,
+profile dimensions, actor landmarks, snapshot fixture và independent object IDs.
+Deliverables: measurements, asset correction shortlist, migration fixture.
+Acceptance: 173 metadata match; mỗi sai khác có disposition; không sửa nguồn âm thầm;
+production performance baseline đủ7ca và ảnh trực giao mesh lưu được.
+Complexity: vừa–cao. Risk: nghĩa h/pivot/model chưa đủ tài liệu; đánh dấu assumption.
+
+R2 — Phase3.5B: sửa asset, navigation, camera, performance và state boundaries.
+Depends:R1. Scope: sửa P0/P1 gây sai foundation,2actor avoidance, visibilitycontroller,
+registry bridge, fixed-step clock/instrumentation; chỉ tối ưu sau trace.
+Deliverables: corrected assets, diff manifest, metrics before/after, regression suite.
+Acceptance: gate geometry; passage tests theo clearance; no endless opposing deadlock;
+camera mode matrix/state invariance; target performance profile được thỏa thuận đạt;
+Phase2/3 import/actions không hồi quy. Complexity:cao. Risk: batching/fade/LOD conflicts.
+
+R3 — Phase4: hoàn thiện Action Authoring (nâng cấp bản hiện có).
+Depends:R2 canonical registry. Scope: typed forms cho action/condition/effect, animation
+bindings, numeric+3D anchor editor, composite list builder, lab, version migration.
+Deliverables: reusable config packages và validation diagnostics.
+Acceptance: action A config-only, B composition-only không sửa core; C newprocessor
+qua plugin module; old saves migrate; unsupported behavior được nêu rõ.
+Complexity:vừa–cao. Risk: visual scripting phình to; tránh node editor tổng quát.
+AI draft cấu hình có thể thử ở đây sau schema, không cần chờ một Phase9 lớn.
+
+R4 — Gộp nền tảng Phase5 + phần điều phối tối thiểu Phase7.
+Depends:R2/R3. Scope: N-character registry, role/capability profiles, task queues,
+scheduler, resource arbitration/wait/cancel, fairness/deadlock handling.
+Deliverables:2–3 nhân viên làm các task thật với contention, events đầy đủ.
+Acceptance: không điều khiển qua global activeChef; switch UI không hủy task của người
+khác; resource exclusive và failures có lý do; same run reproducible.
+Complexity:cao. Risk: concurrency, starvation. Không chờ SOP hoàn thiện rồi mới làm
+coordination vì SOP parallel phụ thuộc trực tiếp vào nó.
+
+R5 — Phase6 SOP Workflow Studio + thin AI draft authoring.
+Depends:R3/R4. Scope: sequence/parallel/join/condition, roles/resources, demonstration
+vàsimulation, timeline, outcomes/retries, approved-run boundary.
+Deliverables: một opening SOP thật được duyệt nội dung,2–3 role, cả success/failure.
+Acceptance: thiếu thiết bị/bận/không tới được có handling; không fake completion;
+AI output references hợp lệ, unsupported tasks bị reject; approval before execution.
+Complexity:cao. Risk: SOP domain semantics và UI quá phức tạp; bắt đầu subset nhỏ.
+
+R6 — Phase8 Movement & Layout Analysis.
+Depends:R2 telemetry,R4/R5 events; source + scenario override model.
+Scope: trails/zone occupancy/wait/utilization, seeded run comparison, layout diffs.
+Deliverables: analytics tính từ raw trajectory/events, export provenance.
+Acceptance: tổng khoảng cách/thời gian đối chiếu rawlog, replay cùng kết quả trong
+tolerance, layoutscenario không đổi baseline; missing calibration nổi rõ.
+Complexity:cao. Risk: kết luận vận hành sai từ tham số chưa hiệu chuẩn.
+
+R7 — Phase10 Academy có thể chạy song song phần UI với R6 sau SOP được duyệt.
+Scope: demo/practice/checklist, rubric, feedback đúng event, instructorreview.
+Acceptance: không chấm năng lực ngoài dữ liệu quan sát; đúng/sai có action evidence.
+Deliverables:1 khóa quy trình nhỏ và rubric versioned. Complexity:vừa–cao.
+Risk: nội dung đào tạo sai/feedback không giải thích được.
+
+R8 — Mở rộng Phase9 AI Director + Phase11 Scenario Lab.
+Depends:R5/R6 và calibration. Scope: multi-scenario drafts, giải thích measured result,
+recommendation có constraint; tối ưu staffing/layout bằng bounded experiments.
+Acceptance: suggestion traceable; simulation reproduce; không sửa source hoặc execute
+unsupported action; human approval cho scenario changes.
+Complexity:cao/R&D. Risk: surrogate objective sai, cost, false confidence.
+Không hứa AI camera testing hoặc optimization thực tế trước có benchmark/domain data.
+
+I. KẾ HOẠCH SỬA FOUNDATION CỤ THỂ (CHƯA TRIỂN KHAI)
+
+Thứ tự ưu tiên sửa lại:
+P0.0 đo baseline/nguồn/provenance; P0.1 geometry+scale; P0.2 navigation/camera;
+P0.3 performance fix theo trace. Registry/clock/anchor P1 nhưng là dependency của
+P0, nên sửa phần tối thiểu cùng foundation. P2 workflow/AI chỉ thiết kế contracts.
+
+Nhóm CONFIGURATION:
+1. Gắn units/origin/axis/provenance vào manifest sidecar, không sửaJSON gốc.
+2. Layer source/PDF-addition/demo/authoring; preset JSON-only để audit.
+3. Profile instance-dimension resolver và anchor override audit; đặc biệt bàn trung
+   gian, chậu rửa, tủ lạnh cùng loại khác kích thước. Bổ sung worktop/front semantics.
+4. Actor height/eye/collision/carry profiles; camera quality/test presets.
+5. Sửa knowledge trạng thái hỗ trợ hiện tại dựa registry, giữ lịch sử revision.
+Gate: exported config validate; old persisted world migrate không mất ownership.
+
+Nhóm ASSET CORRECTION:
+1. Ưu tiên dishwasher_hood_type, ice_maker_bin, combi, prerinse và sink_trash;
+   giữ model đúng kích thước nominal; cửa/tay nắm/mặt thao tác có tên ổn định.
+2. Sửa bàn bán nguyệt/thang minh họa; chỉ dựng thang đúng20bậc khi nguồn đủ rise/run.
+3. Worktop vàfeet origin; model được đo trước/after; preserve originals/.blend.
+4. Dừng ép nonuniform fit cho asset nhạy articulation; dùng author-unit/normalization
+   metadata, explicit approved scale và landmark matrix. Preview trước apply.
+Gate: render collider và anchor thống nhất; không đồng nhất AABB phụ kiện với body.
+Dependency: BlenderMCP hoặc backgroundBlender asset pipeline có report kiểm chứng.
+
+Nhóm CODE REFACTOR:
+1. Instrument timings + React commits trước; tách per-frame transforms/UI subscriptions.
+2. Index instance/definition/body/actor bằng Map; cache bone refs và math temporaries
+   nếu trace xác nhận hot path. Không cache sai khi pack/config revision thay đổi.
+3. Thay logic colleague cố định bằng iteration actor và conflict resolver; activeChef
+   chỉ là selection. Không switch UI xóa path mọi actor.
+4. Camera collision/smoothing/visibility theo từng mode; occluder batching strategy.
+5. Central collision generation từ resolved dimensions+scale+elevation; hiện dropped
+   portable collider syncWorld bỏ instance.scale, cần regression scaled prop.
+6. Disposal review texture/geometry của previews/GLB validation; resource endurance test.
+Gate: regression cũ + tình huống mới cómeaningful assertions, khôngchỉ test mirrorscode.
+
+Nhóm ARCHITECTURE:
+1. Canonical registries + migration adapters v2/v3, schema errors có path rõ.
+2. Fixed-step SimulationKernel, pause/run/seed, commands ở tick boundary; render chỉ
+   interpolate. Real elapsed vs simulation elapsed lưu riêng; clamp không làm sai metrics.
+3. Resources/workstations và event envelope dùng chung; structured failure codes.
+4. Snapshot/run manifest và logstore đủ dài; bounded UI buffer độc lập.
+5. Scenario override và workflow schema thiết kế trước, chưa xây full SOP/AI trong3.5.
+Gate: same fixture repeatable, no render-driven outcome; imported config referencesvalid.
+
+Chu kỳ bàn giao mỗi sửa: evidence trước -> thay đổi nhỏ -> spatial/action regression ->
+ảnh và metrics sau -> cập nhật discrepancy status. Chưa ghi 'resolved' nếu chưa kiểm tra.
+Không commit/deploy hoặc thay source architecture trong lượt audit này.
+
+J. TÍNH KHẢ THI THEO MODULE
+
+Kitchen Explorer — Feasible with minor refactoring.
+Đã có phần lớn; cần geometry/camera/navigation/performance P0 trước dùng chuyên nghiệp.
+
+Kitchen Studio — Feasible with significant architectural changes cho layout scenarios;
+asset/properties editor hiện tại tái sử dụng. Source validator đang khóa transform nên
+cần scenario layer/versioning, không nới validator làm mất baseline.
+
+Action Studio — Feasible with minor refactoring cho authoring primitive hiện hữu;
+significant changes cho registry consolidation/versioned animation and replay.
+Không cần visual scripting tổng quát. Không hứa no-code cho engine extensions.
+
+Character & Task / Multi-character Simulation — Feasible with significant architectural
+changes. Chefs render và store hard-code2, global activeChef/pending, conflict handling
+hạn chế. Giữ rig/A*, thay coordination và task model.
+
+SOP & Simulation Studio — Feasible with significant architectural changes.
+Current SOP chỉ documents; cần workflow engine/roles/dependencies/resourcewaiting.
+Tái sử dụng processors, không biến SOP thành animation timeline cố định.
+
+Kitchen Academy — Feasible with significant architectural changes cho practice/scoring;
+demo đọc tài liệu khả thi với hiện có. Rubric/instructor review là dependency nội dung.
+
+AI draft authoring — Feasible with minor refactoring SAU canonical schema/registry;
+provider integration còn thiếu. Full Director planning/analysis cần significant changes.
+AI tự suy diễn hiệu suất vận hành và tối ưu không hiệu chuẩn: Requires additional
+technical research; không được coi là chức năng sẵn có.
+
+Movement Analytics — Feasible with significant architectural changes về instrumentation,
+run storage và scenario data, không khó ở phần vẽ heatmap. Operational validity cần
+calibration thật, không chỉ unit tests.
+
+Physics cooking/fluid/mesh cutting tổng quát — Not recommended trong hướng sản phẩm này.
+Photo-real mọi góc và60FPS trên mọi hardware — Not recommended làm lời hứa chung;
+cần targetprofile và measurable gates. Footprint đúng nguồn vẫn có thể hẹp.
+
+ĐIỂM DUYỆT
+
+Đề nghị duyệt R1/R2 (Phase3.5) trước, với phạm vi giữ nguyênJSON nguồn, sửa asset,
+đo performance hợp lệ, sửa điều phối2actor/camera, hợp nhất nền tảngregistry/clock.
+Chưa bắt đầu tính năng SOP/AI lớn. Yêu cầu chờ duyệt đến từ mục15–16 của chính tài
+liệu người dùng, không phải một approval flow tự thêm.

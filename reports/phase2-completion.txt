@@ -1,0 +1,42 @@
+PHASE 02 — INSPECT & KNOWLEDGE / BÁO CÁO HOÀN THÀNH
+26/11/2026
+
+Ứng dụng: http://localhost:5173
+Mã nguồn: C:\ThienDM\kitchen-simulation
+
+ĐÃ TRIỂN KHAI
+- Registry nội dung tách definitions/instances, schema và runtime resolver, giữ ID và mặt bằng Phase 1.
+- Hover, nhãn, highlight, click, bỏ chọn, nhận diện mesh con, chọn bằng tâm ngắm R và giới hạn khoảng cách trong góc nhìn nhập vai.
+- Context menu và inspector dùng chung: thông tin, properties, trạng thái, components, capabilities, SOP, knowledge, actions, related objects và preview 3D xoay/zoom.
+- Thư viện 5 bài kiến thức và 3 SOP bản nháp; quan hệ nhiều–nhiều, bước có action/capability/validation refs; media image/video/document được hỗ trợ.
+- 17 capability definitions; 15 action definitions, gồm 11 processor đã nối và 4 action dự kiến không thực thi.
+- Object Studio form + JSON có validation, nhập GLB/JSON, tạo instance, preview, lưu/nạp và xuất JSON.
+- Persistence localStorage, lỗi cấu hình/asset/quota có thông báo, event log có ID/timestamp/actor/target/metadata.
+- Mặc định 42 definitions và 177 instances. Fixture mở rộng đang lưu trên browser này có 43 definitions / 178 instances.
+
+KIỂM CHỨNG
+- 36/36 kiểm tra Phase 2 đạt: năm nhóm đại diện, schema/ref/processor/anchor, asset GLB thật, reject dữ liệu sai, planned action không chạy, resolver mesh con/batch, khoảng cách, SOP reuse, persistence và mở rộng bằng cấu hình.
+- 32/32 kiểm tra tương tác Phase 1 đạt sau tích hợp.
+- 9/9 khu có đường đi an toàn; 33/33 bàn có điểm phục vụ tiếp cận được.
+- Click thật trên canvas vào tay cầm hộp mới: selected = extension-container-01, component = handle. Inspector dùng chung hiển thị đúng tên.
+- First person: di chuyển đến bếp trong bằng route thật, nhắm tủ đứng, phím R chọn đúng k_upright_chiller.
+- Studio: sửa tên bằng form, Lưu & áp dụng, reload trang; tên Hộp nguyên liệu · mẫu mở rộng được giữ. Mô tả cũng được sửa/lưu qua textarea và xác nhận sau reload.
+- Đã xem trực tiếp giao diện tổng thể, mặt bằng, nhập vai, inspector, SOP/knowledge và preview của tủ/hộp, Studio. Đã sửa lỗi mesh đèn ẩn bắt raycast và lỗi vùng cuộn Studio chồng footer.
+- Build production thành công: 619 modules, JS 1447.02 kB / gzip 413.87 kB. Console lượt reload cuối không có error/warn. Cảnh báo bundle lớn hơn 500 kB vẫn còn; đây không phải lỗi compile.
+
+THỬ NGHIỆM MỞ RỘNG
+Definition extension-container tham chiếu GLB ingredient-container, capability và action có sẵn, SOP inspect-safe; instance extension-container-01 đặt trên bàn trung gian x7.315/y0.86/z5.27.
+Tạo và chọn instance, xem inspector/preview, lưu và nạp không thêm renderer/inspector riêng và không sửa selection engine cho đối tượng đó.
+Gói cấu hình có thể nhập lại: public/content/phase2-extension.json.
+
+GIỚI HẠN RÕ RÀNG
+- Chưa có cooking, thermal/electrical simulation, NPC tự vận hành, kinh tế, AI đánh giá hoặc guided lesson executor. SOP action refs là nền tảng nội dung.
+- Mở/đóng và mang/đặt vẫn dùng processor Phase 1. Dao/hộp GLB mới khám xét được; chưa tự có processor cắt/mở nắp/cầm tùy ý.
+- Studio nâng cao dùng JSON editor cho anchors/state schema/components/thư viện; chưa có gizmo kéo anchor, timeline animation hoặc Action Studio đầy đủ.
+- SOP và thông số chưa được chuyên gia/nhà sản xuất duyệt; không giả lập dữ liệu vận hành hoặc nhiệt độ.
+- Lưu theo browser/origin. Cần Xuất JSON để sao lưu/chuyển máy; chưa có server đa người dùng hoặc phân quyền duyệt SOP.
+- GLB mới có collider theo kích thước khai báo; editor phải bố trí hợp lý. Validator không chứng minh tất cả lối đi của mọi cấu hình tùy ý.
+- Chưa có benchmark tải dài Phase 2 hoặc thử mọi thiết bị. Các số FPS báo cáo Phase 1 không được xem là số đo mới của Phase 2.
+- Blender MCP không kết nối được trong phiên; asset thử được dựng bằng Blender nền. Cảnh gốc và asset nhân vật được giữ.
+
+Xem reports/phase2-architecture.txt để biết module, schema, quy tắc dữ liệu và hướng dẫn thêm đối tượng. Kết quả kiểm tra: reports/phase2-qa.json.

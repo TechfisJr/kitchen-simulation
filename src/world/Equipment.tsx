@@ -1,0 +1,182 @@
+import {body} from '../interaction/engine';
+import {selectObject,resolveHit} from '../content/selection';
+import {useContent} from '../content/store';
+import {StaticBatch} from './StaticBatch';
+import { furnitureTypes } from './Furniture';
+import { useMemo, useRef } from 'react';
+import { RoundedBox } from '@react-three/drei';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import * as THREE from 'three';
+import { sliceItems, doorSwing, toWorld, toWorldRotation, contract, type PlanItem } from '../data/layout';
+import { entities } from '../game/registry';
+import { useGame } from '../game/store';
+
+const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
+function Box({at=[0,0,0],size=[1,1,1],color=steel,metalness=.78,roughness=.27,castShadow=true,component}: {component?:string;at?:[number,number,number],size?:[number,number,number],color?:string,metalness?:number,roughness?:number,castShadow?:boolean}) {
+  return <mesh userData={{componentId:component}} position={at} castShadow={castShadow} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metalness} roughness={roughness}/></mesh>
+}
+function Cylinder({at=[0,0,0],radius=.1,depth=.04,color=dark,rotation=[0,0,0]}:{at?:[number,number,number],radius?:number,depth?:number,color?:string,rotation?:[number,number,number]}){
+  return <mesh position={at} rotation={rotation} castShadow><cylinderGeometry args={[radius,radius,depth,16]}/><meshStandardMaterial color={color} metalness={.58} roughness={.28}/></mesh>
+}
+function CounterFrame({it,solid=true}:{it:PlanItem,solid?:boolean}){
+  return <>
+    {solid?<><Box at={[0,it.h/2,0]} size={[it.w*.96,it.h*.94,it.d*.93]} color={steel}/><Box at={[0,it.h*.5,it.d*.472]} size={[it.w*.94,it.h*.73,.022]} color={dark}/></>:<>
+      {[-1,1].map(sx=>[-1,1].map(sz=><Box key={`${sx}${sz}`} at={[sx*(it.w/2-.045),it.h*.43,sz*(it.d/2-.05)]} size={[.035,it.h*.82,.035]} color={edge}/>))}
+      <Box at={[0,it.h*.27,0]} size={[it.w*.95,.025,it.d*.9]} color={steel}/>
+    </>}
+    <RoundedBox args={[it.w,.055,it.d]} radius={.02} smoothness={1} position={[0,it.h-.0275,0]} castShadow receiveShadow><meshStandardMaterial color={edge} metalness={.5} roughness={.26}/></RoundedBox>
+  </>
+}
+function HingedDoor({position,open,children}:{position:[number,number,number];open:boolean;children:React.ReactNode}){
+  const pivot=useRef<THREE.Group>(null);
+  useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-1.35:0,7,dt)});
+  return <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={position}>{children}</group>;
+}
+function Chiller({it,open}:{it:PlanItem,open:boolean}){
+  const doors=it.catalogKey==='chiller_2_door'?2:1;
+  const drawers=it.catalogKey==='counter_chiller_1d2dr';
+  const h=it.h, doorW=(drawers?it.w*.52:it.w/doors)*.93;
+  return <>
+    <Box at={[0,h/2,-it.d/2+.025]} size={[it.w,h,.05]} color={steel}/>
+    {[-1,1].map(side=><Box key={side} at={[side*(it.w/2-.025),h/2,0]} size={[.05,h,it.d]} color={steel}/>)}
+    <Box at={[0,h-.025,0]} size={[it.w,.05,it.d]} color={edge}/>
+    <Box at={[0,h*.16,0]} size={[it.w,.06,it.d]} color={edge}/>
+    {[.38,.62].map(level=><Box key={level} at={[0,h*level,0]} size={[it.w*.91,.018,it.d*.85]} color={edge}/>)}
+    <Box at={[0,h*.13,it.d*.477]} size={[it.w*.9,.13,.024]} color={dark}/>
+    {Array.from({length:doors},(_,i)=>{
+      const x=-it.w/2+doorW/2+.02+i*it.w/doors;
+      return <HingedDoor key={i} position={[x-doorW/2,h*.52,it.d*.49]} open={open}>
+        <Box at={[doorW/2,0,0]} size={[doorW,h*.7,.045]} color={i===0?steel:'#718f92'}/>
+        <Box component="handle" at={[doorW-.035,0,.032]} size={[.026,h*.49,.032]} color={edge}/>
+        <Box at={[doorW/2,h*.28,.031]} size={[doorW*.65,.018,.014]} color={dark}/>
+      </HingedDoor>
+    })}
+    {[0,1,2,3,4].map(i=><Box key={i} at={[-it.w*.32+i*it.w*.16,h*.13,it.d*.493]} size={[.018,.075,.013]} color={dark}/>)}
+    {it.catalogKey==='counter_chiller_1d2dr'&&<group userData={{batchSkip:true}} position={[0,0,body(it.id)?.states.drawerOpen?.28:0]}><Box at={[it.w*.27,h*.5,it.d*.51]} size={[it.w*.38,h*.2,.025]} color={steel}/><Box at={[it.w*.27,h*.29,it.d*.51]} size={[it.w*.38,h*.2,.025]} color={steel}/></group>}
+  </>
+}
+function Faucet({it,rinse=false}:{it:PlanItem;rinse?:boolean}){
+ const path=useMemo(()=>new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0,.25,0),new THREE.Vector3(0,.31,.07),new THREE.Vector3(0,.28,.17),new THREE.Vector3(0,.20,.18)]),[]);
+ return <group position={[0,it.h,-it.d*.35]}><mesh castShadow><tubeGeometry args={[path,12,.012,6,false]}/><meshStandardMaterial color={edge} metalness={.8} roughness={.23}/></mesh><Cylinder radius={.028} depth={.025} color={edge}/><Box at={[.07,.04,0]} size={[.08,.015,.025]} color={edge}/>{rinse&&<><Cylinder at={[0,.39,0]} radius={.016} depth={.55} color={edge}/><Box at={[0,.64,.1]} size={[.025,.025,.22]} color={edge}/><Cylinder at={[0,.55,.2]} radius={.028} depth={.16} color={dark}/></>}</group>;
+}
+function Sink({it}:{it:PlanItem}){
+ const double=it.catalogKey==='prep_sink_double',count=double?2:1,bw=it.w/count*.72,bd=it.d*.60;
+ return <>
+  {[-1,1].map(x=>[-1,1].map(z=><Box key={x+':'+z} at={[x*(it.w/2-.035),it.h*.46,z*(it.d/2-.04)]} size={[.032,it.h*.9,.032]} color={steel}/>))}
+  <Box at={[0,it.h*.22,0]} size={[it.w*.92,.025,it.d*.87]} color={steel}/>
+  <Box at={[0,it.h-.025,-it.d*.43]} size={[it.w,.05,it.d*.14]} color={edge}/><Box at={[0,it.h-.025,it.d*.43]} size={[it.w,.05,it.d*.14]} color={edge}/>
+  {[-1,1].map(x=><Box key={x} at={[x*(it.w/2-(it.w/count-bw)/4),it.h-.025,0]} size={[(it.w/count-bw)/2,.05,it.d]} color={edge}/>)}
+  {double&&<Box at={[0,it.h-.025,0]} size={[(it.w/count-bw),.05,it.d]} color={edge}/>}
+  {Array.from({length:count},(_,i)=><group key={i} position={[(i-(count-1)/2)*it.w/count,it.h,0]}>
+   <Box at={[0,-.17,0]} size={[bw,.015,bd]} color={steel}/>
+   {[-1,1].map(x=><Box key={x} at={[x*bw/2,-.085,0]} size={[.012,.17,bd]} color={edge}/>)}
+   {[-1,1].map(z=><Box key={z} at={[0,-.085,z*bd/2]} size={[bw,.17,.012]} color={edge}/>)}
+   <Cylinder at={[0,-.159,0]} radius={.027} depth={.004} color={dark}/>
+  </group>)}
+  <Box at={[0,it.h+.06,-it.d/2+.012]} size={[it.w,.12,.024]} color={steel}/>
+  <Faucet it={it} rinse={it.catalogKey==='prerinse_sink'}/>
+ </>;
+}
+function Cooktop({it}:{it:PlanItem}){
+  const isWok=it.catalogKey==='induction_wok',isFryer=it.catalogKey==='electric_fryer_single',isFrytop=it.catalogKey==='induction_frytop_oven';
+  return <><CounterFrame it={it}/><Box at={[0,it.h+.037,0]} size={[it.w*.91,.02,it.d*.84]} color={dark}/>
+    {isFryer?<><Box at={[0,it.h+.055,0]} size={[it.w*.58,.018,it.d*.6]} color={'#c5bcb0'}/><Box at={[0,it.h+.069,0]} size={[it.w*.48,.012,it.d*.5]} color={'#393836'}/><Box at={[0,it.h+.11,-it.d*.3]} size={[it.w*.9,.19,.035]} color={steel}/></>:
+      isFrytop?<><Box at={[0,it.h+.056,0]} size={[it.w*.72,.02,it.d*.55]} color={'#596468'}/><Box at={[0,it.h*.48,it.d*.48]} size={[it.w*.7,it.h*.35,.02]} color={dark}/></>:
+      isWok?<><Cylinder at={[0,it.h+.055,0]} radius={Math.min(it.w,it.d)*.29} depth={.012} color={'#151b1c'}/><Cylinder at={[0,it.h+.065,0]} radius={Math.min(it.w,it.d)*.19} depth={.014} color={'#5a6465'}/></>:
+      [-1,1].map(x=>[-1,1].map(z=><group key={`${x}${z}`} position={[x*it.w*.22,it.h+.055,z*it.d*.21]}><Cylinder radius={.115} depth={.006} color={'#343d40'}/><Cylinder at={[0,.005,0]} radius={.075} depth={.007} color={'#949ea0'}/></group>))}
+    {[-1,0,1].map(i=><Cylinder key={i} at={[i*it.w*.22,it.h*.74,it.d*.49]} radius={.024} depth={.025} color={warm} rotation={[Math.PI/2,0,0]}/>)}
+  </>
+}
+function Hood({it}:{it:PlanItem}){
+  return <><Box at={[0,.2,0]} size={[it.w,it.h*.55,it.d]} color={'#859d9f'}/><Box at={[0,.02,0]} size={[it.w*.96,.09,it.d*.95]} color={dark}/><Box at={[0,.38,0]} size={[it.w*.43,.36,it.d*.43]} color={steel}/>
+    {[-1,1].map(s=><Box key={s} at={[s*it.w*.43,.21,it.d*.48]} size={[.035,.25,.025]} color={edge}/>)}
+  </>
+}
+function PassCounter({it}:{it:PlanItem}){
+  return <><CounterFrame it={it} solid={false}/><Box at={[0,it.h+.03,0]} size={[it.w,.04,it.d]} color={'#a6aaa2'} metalness={.08}/><Box at={[0,it.h+.06,it.d*.42]} size={[it.w,.035,.035]} color={warm}/></>
+}
+function Drain({it}:{it:PlanItem}){
+  return <><Box at={[0,.009,0]} size={[it.w,.016,it.d]} color={steel}/>{[-1,0,1].map(i=><Box key={i} at={[i*it.w*.22,.02,0]} size={[.008,.006,it.d*.75]} color={dark}/>)}</>
+}
+function Wall({it}:{it:PlanItem}){
+  const mode=useGame(s=>s.camera);
+  // Cutaway height matches the perimeter walls so rooms read clearly in overview.
+  const h=mode==='top'?.18:mode==='isometric'?Math.min(it.h,it.catalogKey==='column_square'?1.25:1.05):it.h;
+  const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
+  const column=it.catalogKey==='column_square';
+  const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#9aa4a1':'#6d5438';
+  return <><Box at={[0,h/2,0]} size={[it.w,h,it.d]} color={body} metalness={0} roughness={.85}/>
+   {kitchen&&!column&&mode!=='top'&&[-1,1].map(s=><Box key={s} at={[0,Math.min(h,1.5)/2+.12,s*(it.d/2+.004)]} size={[it.w,Math.min(h,1.5)-.12,.008]} color={'#f4f6f3'} metalness={.05} roughness={.25} castShadow={false}/>)}
+   {[-1,1].map(s=><Box key={'p'+s} at={[0,.06,s*(it.d/2+.006)]} size={[it.w,.12,.012]} color={kitchen?'#59625f':'#4a4136'} castShadow={false}/>)}
+   <Box at={[0,h+.015,0]} size={[it.w+.01,.03,it.d+.02]} color={cap} metalness={.15} roughness={.5}/></>
+}
+function Generic({it}:{it:PlanItem}){
+  return <><CounterFrame it={it} solid={!['neutral_table','soiled_dish_table'].includes(it.catalogKey)}/><Box at={[0,it.h*.5,it.d*.49]} size={[it.w*.8,it.h*.53,.017]} color={dark}/></>
+}
+function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;open:boolean;side:number;cut:boolean;swing:number}){
+ const pivot=useRef<THREE.Group>(null);
+ useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-side*swing*Math.PI/2:0,9,dt);});
+ return <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*Math.PI/2:0,0]}>
+  <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.035]} color={'#526b5c'} metalness={.05}/>
+  {!cut&&<><Box at={[side*w/2,1.52,.021]} size={[w*.57,.67,.012]} color={'#a3c1b2'} metalness={.15}/><Box at={[side*(w-.1),.98,.04]} size={[.09,.022,.025]} color={'#c3aa70'}/></>}
+ </group>;
+}
+function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
+ // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
+ const mode=useGame(s=>s.camera),cut=mode==='top'||mode==='isometric',h=mode==='top'?.16:mode==='isometric'?1.02:2.2;
+ const double=it.catalogKey==='door_double';
+ return <>
+  {[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
+  <Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>
+  <PassageLeaf x={-it.w/2} w={double?it.w/2:it.w} h={h} side={1} open={open} cut={cut} swing={doorSwing(it)}/>
+  {double&&<PassageLeaf x={it.w/2} w={it.w/2} h={h} side={-1} open={open} cut={cut} swing={doorSwing(it)}/>}
+ </>;
+}
+function Vent({it,y}:{it:PlanItem;y:number}){return <>{Array.from({length:7},(_,i)=><Box key={i} at={[-it.w*.34+i*it.w*.113,y,it.d*.495]} size={[it.w*.065,.055,.009]} color={dark}/>)}</>;}
+function Panel({it,y}:{it:PlanItem;y:number}){return <><Box at={[-it.w*.18,y,it.d*.501]} size={[it.w*.30,.075,.018]} color={dark}/><Box at={[-it.w*.18,y,it.d*.512]} size={[it.w*.21,.026,.006]} color={'#8da990'}/><Cylinder at={[it.w*.23,y,it.d*.51]} radius={.022} depth={.025} color={dark} rotation={[Math.PI/2,0,0]}/></>;}
+function Appliance({it,open}:{it:PlanItem;open:boolean}){
+ const hood=it.catalogKey==='dishwasher_hood_type',ice=it.catalogKey==='ice_maker_bin',oven=it.catalogKey==='combi_oven_compact';
+ return <>
+  {[-1,1].map(x=>[-1,1].map(z=><Cylinder key={x+':'+z} at={[x*it.w*.39,.065,z*it.d*.37]} radius={.025} depth={.13} color={dark}/>))}
+  <Box at={[0,it.h*.50,-it.d*.46]} size={[it.w*.96,it.h*.94,.06]} color={steel}/>
+  {[-1,1].map(x=><Box key={x} at={[x*it.w*.475,it.h*.5,0]} size={[.035,it.h*.94,it.d*.94]} color={steel}/>)}
+  <Box at={[0,it.h-.02,0]} size={[it.w,.04,it.d]} color={edge}/>
+  {hood?<>
+   <Box at={[0,it.h*.25,0]} size={[it.w*.95,it.h*.38,it.d*.94]} color={steel}/>
+   <Box at={[0,it.h*.49,0]} size={[it.w*.86,.035,it.d*.84]} color={edge}/>
+   <group userData={{batchSkip:true}} position={[0,open?.45:0,0]}><Box at={[0,it.h*.77,it.d*.455]} size={[it.w*.87,it.h*.43,.035]} color={steel}/></group>
+   {[-1,1].map(x=><Box key={x} at={[x*it.w*.47,it.h*.7,it.d*.25]} size={[.022,.42,.025]} color={dark}/>)}
+   <Box at={[0,it.h*.58,it.d*.51]} size={[it.w*.94,.025,.025]} color={dark}/>
+   {Array.from({length:7},(_,i)=><Box key={i} at={[-it.w*.33+i*it.w*.11,it.h*.50,it.d*.08]} size={[.008,.035,it.d*.65]} color={steel}/>)}
+   <Panel it={it} y={it.h*.31}/>
+  </>:ice?<>
+   <Box at={[0,it.h*.72,it.d*.46]} size={[it.w*.91,it.h*.48,.04]} color={steel}/>
+   <HingedDoor position={[-it.w*.465,it.h*.34,it.d*.49]} open={open}><Box at={[it.w*.465,0,0]} size={[it.w*.93,it.h*.25,.035]} color={edge}/><Box at={[it.w*.465,it.h*.12,.04]} size={[it.w*.55,.035,.035]} color={dark}/></HingedDoor>
+   <Vent it={it} y={it.h*.16}/><Panel it={it} y={it.h*.88}/>
+  </>:<>
+   <HingedDoor position={[-it.w*.465,0,it.d*.49]} open={open}><group position={[it.w*.465,0,-it.d*.49]}><Box at={[0,it.h*.49,it.d*.45]} size={[it.w*.9,it.h*.69,.04]} color={steel}/>
+   <Box at={[0,it.h*.51,it.d*.48]} size={[it.w*(oven?.64:.72),it.h*.48,.018]} color={oven?'#14272b':steel}/>
+   {oven&&<><Box at={[-it.w*.20,it.h*.53,it.d*.493]} size={[.018,it.h*.38,.004]} color={'#536b6d'}/>{[.35,.45,.55,.65].map(y=><Box key={y} at={[0,it.h*y,it.d*.49]} size={[it.w*.55,.008,.005]} color={'#526468'}/>)}</>}
+   <Box at={[0,it.h*.77,it.d*.52]} size={[it.w*.65,.025,.035]} color={dark}/></group></HingedDoor><Panel it={it} y={it.h*.9}/><Vent it={it} y={it.h*.13}/>
+  </>}
+ </>;
+}
+export function Equipment(){
+  const selected=useGame(s=>s.selected),mode=useGame(s=>s.camera);
+  useGame(s=>s.revision);
+  const pack=useContent(s=>s.pack);
+    const items=useMemo(()=>sliceItems.filter(it=>!furnitureTypes.has(it.catalogKey)&&pack.definitions.find(d=>d.id===it.catalogKey)?.asset.kind!=='glb'),[pack]);
+  const handleClick=(event:ThreeEvent<MouseEvent>,id:string)=>{event.stopPropagation();if(event.delta>5)return;const hit=resolveHit(event.object,event.faceIndex);selectObject(id,hit?.component)};
+  return <StaticBatch version={mode+useContent(s=>s.revision)}>{items.map(it=>{
+    const open=entities.get(it.id)?.state.open||false;
+    const isChiller=it.catalogKey.includes('chiller')||it.catalogKey.includes('freezer');
+    const isSink=it.catalogKey.includes('sink');
+    const isCooking=['induction_cooktop_4','induction_frytop_oven','electric_fryer_single','induction_wok'].includes(it.catalogKey);
+    const isWall=['partition_wall','column_square'].includes(it.catalogKey);
+    if(['exhaust_hood','heating_lamp_ceiling'].includes(it.catalogKey)&&(mode==='isometric'||mode==='top'))return null;
+    return <group key={it.id} name={it.id} position={toWorld(it.x,it.y,it.elevation||0)} rotation={[0,toWorldRotation(it.rot),0]} onClick={e=>handleClick(e,it.id)}>
+      {it.catalogKey.startsWith('door_')?<PassageDoor it={it} open={open}/>:['combi_oven_compact','dishwasher_hood_type','under_counter_washer','ice_maker_bin'].includes(it.catalogKey)?<Appliance it={it} open={open}/>:isChiller?<Chiller it={it} open={open}/>:isSink?<Sink it={it}/>:isCooking?<Cooktop it={it}/>:it.catalogKey==='exhaust_hood'?<Hood it={it}/>:it.catalogKey==='storage_counter'?<Chiller it={it} open={open}/>:it.catalogKey==='stone_pass_counter'?<PassCounter it={it}/>:it.catalogKey==='floor_drain'?<Drain it={it}/>:isWall?<Wall it={it}/>:<Generic it={it}/>}
+      {selected===it.id&&(it.elevation||0)<1.25&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]}><ringGeometry args={[Math.max(it.w,it.d)*.56,Math.max(it.w,it.d)*.58,40]}/><meshBasicMaterial color={'#f2c67c'} transparent opacity={.9} side={THREE.DoubleSide}/></mesh>}
+    </group>
+  })}</StaticBatch>
+}

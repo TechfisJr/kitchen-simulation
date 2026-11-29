@@ -1,0 +1,386 @@
+{
+  "spatial": {
+    "navigationInfo": {
+      "cell": 0.1,
+      "radius": 0.22,
+      "cells": 39804,
+      "walkableCells": 13132,
+      "obstacles": 217
+    },
+    "paths": [
+      {
+        "id": "restaurant",
+        "point": [
+          18.4,
+          7.3
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 23.5
+      },
+      {
+        "id": "lobby",
+        "point": [
+          4.2,
+          7.8
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 15.9
+      },
+      {
+        "id": "open-kitchen",
+        "point": [
+          9.1,
+          4.45
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 1,
+        "safe": true,
+        "ms": 0.1
+      },
+      {
+        "id": "back-kitchen",
+        "point": [
+          8.6,
+          1.75
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 9.3
+      },
+      {
+        "id": "beverage",
+        "point": [
+          12.5,
+          2.65
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 3,
+        "safe": true,
+        "ms": 5.3
+      },
+      {
+        "id": "vip22",
+        "point": [
+          5.6,
+          13
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 17.8
+      },
+      {
+        "id": "vip23",
+        "point": [
+          10.9,
+          14.1
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 16
+      },
+      {
+        "id": "south",
+        "point": [
+          12.2,
+          14.4
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 7,
+        "safe": true,
+        "ms": 13.2
+      },
+      {
+        "id": "washroom",
+        "point": [
+          4.6,
+          12.9
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 8,
+        "safe": true,
+        "ms": 41.3
+      }
+    ],
+    "tables": [
+      {
+        "id": "tb_diag_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_diag_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_c1",
+        "reachable": true
+      },
+      {
+        "id": "tb_c2",
+        "reachable": true
+      },
+      {
+        "id": "tb_c3",
+        "reachable": true
+      },
+      {
+        "id": "tb_c4",
+        "reachable": true
+      },
+      {
+        "id": "tb_e1",
+        "reachable": true
+      },
+      {
+        "id": "tb_e2",
+        "reachable": true
+      },
+      {
+        "id": "tb_e3",
+        "reachable": true
+      },
+      {
+        "id": "tb_e4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_5",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_6",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_5",
+        "reachable": true
+      }
+    ],
+    "total": 174
+  },
+  "interactions": [
+    {
+      "name": "Grab nearby tray",
+      "pass": true
+    },
+    {
+      "name": "Exclusive tray ownership",
+      "pass": true
+    },
+    {
+      "name": "Place queues approach",
+      "pass": true
+    },
+    {
+      "name": "Carry from kitchen to south dining table",
+      "pass": true
+    },
+    {
+      "name": "Retrieve tray from table",
+      "pass": true
+    },
+    {
+      "name": "Floor placement persists",
+      "pass": true
+    },
+    {
+      "name": "Approach and open refrigerator",
+      "pass": true
+    },
+    {
+      "name": "Close refrigerator",
+      "pass": true
+    },
+    {
+      "name": "Manual input cancels queued path",
+      "pass": true
+    },
+    {
+      "name": "Route restaurant",
+      "pass": true
+    },
+    {
+      "name": "Arrive restaurant",
+      "pass": true
+    },
+    {
+      "name": "Route lobby",
+      "pass": true
+    },
+    {
+      "name": "Arrive lobby",
+      "pass": true
+    },
+    {
+      "name": "Route open-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Arrive open-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Route back-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Arrive back-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Route beverage",
+      "pass": true
+    },
+    {
+      "name": "Arrive beverage",
+      "pass": true
+    },
+    {
+      "name": "Route vip22",
+      "pass": true
+    },
+    {
+      "name": "Arrive vip22",
+      "pass": true
+    },
+    {
+      "name": "Route vip23",
+      "pass": true
+    },
+    {
+      "name": "Arrive vip23",
+      "pass": true
+    },
+    {
+      "name": "Route south",
+      "pass": true
+    },
+    {
+      "name": "Arrive south",
+      "pass": true
+    },
+    {
+      "name": "Route washroom",
+      "pass": true
+    },
+    {
+      "name": "Arrive washroom",
+      "pass": true
+    },
+    {
+      "name": "Closed door blocks threshold",
+      "pass": true
+    },
+    {
+      "name": "Open door restores threshold",
+      "pass": true
+    },
+    {
+      "name": "Reject destination in equipment",
+      "pass": true
+    },
+    {
+      "name": "Reject outside building",
+      "pass": true
+    },
+    {
+      "name": "Running cannot cross equipment",
+      "pass": true
+    }
+  ]
+}

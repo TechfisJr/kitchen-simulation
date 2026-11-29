@@ -1,0 +1,134 @@
+import {SimulationClock,RuntimeTray,EquipmentEffects,AnchorOverlay} from './InteractionWorld';
+import {cancelActor,request,held,body,isLabRunning} from '../interaction/engine';
+import {ObjectSelection} from './ObjectSelection';
+import {ConfiguredObjects} from './ConfiguredObjects';
+import {useContent} from '../content/store';
+import {GroundShadows} from './GroundShadows';
+import {OrbitControls,OrthographicCamera} from '@react-three/drei';
+import {useFrame,useThree} from '@react-three/fiber';
+import {useEffect,useRef,useMemo,memo} from 'react';
+import * as T from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {useGame,locomote} from '../game/store';
+import * as nav from '../game/navigation';
+import {plan,expand} from '../data/layout';
+const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
+import {cameraClear} from '../game/navigation';
+import {Equipment} from './Equipment';
+import {Furniture} from './Furniture';
+import {Architecture} from './Architecture';
+import {Chefs} from './Chef';
+function Lighting(){
+ const {gl,scene}=useThree();const quality=useGame(s=>s.quality);
+ const shadow=useRef({key:'',pose:'',until:1,next:0});
+ useEffect(()=>{gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;return()=>{gl.shadowMap.autoUpdate=true;};},[gl]);
+ useFrame(({clock})=>{
+  const g=useGame.getState(),t=clock.elapsedTime,key=g.camera+g.revision+g.quality,pose=g.chefs.map(c=>c.position.join(',')).join('|');
+  if(key!==shadow.current.key){shadow.current.key=key;shadow.current.until=t+1;}
+  if(pose!==shadow.current.pose){shadow.current.pose=pose;shadow.current.until=t+.2;}
+  if(t<shadow.current.until&&t>=shadow.current.next){gl.shadowMap.needsUpdate=true;shadow.current.next=t+.08;}
+ });
+ useEffect(()=>{const pmrem=new T.PMREMGenerator(gl),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.55;room.dispose();pmrem.dispose();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;return()=>{scene.environment=null;env.dispose();};},[gl,scene]);
+ const cx=plan.room.width/2,cz=plan.room.depth/2;
+ // Warm key from the south-west façade, cool fill from the opposite side, plus kitchen task lights.
+ return <><hemisphereLight args={['#fff6ea','#6f6454',.95]}/><ambientLight intensity={.18}/>
+  <directionalLight position={[cx-9,24,cz+12]} target-position={[cx,0,cz]} intensity={2.4} color="#ffefd6" castShadow={quality==='high'} shadow-mapSize={[2048,2048]} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-camera-far={70} shadow-bias={-.0004} shadow-normalBias={.03} shadow-radius={4}/>
+  <directionalLight position={[cx+14,12,cz-10]} intensity={.45} color="#cfe0ff"/>
+  {KITCHEN_LIGHTS.map((p,i)=><pointLight key={i} position={[p[0],2.6,p[1]]} intensity={3.2} distance={5.5} decay={1.6} color="#f4f7ff"/>)}
+ </>;
+}
+function PathPreview(){
+ // Reuse the GPU buffer: walking changes points, not the React scene tree.
+ const route=useMemo(()=>{
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(3072),3).setUsage(T.DynamicDrawUsage));
+  geometry.setDrawRange(0,0);
+  const line=new T.Line(geometry,new T.LineBasicMaterial({color:'#c5a862',transparent:true,opacity:.7}));
+  line.frustumCulled=false;line.raycast=()=>{};return line;
+ },[]);
+ const goal=useRef<T.Mesh>(null);
+ useEffect(()=>()=>{route.geometry.dispose();route.material.dispose();},[route]);
+ useFrame(()=>{
+  const g=useGame.getState(),chef=g.chefs.find(c=>c.id===g.activeChef)!;
+  route.visible=chef.path.length>0;if(goal.current)goal.current.visible=route.visible;
+  if(!route.visible)return;
+  const count=chef.path.length+1;
+  let attr=route.geometry.getAttribute('position') as T.BufferAttribute;
+  if(attr.count<count){attr=new T.BufferAttribute(new Float32Array(count*6),3).setUsage(T.DynamicDrawUsage);route.geometry.setAttribute('position',attr);}
+  attr.setXYZ(0,chef.position[0],.045,chef.position[1]);
+  chef.path.forEach((p,i)=>attr.setXYZ(i+1,p[0],.045,p[1]));
+  attr.needsUpdate=true;route.geometry.setDrawRange(0,count);
+  const last=chef.path.at(-1)!;goal.current?.position.set(last[0],.04,last[1]);
+ });
+ return <><primitive object={route}/><mesh ref={goal} visible={false} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.12,.17,24]}/><meshBasicMaterial color="#e3bf70"/></mesh></>;
+}
+function CameraRig(){
+ const {camera,gl,size}=useThree(),mode=useGame(s=>s.camera),focus=useGame(s=>s.focus),focusVersion=useGame(s=>s.focusVersion),viewScale=useGame(s=>s.viewScale);
+ const controls=useRef<any>(null),keys=useRef(new Set<string>()),view=useRef({yaw:0,pitch:.24,drag:false}),previous=useRef(''),input=useRef({forward:0,turn:0}),rig=useRef({ready:false,distance:2.6,look:new T.Vector3()});
+ const topZoom=viewScale<15?Math.min(size.width/10,(size.height-220)/7):Math.min((size.width-350)/(plan.room.width+2),(size.height-285)/(plan.room.depth+.6));
+ useEffect(()=>{
+  const state=useGame.getState(),chef=state.chefs.find(c=>c.id===state.activeChef)!;
+  if(mode==='first'||mode==='third'){view.current.yaw=chef.yaw;view.current.pitch=mode==='first'?.02:.5;}
+  camera.up.set(0,1,0);
+  if(camera instanceof T.PerspectiveCamera){camera.fov=mode==='third'?62:mode==='first'?68:46;camera.updateProjectionMatrix();}
+  if(mode==='isometric'){camera.position.set(focus[0]+viewScale*.76,viewScale,focus[1]+viewScale*.96);camera.lookAt(focus[0],0,focus[1]);}
+  if(mode==='top'){camera.up.set(0,0,-1);camera.position.set(focus[0],30,focus[1]);camera.lookAt(focus[0],0,focus[1]);}
+  if(controls.current){controls.current.target.set(focus[0],0,focus[1]);controls.current.update();}
+ },[mode,camera,focusVersion]);
+ useEffect(()=>{
+  const down=(e:KeyboardEvent)=>{if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'&&g.selected)request({action:body(g.selected)?.states.open?'close':'open',actor:g.activeChef,target:g.selected});if(k==='escape'){cancelActor(g.activeChef);g.cancel();}if(k==='f'){const c=g.chefs.find(c=>c.id===g.activeChef)!;g.focusAt(c.position);}if(['1','2','3','4'].includes(k))g.setCamera((['isometric','third','first','top']as const)[+k-1]);};
+  const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>{keys.current.clear();view.current.drag=false;};
+  const pointerDown=(e:PointerEvent)=>{if((mode==='first'||mode==='third')&&e.button===0){view.current.drag=true;gl.domElement.setPointerCapture(e.pointerId);}};
+  const pointerUp=()=>{view.current.drag=false;};const pointerMove=(e:PointerEvent)=>{if(view.current.drag){view.current.yaw-=e.movementX*.004;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.003,-.65,1.2);}};
+  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);gl.domElement.addEventListener('pointerdown',pointerDown);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointermove',pointerMove);
+  return()=>{blur();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);gl.domElement.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointermove',pointerMove);};
+ },[mode,gl]);
+ useFrame((_,delta)=>{
+  const dt=Math.min(delta,.05),g=useGame.getState(),k=keys.current;
+  // In immersive views, left/right steer the heading instead of strafing.
+  const immersive=mode==='first'||mode==='third';
+  const currentChef=g.chefs.find(c=>c.id===g.activeChef)!;
+  if(previous.current!==g.activeChef){previous.current=g.activeChef;view.current.yaw=currentChef.yaw;}
+  const forward=Number(k.has('w')||k.has('arrowup'))-Number(k.has('s')||k.has('arrowdown'));
+  const horizontal=Number(k.has('d')||k.has('arrowright'))-Number(k.has('a')||k.has('arrowleft'));
+  const editing=!!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
+  if(editing)k.clear();
+  // Ease raw key state so starts, stops and turns ramp instead of snapping.
+  const ease=(v:number,target:number)=>T.MathUtils.damp(v,target,target===0?11:7,dt);
+  input.current.forward=ease(input.current.forward,editing?0:forward);input.current.turn=ease(input.current.turn,editing?0:horizontal);
+  if(Math.abs(input.current.forward)<.02&&!forward)input.current.forward=0;if(Math.abs(input.current.turn)<.02&&!horizontal)input.current.turn=0;
+  const smoothForward=input.current.forward,smoothTurn=input.current.turn;
+  if(immersive&&!editing&&useContent.getState().mode!=='studio')view.current.yaw=T.MathUtils.euclideanModulo(view.current.yaw-smoothTurn*1.9*dt+Math.PI,Math.PI*2)-Math.PI;
+  const strafe=immersive?0:smoothTurn;
+  const dir=new T.Vector3();if(immersive)dir.set(Math.sin(view.current.yaw),0,Math.cos(view.current.yaw));else if(mode==='top')dir.set(0,0,-1);else{camera.getWorldDirection(dir);dir.y=0;dir.normalize();}
+  if(useContent.getState().mode==='studio'){keys.current.clear();if(isLabRunning())g.tick(dt);}
+  else if(!editing&&(smoothForward||strafe||(immersive&&view.current.drag))){
+   g.moveDirect(smoothForward*dir.z+strafe*dir.x,smoothForward*dir.x-strafe*dir.z,dt,k.has('shift'),immersive?view.current.yaw:undefined);
+  }else g.tick(dt);
+  const chef=useGame.getState().chefs.find(c=>c.id===g.activeChef)!;const[x,z]=chef.position;
+  if(mode==='first'){const eye=chef.seatedAt?1.19:1.62;camera.position.set(x,eye,z);camera.lookAt(x+Math.sin(view.current.yaw),eye-Math.tan(view.current.pitch),z+Math.cos(view.current.yaw));}
+  if(mode==='third'){
+   // Follow the chef's heading softly when walking a clicked path; keep the boom clear of tall fixtures.
+   const behind=T.MathUtils.euclideanModulo(chef.yaw-view.current.yaw+Math.PI,Math.PI*2)-Math.PI;
+   if(!view.current.drag&&!horizontal&&chef.path.length)view.current.yaw+=T.MathUtils.clamp(behind,-dt*2.2,dt*2.2);
+   // Over-the-shoulder boom: raised and offset to the right so the work surface ahead stays visible
+   // even when a partition wall limits how far back the camera can go.
+   const yaw=view.current.yaw,pitch=view.current.pitch,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-fz,rz=fx,shoulder=.32;
+   const boom=(d:number):[number,number,number]=>[x-fx*d+rx*shoulder*Math.min(1,d/1.2),1.75+Math.sin(pitch)*d,z-fz*d+rz*shoulder*Math.min(1,d/1.2)];
+   let distance=.35;
+   for(let d=.35;d<=3.4;d+=.06){const [cx,h,cz]=boom(d);if(!cameraClear(cx,cz,Math.min(h,2.9)))break;distance=d;}
+   const r=rig.current;
+   // Pull in fast when something intrudes, ease back out slowly.
+   r.distance=!r.ready?distance:distance<r.distance?T.MathUtils.damp(r.distance,distance,18,dt):T.MathUtils.damp(r.distance,distance,3,dt);
+   const goal=new T.Vector3(...boom(r.distance));goal.y=Math.min(goal.y,2.95);
+   const ahead=T.MathUtils.clamp(1.6-r.distance*.35,.5,1.3),look=new T.Vector3(x+fx*ahead,1.05,z+fz*ahead);
+   if(!r.ready){camera.position.copy(goal);r.look.copy(look);r.ready=true;}
+   else{camera.position.lerp(goal,1-Math.exp(-14*dt));r.look.lerp(look,1-Math.exp(-16*dt));}
+   camera.lookAt(r.look);
+  }else rig.current.ready=false;
+ // Advance movement before actor meshes and held objects read the pose.
+ },-1);
+ return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
+}
+function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={game:useGame,nav,locomote,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
+export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/></ObjectSelection><CameraRig/><SimulationClock/><Telemetry/></>;});

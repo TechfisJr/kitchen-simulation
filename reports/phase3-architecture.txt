@@ -1,0 +1,91 @@
+PHASE 3 — UNIVERSAL OBJECT INTERACTION
+Technical handoff · 2026-11-26
+
+Architecture
+- src/interaction/types.ts: typed action, profile, relationship, event and composite contracts.
+- content.ts: additive GLB prop migration; original content v2 remains compatible.
+- config.ts: default capability mappings, slots, anchors, primitive actions and composite.
+- engine.ts: lifecycle, reservations, per-actor queue, state transactions, transforms,
+  declarative validation, composites, persistence and legacy integration hooks.
+- processors.ts: registered reusable primitive processors. extensions.ts: source extension.
+- models.ts: loaded GLB node registry; articulated actions reject missing pivots.
+- world/InteractionWorld.tsx: runtime transforms, articulation, simplified drop gravity,
+  water/power indicators and anchor visualization. Chef.tsx: reusable arm IK.
+- ui/InteractionUI.tsx: context actions, inventory, queue, timeline and Action Studio.
+
+API
+request({action,actor,target,secondary?,tool?,params?,id?}) returns job ID.
+Same retained ID is idempotent. Job history keeps 60 terminal jobs; events keep 400.
+requestComposite(id,context) maps $target/$secondary/$tool into registered primitives.
+cancelJob, cancelActor, reorder and pause control pending/active jobs.
+registerProcessor(id,{validate,commit}) adds source behavior; duplicate IDs are rejected.
+All UI, keyboard and legacy open/carry hooks dispatch into the same engine.
+Queue persistence is intentionally not supported: loading restores committed world state.
+
+Lifecycle
+Queued -> validating -> reserved -> navigating -> aligning -> executing -> completed.
+Failures/cancellation release reservations and paths. Conditions are checked before
+navigation, before execution and before commit. Processor exceptions restore body state.
+External side effects are not allowed inside processors: rollback covers simulation bodies.
+Reservations include actor, target, secondary, tools, ancestors and direct children.
+Composite retries are bounded (0–2); stop/continue policies apply per step.
+
+State and spatial model
+Each body has exactly one relationship: WorldPlaced, OnSurface, InsideContainer,
+AttachedTo, HeldBy or StackedOn. HeldBy uses left/right/both. Maximum carried mass 8 kg.
+Children follow nested parent transforms, yaw and instance scale. Identity is unchanged.
+Placement uses compatible slots, dimensions, occupancy and optional local X/Z offsets.
+Containers check weight capacity and cycles. Closed articulated containers block contents.
+Drop validates a free floor position and enables navigation collision; rendering uses
+simplified gravity to that landing. There is no rigid-body solver or arbitrary pile physics.
+
+Storage
+solavita.content.v2: Phase 2 authoring pack.
+solavita.interaction.v3: profiles, instance overrides, actions and composites.
+solavita.world.v3: committed bodies and chef transforms, saved after actions/pagehide.
+Invalid saves report errors and fall back to seed. Browser storage is local, not cloud.
+Export content and interaction JSON separately. Timeline exports the retained event buffer.
+No arbitrary JS/Python is evaluated from configuration.
+Conditions: exists, stateEquals, hasCapability, heldByActor.
+Authored effects: setState only for clean/marked/label. Core physical changes use processors.
+
+Asset standard
+Metres; glTF Y-up; stable named mesh nodes; independent pivot parent for moving parts.
+Store editable .blend under assets/blender and runtime GLB under public/assets/objects.
+Current Blender-authored additions: frying-pan, plate, tomato, carrot, herbs, compact-cabinet.
+Cabinet DoorPivot rotates around Y. Profile parts support constrained rotation/translation.
+Anchors/slots use local coordinates; transform at runtime. Preview shows axes and slots.
+Articulation metadata must match actual GLB node names. Imported models are normalized to
+configured dimensions, so author consistent proportions and avoid hidden scale transforms.
+Existing rigs retain walk/run with procedural idle/reach/carry IK, not authored motion capture.
+
+Extension examples
+A: sim_cabinet GLB uses shared open/close and insert/remove processors, with DoorPivot,
+   storage slots and action assignments supplied by its profile. No cabinet processor exists.
+B: retrieve composite opens a closed target, removes $secondary and closes target.
+C: extension.label is registered in extensions.ts; unrelated equipment is unchanged.
+New compatible portable models can declare grabbable or properties.portable=true and
+receive a profile. Fine-tune that profile in Action Studio before relying on interaction.
+
+Testing
+npm run build
+Browser: import('/scripts/phase3-checks.js'), then functionalChecks()/additionalChecks().
+Wait for GLBs to finish loading before tests; missing models correctly reject articulation.
+Tests temporarily modify simulation and restore body/config/chef state. They log test events.
+Navigation regression: import('/scripts/full-floor-checks.js').audit().
+Evidence: reports/phase3-qa.json (43 + 11 passed), 9 zones and 33 tables reachable,
+content schema and GLB asset validation clear. These are not FPS or heap-leak benchmarks.
+
+Known limits / remaining acceptance work
+- Push/Pull, advanced cooking, liquids, heat and autonomous NPCs are not implemented.
+- Existing drawers/cabinets without authored articulation are not falsely enabled.
+- IK reach/carry and procedural wash/wipe are approximate; no guaranteed collision-free
+  hands in every camera angle. No per-object authored interaction animation library.
+- Anchor editor uses numeric fields and preview axes, not a draggable 3D gizmo.
+- Action/composite advanced editing is validated JSON, not a complete visual node editor.
+- AttachedTo is represented by transforms; no gameplay attach/detach primitive yet.
+- Transfer currently moves an already held item into a storage slot.
+- Stack uses a fixed plate offset; general stacking requires compatible geometry metadata.
+- No automated browser GPU memory leak proof or final FPS benchmark has been performed.
+- Bundle remains approximately 1.51 MB minified (433 KB gzip), with Vite size warning.
+- This is a functional Phase 3 candidate; review visual/animation quality before acceptance.

@@ -1,0 +1,47 @@
+[
+  {
+    "a": "w_02",
+    "b": "w_03",
+    "categories": [
+      "partition_wall",
+      "partition_wall"
+    ],
+    "status": "source OBB overlap candidate; wall junctions/supports may be intentional"
+  },
+  {
+    "a": "w_04",
+    "b": "w_07",
+    "categories": [
+      "partition_wall",
+      "partition_wall"
+    ],
+    "status": "source OBB overlap candidate; wall junctions/supports may be intentional"
+  },
+  {
+    "a": "w_05",
+    "b": "w_07",
+    "categories": [
+      "partition_wall",
+      "partition_wall"
+    ],
+    "status": "source OBB overlap candidate; wall junctions/supports may be intentional"
+  },
+  {
+    "a": "w_05",
+    "b": "w_11",
+    "categories": [
+      "partition_wall",
+      "partition_wall"
+    ],
+    "status": "source OBB overlap candidate; wall junctions/supports may be intentional"
+  },
+  {
+    "a": "w_41",
+    "b": "w_42",
+    "categories": [
+      "partition_wall",
+      "partition_wall"
+    ],
+    "status": "source OBB overlap candidate; wall junctions/supports may be intentional"
+  }
+]

@@ -1,0 +1,5 @@
+from pathlib import Path
+p=Path('src/interaction/engine.ts');s=p.read_text();s=s.replace("if(!ids.has(a))e.push(id+': unknown action '+a);", "if(!ids.has(a))e.push(id+': unknown action '+a);else {const definition=c.actions.find(x=>x.id===a)!;if(definition.anchor&&!p.anchors.some(x=>x.id===definition.anchor))e.push(id+': missing action anchor '+definition.anchor);if(definition.targetCapabilities.some(cap=>!p.capabilities.includes(cap)))e.push(id+': incompatible action '+a);}")
+s=s.replace("if(!Number.isFinite(a.duration)", "if(typeof a.name!=='string'||typeof a.navigate!=='boolean'||!['continue','clear'].includes(a.failure)||typeof a.anchor!=='string')e.push(a.id+': invalid action fields');if(!Number.isFinite(a.duration)")
+s=s.replace("e.push(a.id+': effect not allowed');", "e.push(a.id+': effect not allowed');else if(['clean','marked'].includes(effect.key)&&typeof effect.value!=='boolean'||effect.key==='label'&&(typeof effect.value!=='string'||effect.value.length>80))e.push(a.id+': invalid effect value');")
+p.write_text(s)

@@ -1,0 +1,53 @@
+import {registerEquipmentProcessors} from './equipmentProcessors';
+import {processors,registerProcessor,body,profile,held,weight,fit,setRelation,setState,transform,useSimulation,children} from './engine';
+import {resolveObject} from '../content/store';
+import {useGame} from '../game/store';
+import {entities} from '../game/registry';
+import {isWalkable,segmentWalkable,canPlaceFurniture,setDoorBlocked,setFridgeOpen} from '../game/navigation';
+import type {Job} from './types';
+import type {Vec3} from '../content/schema';
+const actor=(j:Job)=>useGame.getState().chefs.find(c=>c.id===j.actor)!;
+const item=(j:Job)=>j.secondary||held(j.actor)[0];
+const holding=(id:string|undefined,j:Job)=>!!id&&body(id)?.relation.kind==='HeldBy'&&body(id).relation.parent===j.actor;
+function grabError(j:Job){const p=profile(j.target)!;if(body(j.target).relation.kind==='HeldBy')return 'Vật thể đang được cầm';const carried=held(j.actor);if(carried.reduce((n,id)=>n+profile(id)!.hands,0)+p.hands>2)return p.hands===2?'Cần cả hai tay trống':'Hai tay đã đầy';if(carried.reduce((n,id)=>n+weight(id),0)+weight(j.target)>8)return 'Vượt giới hạn mang 8 kg';if(children(j.target).some(id=>body(id).states.powered))return 'Thiết bị trong vật chứa đang bật';return null;}
+function grab(j:Job){const p=profile(j.target)!;const used=held(j.actor).map(id=>body(id).relation.slot);const slot=p.hands===2?'both':used.includes('right')?'left':'right';setRelation(j.target,{kind:'HeldBy',parent:j.actor,slot,position:[slot==='both'?0:slot==='right'?-.27:.27,0,.34],yaw:0});}
+for(const name of ['grab','remove','unstack'])registerProcessor(name,{validate:j=>name==='remove'&&body(j.target).relation.kind!=='InsideContainer'?'Vật thể không ở trong kho':name==='unstack'&&body(j.target).relation.kind!=='StackedOn'?'Vật thể không nằm trong chồng':grabError(j),commit:grab});
+function placement(j:Job,kind:'surface'|'storage'){const id=item(j);if(!holding(id,j))return 'Chọn một vật thể đang cầm';if(kind==='storage'&&profile(j.target)?.capabilities.includes('openable')&&!body(j.target).states.open)return 'Mở kho trước';if(body(j.target).states.powered&&!profile(j.target)?.capabilities.includes('cold'))return 'Tắt thiết bị trước khi đặt';const fitResult=fit(id!,j.target,kind,typeof j.params?.slot==='string'&&j.params.slot?j.params.slot:undefined);if(fitResult.error)return fitResult.error;if(kind==='surface'){const o=resolveObject(id!)!,slot=fitResult.slot!,x=j.params?.offsetX??0,z=j.params?.offsetZ??0;if(typeof x!=='number'||typeof z!=='number'||!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>(slot.size[0]-Number(o.properties.width)*o.instance.scale[0])/2+.001||Math.abs(z)>(slot.size[2]-Number(o.properties.depth)*o.instance.scale[2])/2+.001)return 'Vị trí đặt vượt vùng trống của ô';}return null;}
+function place(j:Job,kind:'surface'|'storage'){const id=item(j)!;const slot=fit(id,j.target,kind,typeof j.params?.slot==='string'&&j.params.slot?j.params.slot:undefined).slot!;setRelation(id,{kind:kind==='storage'?'InsideContainer':'OnSurface',parent:j.target,slot:slot.id,position:[slot.position[0]+(kind==='surface'?Number(j.params?.offsetX||0):0),slot.position[1],slot.position[2]+(kind==='surface'?Number(j.params?.offsetZ||0):0)],yaw:0});}
+registerProcessor('place',{validate:j=>placement(j,'surface'),commit:j=>place(j,'surface')});
+for(const key of ['insert','transfer'])registerProcessor(key,{validate:j=>placement(j,'storage'),commit:j=>place(j,'storage')});
+function ground(j:Job):Vec3|null{const c=actor(j);const p=profile(j.target)!;const r=p.hands===2?.7:.55;for(const offset of [0,.5,-.5,1,-1]){const x=c.position[0]+Math.sin(c.yaw+offset)*r,z=c.position[1]+Math.cos(c.yaw+offset)*r;if(isWalkable(x,z,useGame.getState().chefs.map(c=>c.position)))return [x,.025,z];}return null;}
+for(const name of ['drop','release'])registerProcessor(name,{validate:j=>!holding(j.target,j)?'Vật thể chưa được cầm':!ground(j)?'Không có chỗ trống trên sàn':null,commit:j=>setRelation(j.target,{kind:'WorldPlaced',position:ground(j)!,yaw:actor(j).yaw})});
+registerProcessor('rotate',{validate:j=>!holding(j.target,j)?'Cầm vật thể trước khi xoay':null,commit:j=>setRelation(j.target,{...body(j.target).relation,yaw:body(j.target).relation.yaw+Math.PI/2})});
+function doorError(j:Job,open:boolean){if(!!body(j.target).states.open===open)return open?'Cửa đã mở':'Cửa đã đóng';const e=entities.get(j.target);if(e&&j.destination){const old=!!body(j.target).states.open;const set=(v:boolean)=>e.type.startsWith('door_')?setDoorBlocked(e.source,!v):setFridgeOpen(e.source,v);set(open);const blocked=useGame.getState().chefs.some(c=>!isWalkable(...c.position));set(old);if(blocked)return 'Có người trong vùng chuyển động của cửa';}return null;}
+for(const [key,open]of [['open',true],['close',false]]as const)registerProcessor(key,{validate:j=>doorError(j,open),commit:j=>setState(j.target,'open',open)});
+registerProcessor('on',{validate:j=>body(j.target).states.powered?'Thiết bị đang bật':profile(j.target)?.capabilities.includes('cooking')&&!children(j.target).some(id=>profile(id)?.capabilities.includes('cookware'))?'Cần đặt chảo lên thiết bị':null,commit:j=>{setState(j.target,'powered',true);setState(j.target,'level',1);}});
+registerProcessor('off',{validate:j=>!body(j.target).states.powered?'Thiết bị đã tắt':null,commit:j=>{setState(j.target,'powered',false);setState(j.target,'level',0);}});
+registerProcessor('adjust',{validate:j=>!body(j.target).states.powered?'Bật thiết bị trước':j.params?.level!==undefined&&(typeof j.params.level!=='number'||!Number.isFinite(j.params.level)||j.params.level<1||j.params.level>9)?'Mức điều chỉnh phải từ 1 đến 9':null,commit:j=>setState(j.target,'level',Number(j.params?.level??Math.min(9,Number(body(j.target).states.level)+1)))});
+registerProcessor('wash',{validate:j=>!body(j.target).states.powered?'Bật nước trước':!holding(item(j),j)?'Cầm vật thể cần rửa':!profile(item(j)!)?.capabilities.includes('washable')?'Vật thể không thể rửa':null,commit:j=>setState(item(j)!,'clean',true)});
+registerProcessor('wipe',{validate:j=>held(j.actor).length?'Cần tay trống để lau':body(j.target).states.powered?'Tắt thiết bị trước khi lau':null,commit:j=>setState(j.target,'clean',true)});
+registerProcessor('dispose',{validate:j=>!holding(item(j),j)?'Cầm nguyên liệu cần bỏ':!profile(item(j)!)?.capabilities.includes('disposable')?'Không thể bỏ vật thể này':Number(body(j.target).states.occupancy||0)>=10?'Thùng rác đầy':null,commit:j=>{const id=item(j)!;setRelation(id,{kind:'InsideContainer',parent:j.target,slot:'waste-'+Number(body(j.target).states.occupancy||0),position:[0,.2,0],yaw:0});useSimulation.setState({bodies:{...useSimulation.getState().bodies,[id]:{...body(id),disposed:true}}});setState(j.target,'occupancy',Number(body(j.target).states.occupancy||0)+1);}});
+registerProcessor('stack',{validate:j=>{const id=item(j);return !holding(id,j)?'Cầm đĩa cần xếp':id===j.target?'Không thể xếp lên chính nó':!profile(id!)?.capabilities.includes('stackable')?'Chỉ xếp vật thể cùng loại':children(j.target).some(id=>body(id).relation.kind==='StackedOn')?'Đỉnh chồng đã có vật thể':body(j.target).relation.kind==='HeldBy'?'Đặt đĩa đích xuống trước':null;},commit:j=>setRelation(item(j)!,{kind:'StackedOn',parent:j.target,slot:'top',position:[0,.04,0],yaw:0})});
+for(const key of ['move','face','wait'])registerProcessor(key,{validate:()=>null,commit:()=>{}});
+
+// Prevent grabbing cookware from an active appliance; applies to every compatible object.
+for(const name of ['grab','remove','unstack']){const base=processors.get(name)!;const validate=base.validate;base.validate=j=>{const parent=body(j.target).relation.parent;if(parent&&body(parent)?.states.powered&&!profile(parent)?.capabilities.includes('cold'))return 'Tắt thiết bị trước khi lấy vật thể';return validate(j);};}
+void transform;
+
+registerProcessor('clean',{validate:j=>held(j.actor).length?'Cần tay trống để vệ sinh':body(j.target).states.powered?'Tắt thiết bị trước khi vệ sinh':null,commit:j=>setState(j.target,'clean',true)});
+function furnitureDestination(j:Job,position=actor(j).position){
+ const c={...actor(j),position},t=transform(j.target),o=resolveObject(j.target)!;
+ const dx=t.position[0]-c.position[0],dz=t.position[2]-c.position[1],length=Math.hypot(dx,dz);
+ if(length<.01)return null;
+ const sign=j.action==='pull'?-1:1,mx=dx/length*.2*sign,mz=dz/length*.2*sign;
+ const people=useGame.getState().chefs.filter(a=>a.id!==j.actor).map(a=>a.position);
+ if(!segmentWalkable(c.position,[c.position[0]+mx,c.position[1]+mz],people,j.target))return null;
+ for(let step=1;step<=10;step++){const a=step/10;const candidate={id:j.target,x:t.position[0]+mx*a,y:t.position[2]+mz*a,w:Number(o.properties.width)*o.instance.scale[0],d:Number(o.properties.depth)*o.instance.scale[2],a:-t.yaw,h:Number(o.properties.height)};
+ if(!canPlaceFurniture(candidate,[...people,[c.position[0]+mx*a,c.position[1]+mz*a]]))return null;}
+ return {position:[t.position[0]+mx,t.position[1],t.position[2]+mz] as Vec3,actorPosition:[c.position[0]+mx,c.position[1]+mz] as [number,number]};
+}
+for(const action of ['push','pull'])registerProcessor(action,{approach:(j,p)=>!!furnitureDestination(j,p),validate:j=>held(j.actor).length?'Cần hai tay trống':useGame.getState().chefs.some(c=>c.seatedAt===j.target)?'Ghế đang có người ngồi':children(j.target).some(id=>body(id).states.powered)?'Tắt thiết bị trên bề mặt trước':j.destination&&!furnitureDestination(j)?'Không đủ khoảng trống để di chuyển 20 cm':null,commit:j=>{const dest=furnitureDestination(j);if(!dest)throw Error('Lối di chuyển thay đổi');setRelation(j.target,{...body(j.target).relation,position:dest.position});useGame.setState({chefs:useGame.getState().chefs.map(c=>c.id===j.actor?{...c,position:dest.actorPosition,gait:c.gait+.2}:c)});}});
+registerProcessor('sit',{validate:j=>held(j.actor).length?'Đặt vật đang cầm xuống trước':useGame.getState().chefs.some(c=>c.seatedAt===j.target)?'Ghế đang có người ngồi':actor(j).seatedAt?'Nhân vật đang ngồi':null,commit:j=>{const p=transform(j.target);useGame.setState({chefs:useGame.getState().chefs.map(c=>c.id===j.actor?{...c,seatedAt:j.target,seatReturnPosition:[...c.position],position:[p.position[0],p.position[2]],yaw:p.yaw,path:[]}:c)});}});
+registerProcessor('stand',{validate:j=>actor(j).seatedAt!==j.target?'Nhân vật không ngồi trên ghế này':!actor(j).seatReturnPosition||!isWalkable(...actor(j).seatReturnPosition!,useGame.getState().chefs.filter(c=>c.id!==j.actor).map(c=>c.position))?'Lối đứng dậy đang bị chặn':null,commit:j=>{useGame.setState({chefs:useGame.getState().chefs.map(c=>c.id===j.actor?{...c,position:c.seatReturnPosition!,seatedAt:undefined,seatReturnPosition:undefined,path:[]}:c)});}});
+
+registerEquipmentProcessors();

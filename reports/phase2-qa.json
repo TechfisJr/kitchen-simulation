@@ -1,0 +1,612 @@
+{
+  "phase2": {
+    "results": [
+      {
+        "name": "Seed schema valid",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "All GLB assets parse",
+        "pass": true
+      },
+      {
+        "name": "Representative object k_counter_freezer",
+        "pass": true
+      },
+      {
+        "name": "Representative object k_induction_4",
+        "pass": true
+      },
+      {
+        "name": "Representative object k_neutral_1",
+        "pass": true
+      },
+      {
+        "name": "Representative object demo_knife",
+        "pass": true
+      },
+      {
+        "name": "Representative object demo_container",
+        "pass": true
+      },
+      {
+        "name": "Source instances have stable unique identities",
+        "pass": true
+      },
+      {
+        "name": "Duplicate ID rejected",
+        "pass": true,
+        "detail": [
+          "definitions: Trùng ID column_square"
+        ]
+      },
+      {
+        "name": "Missing definition rejected",
+        "pass": true,
+        "detail": [
+          "col_1c: Definition không tồn tại",
+          "col_1c: Không được đổi liên kết hoặc transform của mặt bằng nguồn"
+        ]
+      },
+      {
+        "name": "Missing capability rejected",
+        "pass": true,
+        "detail": [
+          "column_square.capabilities: Không tìm thấy absent"
+        ]
+      },
+      {
+        "name": "Missing SOP rejected",
+        "pass": true,
+        "detail": [
+          "column_square.sopIds: Không tìm thấy absent"
+        ]
+      },
+      {
+        "name": "Missing action rejected",
+        "pass": true,
+        "detail": [
+          "column_square.actionIds: Không tìm thấy absent"
+        ]
+      },
+      {
+        "name": "Missing required anchor rejected",
+        "pass": true,
+        "detail": [
+          "counter_freezer_1door: Action approach thiếu anchor approach",
+          "counter_freezer_1door: Action open thiếu anchor front",
+          "counter_freezer_1door: Action close thiếu anchor front"
+        ]
+      },
+      {
+        "name": "Unsupported processor rejected",
+        "pass": true,
+        "detail": [
+          "inspect: Processor chưa được hỗ trợ",
+          "inspect: Không được đổi processor tích hợp"
+        ]
+      },
+      {
+        "name": "Authoritative plan transform protected",
+        "pass": true,
+        "detail": [
+          "col_1c: Không được đổi liên kết hoặc transform của mặt bằng nguồn"
+        ]
+      },
+      {
+        "name": "Fake runtime state rejected",
+        "pass": true,
+        "detail": [
+          "column_square.state.temperature: Giữ giá trị mặc định của processor runtime",
+          "column_square.state.temperature: Chưa có processor runtime; dùng configured hoặc planned"
+        ]
+      },
+      {
+        "name": "Unsafe media URL rejected",
+        "pass": true,
+        "detail": [
+          "inspect-safe: Media không hợp lệ"
+        ]
+      },
+      {
+        "name": "Missing asset detected",
+        "pass": true
+      },
+      {
+        "name": "Generic selection uses stable ID",
+        "pass": true
+      },
+      {
+        "name": "Planned action cannot execute",
+        "pass": true
+      },
+      {
+        "name": "Implemented inspect available",
+        "pass": true
+      },
+      {
+        "name": "Inspect processor opens reusable inspector",
+        "pass": true
+      },
+      {
+        "name": "Reusable SOP applies to multiple categories",
+        "pass": true
+      },
+      {
+        "name": "Nested handle resolves parent and subcomponent",
+        "pass": true
+      },
+      {
+        "name": "Batched face resolves correct instance",
+        "pass": true
+      },
+      {
+        "name": "Immersive selection distance enforced",
+        "pass": true
+      },
+      {
+        "name": "Extension pack schema valid",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "Save new configured GLB instance",
+        "pass": true
+      },
+      {
+        "name": "New object selects without custom UI",
+        "pass": true
+      },
+      {
+        "name": "New object uses inspector processor",
+        "pass": true
+      },
+      {
+        "name": "New object reuses existing SOP",
+        "pass": true
+      },
+      {
+        "name": "Persistence contains definition and instance",
+        "pass": true
+      },
+      {
+        "name": "Reload preserves new object",
+        "pass": true
+      },
+      {
+        "name": "Structured events have IDs timestamps and actors",
+        "pass": true
+      },
+      {
+        "name": "Event stream includes Phase 2 changes",
+        "pass": true
+      }
+    ],
+    "counts": {
+      "definitions": 42,
+      "instances": 177
+    },
+    "extension": "extension-container-01"
+  },
+  "phase1": [
+    {
+      "name": "Grab nearby tray",
+      "pass": true
+    },
+    {
+      "name": "Exclusive tray ownership",
+      "pass": true
+    },
+    {
+      "name": "Place queues approach",
+      "pass": true
+    },
+    {
+      "name": "Carry from kitchen to south dining table",
+      "pass": true
+    },
+    {
+      "name": "Retrieve tray from table",
+      "pass": true
+    },
+    {
+      "name": "Floor placement persists",
+      "pass": true
+    },
+    {
+      "name": "Approach and open refrigerator",
+      "pass": true
+    },
+    {
+      "name": "Close refrigerator",
+      "pass": true
+    },
+    {
+      "name": "Manual input cancels queued path",
+      "pass": true
+    },
+    {
+      "name": "Route restaurant",
+      "pass": true
+    },
+    {
+      "name": "Arrive restaurant",
+      "pass": true
+    },
+    {
+      "name": "Route lobby",
+      "pass": true
+    },
+    {
+      "name": "Arrive lobby",
+      "pass": true
+    },
+    {
+      "name": "Route open-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Arrive open-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Route back-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Arrive back-kitchen",
+      "pass": true
+    },
+    {
+      "name": "Route beverage",
+      "pass": true
+    },
+    {
+      "name": "Arrive beverage",
+      "pass": true
+    },
+    {
+      "name": "Route vip22",
+      "pass": true
+    },
+    {
+      "name": "Arrive vip22",
+      "pass": true
+    },
+    {
+      "name": "Route vip23",
+      "pass": true
+    },
+    {
+      "name": "Arrive vip23",
+      "pass": true
+    },
+    {
+      "name": "Route south",
+      "pass": true
+    },
+    {
+      "name": "Arrive south",
+      "pass": true
+    },
+    {
+      "name": "Route washroom",
+      "pass": true
+    },
+    {
+      "name": "Arrive washroom",
+      "pass": true
+    },
+    {
+      "name": "Closed door blocks threshold",
+      "pass": true
+    },
+    {
+      "name": "Open door restores threshold",
+      "pass": true
+    },
+    {
+      "name": "Reject destination in equipment",
+      "pass": true
+    },
+    {
+      "name": "Reject outside building",
+      "pass": true
+    },
+    {
+      "name": "Running cannot cross equipment",
+      "pass": true
+    }
+  ],
+  "spatial": {
+    "navigationInfo": {
+      "cell": 0.1,
+      "radius": 0.22,
+      "cells": 39804,
+      "walkableCells": 13132,
+      "obstacles": 217
+    },
+    "paths": [
+      {
+        "id": "restaurant",
+        "point": [
+          18.4,
+          7.3
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 31.5
+      },
+      {
+        "id": "lobby",
+        "point": [
+          4.2,
+          7.8
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 34.2
+      },
+      {
+        "id": "open-kitchen",
+        "point": [
+          9.1,
+          4.45
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 1,
+        "safe": true,
+        "ms": 0.1
+      },
+      {
+        "id": "back-kitchen",
+        "point": [
+          8.6,
+          1.75
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 17.4
+      },
+      {
+        "id": "beverage",
+        "point": [
+          12.5,
+          2.65
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 3,
+        "safe": true,
+        "ms": 8
+      },
+      {
+        "id": "vip22",
+        "point": [
+          5.6,
+          13
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 5,
+        "safe": true,
+        "ms": 33.4
+      },
+      {
+        "id": "vip23",
+        "point": [
+          10.9,
+          14.1
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 6,
+        "safe": true,
+        "ms": 30.5
+      },
+      {
+        "id": "south",
+        "point": [
+          12.2,
+          14.4
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 7,
+        "safe": true,
+        "ms": 26.8
+      },
+      {
+        "id": "washroom",
+        "point": [
+          4.6,
+          12.9
+        ],
+        "walkable": true,
+        "reachable": true,
+        "waypoints": 8,
+        "safe": true,
+        "ms": 95.4
+      }
+    ],
+    "tables": [
+      {
+        "id": "tb_diag_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_diag_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pw2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm1_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_a",
+        "reachable": true
+      },
+      {
+        "id": "tb_pm2_b",
+        "reachable": true
+      },
+      {
+        "id": "tb_c1",
+        "reachable": true
+      },
+      {
+        "id": "tb_c2",
+        "reachable": true
+      },
+      {
+        "id": "tb_c3",
+        "reachable": true
+      },
+      {
+        "id": "tb_c4",
+        "reachable": true
+      },
+      {
+        "id": "tb_e1",
+        "reachable": true
+      },
+      {
+        "id": "tb_e2",
+        "reachable": true
+      },
+      {
+        "id": "tb_e3",
+        "reachable": true
+      },
+      {
+        "id": "tb_e4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p22_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_5",
+        "reachable": true
+      },
+      {
+        "id": "tb_p23_6",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_1",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_2",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_3",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_4",
+        "reachable": true
+      },
+      {
+        "id": "tb_se_5",
+        "reachable": true
+      }
+    ],
+    "total": 174
+  },
+  "browserAcceptance": {
+    "nativeCanvasClick": {
+      "target": "extension-container-01",
+      "component": "handle",
+      "pass": true
+    },
+    "firstPersonKeyboardTarget": {
+      "key": "R",
+      "target": "k_upright_chiller",
+      "pass": true
+    },
+    "studioNameSavedAfterReload": {
+      "value": "Hộp nguyên liệu · mẫu mở rộng",
+      "pass": true
+    },
+    "studioDescriptionSavedAfterReload": {
+      "value": "Hộp GLB thử nghiệm trên bàn trung gian. Nội dung được chỉnh trực tiếp trong Object Studio.",
+      "pass": true
+    },
+    "finalContentValidation": {
+      "schemaErrors": [],
+      "assetErrors": []
+    },
+    "sourcePlanUnchangedFromBackup": true,
+    "consoleAfterFinalReload": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "build": {
+      "passed": true,
+      "modules": 619,
+      "javascriptKB": 1447.02,
+      "gzipKB": 413.87,
+      "warning": "Bundle exceeds 500 kB"
+    }
+  }
+}

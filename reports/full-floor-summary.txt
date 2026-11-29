@@ -1,0 +1,70 @@
+SOLAVITA — TOÀN BỘ MẶT BẰNG TẦNG 3
+Ngày kiểm tra: 26/11/2026
+
+CHẠY ỨNG DỤNG
+Trong C:\ThienDM\kitchen-simulation: npm run dev
+Mở http://localhost:5173 (máy chủ hiện đang chạy).
+Bản production: npm run build; npm run preview.
+
+NGUỒN VÀ PHẠM VI
+Đối chiếu trang 2: C:\Users\ikiga\Downloads\20261014_SOLAVITA_WORK IN PROGRESS.pdf.
+Giữ nguyên 173 đối tượng trong JSON nguồn; bổ sung riêng bàn hoa tròn Ø0.95 m từ PDF, tâm đặt gần đúng. Tổng 174 đối tượng nguồn và bổ sung 66 ghế cho 33 bàn ăn.
+Dựng toàn bộ biên tầng bất quy tắc, sảnh/lễ tân, nhà hàng, bếp trong và bếp mở, quầy đồ uống, hai phòng riêng 22/23 m², khu bàn phía nam, WC, thang bộ và thang máy.
+Ảnh trang PDF nằm trong public/refs/solavita-page-2.png và mở được trong giao diện để đối chiếu.
+Vật liệu, đèn, kính và một số cao độ là diễn giải phục vụ mô phỏng; không phải hồ sơ hoàn công. Chiều mở cửa tiền sảnh WC là giả định trình diễn, được đồng bộ hình học và va chạm để giữ lối tiếp cận bên trong.
+
+ĐIỀU KHIỂN
+Click nền để tìm đường; WASD để đi; Shift để chạy khi không cầm khay.
+1–4 đổi góc nhìn: tổng thể, mặt bằng, người thứ ba, người thứ nhất.
+Tab đổi nhân vật; F lấy tâm; E mở/đóng; G cầm/đặt khay; Esc hủy thao tác.
+Chọn đồ vật rồi E/G: nhân vật tự đến điểm thao tác nếu cần.
+Kéo chuột để nhìn ở chế độ nhập vai; bảng khu vực cho phép lấy góc nhìn hoặc đi đến khu tương ứng. Bản đồ nhỏ hiển thị nhân vật và đường đi.
+
+DI CHUYỂN VÀ TƯƠNG TÁC
+Lưới tìm đường 0.1 m, bán kính nhân vật 0.22 m; kiểm tra liên tục từng đoạn để không cắt góc xuyên vật cản.
+Va chạm với tường, thiết bị, bàn/ghế, cánh cửa mở/đóng và nhân vật còn lại. Nhân vật đứng chắn lối có thể đi nhường đường.
+Hủy đường tự động khi người dùng điều khiển tay; khay có một chủ sở hữu, giữ vị trí khi đặt trên bàn/nền; tay dùng IK khi mang khay.
+Camera mặt bằng trực giao; camera người thứ ba tránh vật cản, ẩn cơ thể khi camera quá sát.
+
+KIỂM TRA CUỐI
+npm run build: PASS, 607 modules. Có cảnh báo bundle JS lớn hơn 500 kB; bundle hiện khoảng 1.34 MB, gzip 380 kB.
+Console trình duyệt: không có error/warn tại lượt kiểm tra cuối.
+9/9 tuyến khu vực có đường hợp lệ; toàn bộ đoạn đường an toàn theo mô hình va chạm.
+33/33 bàn có vị trí tiếp cận phục vụ.
+32/32 kiểm tra thao tác đạt: cầm/đặt/lấy lại khay, độc quyền sở hữu, tự tiếp cận tủ lạnh, mở/đóng, đến đủ 9 khu, hủy đường, chặn điểm ngoài tầng/trong thiết bị và chạy không xuyên vật cản.
+Thời gian tìm đường lượt cuối: khoảng 5–41 ms với tuyến có vật cản; tuyến trực tiếp 0.1 ms. Đây là mẫu đơn, không phải benchmark tải dài.
+Đã xem trực tiếp cả bốn góc nhìn, kiểm tra chọn đúng bàn qua click trình duyệt và chuyển camera nhiều lần. Kiểm tra bộ nhớ trước phần bóng tiếp xúc: hình học/texture giữ ổn định sau 12 lần đổi camera.
+Chi tiết máy đọc được: reports/full-floor-qa.json; mã kiểm tra: scripts/full-floor-checks.js, interaction-checks.js, camera-checks.js.
+
+HIỆU NĂNG
+Mặc định chế độ Mượt: bóng tiếp xúc nhẹ, giảm độ phân giải render, gộp hình học tĩnh theo vật liệu và ô không gian.
+Hai nhân vật được giảm polygon bằng Blender, giữ rig và walk/run. File gốc được giữ nguyên.
+Nguồn Blender: assets/blender/chef-woman-runtime.blend và chef-man-runtime.blend.
+Chi tiết tối ưu: reports/character-optimization.json.
+Mẫu trình duyệt foreground trên Intel UHD, viewport 1920×889, DPR render 0.8, dev build, mỗi mẫu 3 giây sau 1 giây khởi động:
+Tổng thể 65.9 FPS; mặt bằng 68.8 FPS; người thứ ba 37.8 FPS; người thứ nhất 58.3 FPS.
+Số đo này trước lần sửa va chạm cửa cuối, phản ánh render cùng cấu hình; không bảo đảm 60 FPS liên tục. Bóng động tùy chọn nặng hơn, lần đầu chuyển góc có thể chậm do shader. Số đo tab nền bị throttle được loại bỏ.
+Chi tiết: reports/full-floor-performance.json.
+
+GIỚI HẠN CÒN LẠI
+Thang bộ/thang máy hiện là hình học tĩnh trong tầng 3, chưa chuyển tầng.
+Idle và tư thế mang khay dùng xử lý procedural; chưa có bộ animation reach/grab/place được diễn hoạt riêng đầy đủ.
+Các đường luồng dịch vụ hiển thị theo JSON là minh họa; đường nhân vật sử dụng bộ tìm đường riêng có va chạm.
+Đã kiểm tra các tuyến và góc nhìn nêu trên; chưa có kiểm thử chơi liên tục nhiều giờ hoặc trên mọi thiết bị.
+Ảnh kiểm tra được xem trực tiếp qua công cụ trình duyệt; không có ảnh QA lưu trên đĩa vì công cụ từ chối đường dẫn lưu trong workspace.
+
+
+26/11/2026 — Nâng chi tiết thiết bị và tương tác nội thất: xem reports/furniture-realism-summary.txt và reports/furniture-realism-qa.json. 75/75 kiểm tra chức năng đạt; 4 ghế sát tường chưa có lối tiếp cận trong bố trí ban đầu.
+
+27/11/2026: Bổ sung chu trình và thao tác thiết bị. Xem reports/equipment-operations-summary.txt và equipment-operations-qa.json.
+
+MOVEMENT PERFORMANCE — 2026-11-27
+- Fixed App subscription to per-frame chef position; subscribe only to displayed name/zone. Memoized Scene.
+- Chef transforms update in useFrame; navigation runs before mesh pose updates.
+- Reused route geometry, cached shadow transform, separated minimap actors (10 Hz) from static map.
+- First-person picking now skips invisible meshes before raycasting and limits reach to 4 m; hidden skinned character was causing periodic stalls.
+- Chrome, low quality, DPR 0.8, 1536x674: original 6.5s following-route baseline 3.13 FPS; same timed run after changes 49.49 FPS and arrival.
+- Final walking-only tests after 1s camera warmup: third 54.81, first 58.62, isometric 69.44, top 71.82 FPS. All reached destination. Occasional 110–145ms frames remain; not a guarantee of constant 60 FPS.
+- Verified left turn changes heading without translating, first-person R selects hovered target, functional regression 43/43, production build passed, browser errors none.
+- Build retains existing bundle size warning. High shadow quality and other machines not benchmarked.
+- Details: reports/movement-performance-qa.json; repeatable benchmark: scripts/movement-performance.js.

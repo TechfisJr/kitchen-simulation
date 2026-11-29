@@ -1,0 +1,33 @@
+PHASE 3.0 — AUDIT & IMPLEMENTATION PLAN
+2026-11-26 · C:/ThienDM/kitchen-simulation
+
+Baseline inspected: content schema/store/seed/validators/actions/selection; game registry,
+store/navigation; Scene, Chef, Equipment, ConfiguredObjects, ObjectInspector and preview.
+Phase 2 baseline: 42 definitions plus user extension, immutable PDF/JSON plan, 4 cameras,
+two rigged chefs, source GLBs and Blender files, batched static meshes, 0.1 m A* grid.
+Object Studio persists content v2. Knowledge/SOP remains draft. Original event log is bounded.
+
+Working prototypes: doors hinge independently, fridge leaf collision; tray grab/place
+uses one special carrying field and generated hand prop. Content actions dispatch directly
+to this prototype; they do not provide lifecycle, atomic effects, queues or reservations.
+Rig has walk/run; idle and one-hand tray IK are procedural. No authored interaction clips.
+Generic GLB components are named but not articulated. Anchors currently metadata only.
+Navigation uses kinematic circle collision, no rigid body engine. Runtime state is not saved.
+Missing: authoritative relationships, left/right inventory, occupied slots, item weights,
+safe conditions/effects, transactional cancellation, nested containers, action authoring.
+Technical risks: duplicated old/new tray visual; hidden batched mesh raycasts; module cycles;
+state/visual desynchronization; interrupted paths; repeated asset cloning; stale saves.
+
+Plan:
+1. Preserve source and backup Phase 2. Add separate versioned interaction configuration.
+2. Add typed processor registry, declarative predicates, per-actor queue and lifecycle events.
+3. Single spatial relationship per item, capacity/slots/cycle checks, world persistence.
+4. Reuse A*, door renderer/collision, existing rigs; reusable reach/carry IK and easing.
+5. Build representative fridge/tray/ingredients/table/pan/stove/sink sequence with primitives.
+6. Context controls + inventory/queue; Action Studio, anchors, composer, lab and timeline.
+7. Test error/cancel/restore/extension paths and inspect real browser rendering.
+
+No floor-plan changes authorized or needed. All new props are movable simulation assets.
+Blender MCP handshake: not connected. Use installed Blender background Python for authored
+runtime assets with separate .blend sources; do not mutate the user's live Blender scene.
+Prior phases archived in backups/phase2-before-phase3.zip.

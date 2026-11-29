@@ -1,0 +1,4 @@
+from pathlib import Path
+p=Path('src/interaction/content.ts');s=p.read_text().replace(" }return pack;", " }if(!pack.instances.some(i=>i.id==='sim_plate_2'))pack.instances.push({id:'sim_plate_2',definitionId:'sim_plate',position:[8.8,1.1,5.85],rotation:[0,0,0],scale:[1,1,1],zone:'Bếp mở',overrides:{name:'Đĩa sứ · chiếc thứ hai'}});return pack;");p.write_text(s)
+p=Path('src/interaction/config.ts');s=p.read_text().replace("if(open)caps.push('openable');", "if(k==='sim_cabinet')caps.push('equipment');if(open)caps.push('openable');");s=s.replace("accepts:cook?['cookware']:['portable']", "accepts:cook?['cookware']:['portable','equipment']");p.write_text(s)
+p=Path('src/interaction/engine.ts');s=p.read_text().replace("on('sim_plate','k_pass','surface-4','OnSurface');return result;", "on('sim_plate','k_pass','surface-4','OnSurface');on('sim_plate_2','k_pass','surface-2','OnSurface');on('sim_cabinet','k_pass','surface-5','OnSurface');return result;");p.write_text(s)

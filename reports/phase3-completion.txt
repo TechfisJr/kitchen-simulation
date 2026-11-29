@@ -1,0 +1,53 @@
+PHASE 3 — BẢN TRIỂN KHAI ĐỂ RÀ SOÁT
+Ngày 26/11/2026 · http://localhost:5173
+
+Đã triển khai
+- Action Engine dùng chung: xác thực, giữ chỗ, tìm đường, căn hướng, thực hiện,
+  áp dụng trạng thái, sự kiện, trả tài nguyên; hủy và hoàn tác lỗi processor.
+- Hai ô tay, khay hai tay, cầm/đặt/thả/xoay, lưu trữ lồng nhau, xếp chồng đĩa.
+- Mở/đóng tủ, bật/tắt/điều chỉnh bếp, nước, rửa, lau và bỏ nguyên liệu.
+- Hàng đợi mỗi nhân vật: đổi thứ tự, hủy, tạm dừng/tiếp tục.
+- Composite dùng primitive; Action Studio có thư viện, JSON editor, anchors,
+  mapping, Testing Lab và snapshot. Timeline có trạng thái và xuất JSON.
+- Lưu trạng thái thế giới và cấu hình tương tác trong trình duyệt.
+- Mô hình mới có nguồn Blender riêng. Mặt bằng nguồn không thay đổi.
+
+Kiểm tra đã chạy
+- 43/43 kiểm tra chức năng + 11/11 kiểm tra bổ sung.
+- Chuỗi 16 thao tác hoàn tất: mở tủ, lấy khay có nguyên liệu, đóng tủ, đặt khay,
+  chuyển dao, lấy chảo, đặt lên bếp, bật/điều chỉnh/tắt, mang đi rửa và trả về bàn.
+- Tủ GLB mở rộng dùng chung processor; composite và source extension được kiểm tra.
+- Các lỗi tầm với, hết ô/tay, tranh chấp, vòng quan hệ, hủy và rollback đều có test.
+- 9/9 khu vực và 33/33 bàn còn đường tiếp cận; schema nội dung và GLB hợp lệ.
+- Build cuối: PASS, 627 modules, JS 1508.98 KB / gzip 433.11 KB.
+- SHA256 mặt bằng nguồn không thay đổi:
+  f16a83d93ae467fedd92c8b6e85351a56dd155916900b9bc8f858ff87701b080
+
+Cách thử
+1. Chọn tủ đứng k_upright_chiller ở bếp trong.
+2. Chọn Mở, rồi Lấy khay; hoặc dùng Mở · lấy · đóng trong danh sách đồ bên trong.
+3. Chọn bàn k_pass để đặt khay. Chọn chảo rồi cầm và đặt lên bếp k_induction_4.
+4. Bật, điều chỉnh mức, tắt. Cầm chảo, chọn k_utensil_sink, bật nước và rửa.
+5. Nút đồng hồ trong ô TAY & THAO TÁC mở timeline.
+6. Studio -> Action Studio để chỉnh cấu hình và thử trong Lab.
+E: mở/đóng vật đang chọn. G: cầm hoặc đặt. Esc: hủy thao tác.
+
+Giới hạn cần rà soát trước khi chấp nhận Phase 3
+Hoạt ảnh dùng IK/procedural, chưa có bộ clip tương tác chuyên dụng. Thả đồ dùng
+trọng lực đơn giản và vị trí đáp đã kiểm tra, không phải rigid-body physics.
+Push/Pull chưa triển khai. Chỉnh action/composite chủ yếu bằng JSON có validation.
+Chưa đo FPS cuối hoặc chứng minh không rò rỉ bộ nhớ bằng heap/GPU profiling.
+Không tuyên bố hoàn thiện mọi góc nhìn; cần tiếp tục rà soát chất lượng tiếp xúc tay,
+va chạm đạo cụ khi mang và hoạt ảnh trên các thiết bị ngoài vertical slice.
+Chưa triển khai Phase 4. Bản này là ứng viên Phase 3 để rà soát, không tự coi là đã
+được người dùng nghiệm thu toàn bộ tiêu chí.
+
+Tài liệu
+reports/phase3-audit.txt
+reports/phase3-architecture.txt
+reports/phase3-qa.json
+Backup: backups/phase2-before-phase3.zip
+
+Final browser check after restart: runtime ready, no configuration errors. Opening and
+closing Anchor preview no longer produced the React synchronous-unmount warning.
+The only fresh resource error was missing favicon.ico; an SVG favicon is now supplied.

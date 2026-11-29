@@ -1,0 +1,339 @@
+{
+  "date": "2026-11-26",
+  "cause": "Immersive A/D used translation strafe; camera yaw only changed by pointer drag.",
+  "changes": [
+    "First/third A/D and arrows steer at 1.8 rad/s",
+    "Explicit facingYaw preserves heading while backing up and moving against collision",
+    "Clear held keys on camera handler cleanup/blur; ignore movement while editing",
+    "Update onscreen controls"
+  ],
+  "build": "passed; existing bundle-size warning",
+  "tests": [
+    {
+      "mode": "first",
+      "keys": [
+        "a"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948966
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "travel": 0,
+      "turn": 0.26999999999999913,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "keys": [
+        "d"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948966
+      },
+      "travel": 0,
+      "turn": -0.26999999999999913,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "keys": [
+        "ArrowLeft"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948966
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "travel": 0,
+      "turn": 0.26999999999999913,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "keys": [
+        "ArrowRight"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948966
+      },
+      "travel": 0,
+      "turn": -0.26999999999999913,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "keys": [
+        "w",
+        "a"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948966
+      },
+      "after": {
+        "p": [
+          7.528126467467865,
+          1.7084879341532684
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "travel": 0.23187267361685857,
+      "turn": 0.26999999999999913,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "keys": [
+        "s"
+      ],
+      "before": {
+        "p": [
+          7.528126467467865,
+          1.7084879341532684
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948957
+      },
+      "after": {
+        "p": [
+          7.3040497340627955,
+          1.7705029931834217
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948964
+      },
+      "travel": 0.23249999999999976,
+      "turn": 6.661338147750939e-16,
+      "pass": true
+    },
+    {
+      "mode": "first",
+      "case": "blur stops turning",
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "a"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948963
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "travel": 0,
+      "turn": 0.2699999999999998,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "d"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948963
+      },
+      "travel": 0,
+      "turn": -0.2699999999999998,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "ArrowLeft"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948963
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "travel": 0,
+      "turn": 0.2699999999999998,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "ArrowRight"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "after": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948963
+      },
+      "travel": 0,
+      "turn": -0.2699999999999998,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "w",
+        "a"
+      ],
+      "before": {
+        "p": [
+          7.3,
+          1.75
+        ],
+        "yaw": 1.5707963267948966,
+        "camera": 1.5707963267948963
+      },
+      "after": {
+        "p": [
+          7.528126467467865,
+          1.7084879341532684
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "travel": 0.23187267361685857,
+      "turn": 0.2699999999999998,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "keys": [
+        "s"
+      ],
+      "before": {
+        "p": [
+          7.528126467467865,
+          1.7084879341532684
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.8407963267948961
+      },
+      "after": {
+        "p": [
+          7.3040497340627955,
+          1.7705029931834217
+        ],
+        "yaw": 1.8407963267948961,
+        "camera": 1.840796326794896
+      },
+      "travel": 0.23249999999999976,
+      "turn": -2.220446049250313e-16,
+      "pass": true
+    },
+    {
+      "mode": "third",
+      "case": "blur stops turning",
+      "pass": true
+    }
+  ],
+  "regression": [
+    {
+      "case": "top A remains left translation",
+      "pass": true
+    },
+    {
+      "case": "movement still stops at obstacle",
+      "pass": true,
+      "position": [
+        7.3,
+        2.2150000000000007
+      ]
+    }
+  ]
+}

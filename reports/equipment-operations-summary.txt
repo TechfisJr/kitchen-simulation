@@ -1,0 +1,20 @@
+THAO TÁC THIẾT BỊ — 27/11/2026
+
+Đã bổ sung theo nhóm:
+- Lò/bếp: đặt nhiệt độ, chương trình, thời gian; làm nóng, bắt đầu/tạm dừng/tiếp tục/dừng chu trình; làm nguội. Nguyên liệu trong thiết bị/chảo nhận trạng thái đã chế biến.
+- Máy rửa chụp/âm: mở, nạp, đóng, chọn chương trình, chạy, tạm dừng/tiếp tục/dừng, lấy đồ; hoàn thành làm sạch/khử khuẩn đồ đã nạp.
+- Chiên nhúng: châm/xả dầu, nâng/hạ giỏ, nhiệt độ và chu trình; chặn chạy thiếu dầu và xả dầu nóng.
+- Làm đá: chu trình tạo 10 phần, kho tối đa 20; lấy 5 phần vào vật chứa đang cầm.
+- Tủ lạnh/đông: đặt nhiệt độ, làm lạnh dần, lấy/cất đồ khi đang bật; xả đông khi kho trống và tắt nguồn.
+- Nước: bật/tắt, tích/xả nước, rửa vật và rửa tay.
+- Hút khói/đèn sưởi: bật/tắt, mức điều chỉnh; vệ sinh lọc hút khói.
+- Tủ chứa: mở/đóng, cất/lấy; ngăn kéo bàn mát có mở/đóng riêng.
+- Khóa/mở khóa cửa; đổ rác, khử khuẩn, thông phễu, xả bồn cầu, tưới cây; dao có cắt nguyên liệu đặt trên bàn.
+- Tab Thao tác hiển thị bộ điều khiển runtime, thông số và tiến độ chu trình.
+
+Kiểm thử: 51/51 ca thiết bị; hồi quy 43+11+21 = 75/75; 13 thao tác hút khói/ba đèn sưởi hoàn tất. Kiểm tra bổ sung ngăn kéo, lavabo, phễu, cây, bồn cầu, tủ chứa đều hoàn tất. Chi tiết: equipment-operations-qa.json.
+Sửa lỗi cửa bị kiểm tra va chạm trước khi nhân vật đi tới; máy rửa chụp dùng khoảng trống phía bên và chụp nâng thẳng đứng; thêm điểm điều khiển mô phỏng cho thiết bị treo.
+
+Giới hạn cần phân biệt:
+Đây là logic mô phỏng rút gọn, không phải quy trình nhà sản xuất. Nhiệt độ, thời gian, nước, dầu và nguyên liệu không mô phỏng vật lý liên tục. Cắt/chế biến thay đổi trạng thái, chưa đổi mesh thực phẩm. Ngăn kéo dùng cặp mặt kéo chung, chưa có từng ngăn chứa độc lập. Chưa có vận hành thang máy, di chuyển giữa tầng, giao dịch thu ngân hoặc tháo lắp bảo trì từng linh kiện. Chưa thể gọi là mọi thao tác của mọi thiết bị. Các vật kiến trúc giữ thao tác kiểm tra/vệ sinh phù hợp.
+Chưa đo lại FPS trong lượt này; chu trình cập nhật trạng thái mỗi 250 ms. JSON mặt bằng không sửa.

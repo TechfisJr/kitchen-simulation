@@ -1,0 +1,84 @@
+SOLAVITA / PHASE 02 — INSPECT & KNOWLEDGE
+Kiến trúc và hướng dẫn nội dung · 26/11/2026
+
+1. RÀ SOÁT PHASE 1 TRƯỚC TRIỂN KHAI
+Ứng dụng Vite + React + React Three Fiber/Three.js + Zustand, toàn bộ tầng 3 từ dữ liệu JSON và PDF trang 2. Đã có hai chef GLB rigged, bốn camera, A* 0.1 m, va chạm đồ vật/nhân vật/cửa, tự nhường đường, mở tủ/cửa và mang/đặt khay. Hình học tĩnh gộp theo vật liệu/ô không gian để giảm draw calls.
+Registry cũ src/game/registry.ts gộp loại và instance; UI chọn thiết bị gắn trực tiếp vào source. Chưa có content registry, SOP, schema persistence, Studio, hover/targeting hoặc inspector tổng quát. Event cũ có timestamp nhưng chưa có ID.
+Giới hạn Phase 1 được giữ rõ: không chuyển tầng, không mô phỏng nấu/nhiệt/điện, chưa có animation grab/place được diễn hoạt đầy đủ. Không coi các phần đó đã hoàn thành.
+Backup trước sửa: backups/phase1-before-phase2.zip, gồm src, scripts và cấu hình build. Assets gốc không bị ghi đè.
+
+2. TRÌNH TỰ THỰC HIỆN
+2.0 Audit mã, asset, mapping, camera, navigation, prototype; báo cáo khoảng trống và kế hoạch cho người dùng.
+2.1 Schema, definitions/instances, validator, persistence.
+2.2 Resolver chọn raycast/face range/subcomponent, hover/highlight, chọn bằng tâm ngắm.
+2.3 Context menu, inspector, model preview.
+2.4 Knowledge và SOP độc lập, quan hệ nhiều–nhiều.
+2.5 Action/capability definitions và adapter sang processor Phase 1.
+2.6 Studio chỉnh nội dung, nhập asset/JSON, lưu và nạp.
+2.7 Kiểm tra năm nhóm đại diện, mở rộng cho toàn tầng, thêm GLB bằng cấu hình, regression và xem trực tiếp trình duyệt.
+
+3. CÁC MODULE
+src/content/schema.ts
+  ContentPack v2: ObjectDefinition, ObjectInstance, Knowledge, SOP, CapabilityDefinition, ActionDefinition.
+  Definition chứa asset/default properties/state schema/components/capabilities/knowledge/SOP/animation/anchors/action refs.
+  Instance giữ ID nguồn, definitionId, transform (Three.js Y-up), zone, overrides và sourcePlanId.
+  Trạng thái runtime nằm trong logic game; resolveObject trả về instance + definition + properties đã hợp nhất + states hiện tại. Không ghi giá trị nhiệt độ giả vào nội dung.
+src/content/seed.ts + library.ts
+  Ánh xạ toàn bộ 174 mục mặt bằng; thêm khay, dao, hộp mẫu. Mặc định 42 definitions / 177 instances, 17 capabilities / 15 actions, 5 knowledge entries / 3 SOP drafts.
+  File floor3.json và transform gốc được bảo vệ; bàn/ghế và chi tiết trang trí thuộc parent assembly hiện có, không tạo instance độc lập cho từng chiếc nĩa.
+src/content/validate.ts
+  Runtime schema validation, ID trùng, refs sai, thiếu anchor, processor không hỗ trợ, trạng thái runtime giả, transform/kích thước nguồn bị đổi, URL không hợp lệ.
+  GLB được tải, kiểm magic và parse thật trước lưu. Media SOP local được kiểm HTTP và content type; media bên ngoài cần mạng và quyền truy cập tại thời điểm xem.
+  Processor mở cửa Phase 1 chỉ dùng cho model articulated gốc. GLB tùy ý không tự có animation mở cửa; validator từ chối việc gắn processor đó sai loại.
+src/content/store.ts
+  Zustand content store: pack, mode, hover, panel, validation errors, revision.
+  localStorage key solavita.content.v2. Chỉ cập nhật live pack sau khi validation và ghi storage thành công. Lỗi quota/JSON/schema được hiển thị; bản lưu hỏng không được áp dụng âm thầm.
+  Runtime game state không lưu vào content pack; cửa/khay bắt đầu lại theo game khi reload.
+  Geometry bổ sung được đưa vào collision map; từ chối điểm ngoài đa giác tầng hoặc chồng lên chef. Chưa tự chứng minh mọi cách bố trí mới giữ tất cả lối đi thông thoáng.
+src/content/actions.ts
+  Một dispatcher dùng chung: inspect, knowledge, SOP, preview, locate, actions, approach, open/close, tray grab/place.
+  Preconditions thực thi do processor kiểm tra; trường preconditions dạng chuỗi là mô tả, không phải ngôn ngữ lập trình tự chạy. Required actor/target capabilities, tools và status được kiểm tra trước dispatch.
+  heat/clean/cut/power là planned, không có processor và không thể thực thi. Các action khác có thể tham chiếu lại processor tương thích qua cấu hình.
+src/content/selection.ts + src/world/ObjectSelection.tsx
+  Resolver đi từ mesh con lên parent ID và component ID; hỗ trợ pickRanges của static batching.
+  Hover có nhãn/ring; click dùng chung. First person raycast ở tâm, cập nhật khoảng 6.7 Hz; R chọn, Esc bỏ chọn. First/third giới hạn chọn trong 4 m từ footprint; overview/top dùng toàn tầng.
+  Mesh ẩn và mesh gốc sau batch không bắt raycast. Kéo camera vượt ngưỡng không được coi là click chọn.
+src/world/ConfiguredObjects.tsx
+  GLB renderer tổng quát cho definition mới hoặc thay asset tương thích. Chuẩn hóa bounding box theo width/height/depth và instance scale. Có error boundary và thông báo lỗi asset.
+src/ui/ObjectInspector.tsx + ObjectPreview.tsx
+  Panel nổi/thu gọn, context menu, chi tiết, trạng thái, SOP, knowledge, related instances, action list. Preview riêng có orbit/zoom, tái sử dụng mô hình thật; không có inspector dành riêng cho dao/hộp/tủ.
+src/ui/ObjectStudio.tsx
+  Chế độ authoring riêng, ngừng di chuyển tự động và khóa phím gameplay trong input.
+  Form: tên, mô tả, category, asset, capabilities, SOPs, actions. JSON có kiểm tra: properties, components, state schema, anchors, knowledge/animation refs, instances, thư viện SOP/knowledge/action/capability.
+  Preview bản nháp; validation; lưu/nạp; import/export JSON. Definition mới dùng ID sinh tự động ổn định. Instance mới có thể cấu hình transform; instance mặt bằng gốc được bảo vệ.
+src/game/registry.ts
+  Adapter giữ prototype Phase 1; runtime policy kiểm cấu hình và Play Mode trước hành động. Event có UUID, timestamp, actor, target, kind và detail. Hover throttle 3 giây; buffer 200 sự kiện, không có backend analytics.
+
+4. QUY TẮC NỘI DUNG
+Đơn vị mét. Instance position [x,y,z], rotation Euler radians, scale [x,y,z]. JSON mặt bằng x/y được ánh xạ sang Three x/z; góc quay nguồn đổi dấu quanh Y.
+Anchors nằm trong hệ local của model. Các processor Phase 1 vẫn chọn điểm đứng an toàn bằng geometry/navigation; anchors là metadata để mở rộng Phase 3, không tự thay thế solver hiện có.
+stateSchema.source:
+  runtime: giá trị được đọc từ processor thật (open, heldBy).
+  configured: giá trị tĩnh do người biên tập đặt, được ghi rõ trong UI.
+  planned: không có giá trị đang chạy, UI hiện Chưa mô phỏng.
+SOP có version và status draft/reviewed/archived. Tất cả nội dung khởi tạo là draft, chưa được chuyên gia xác nhận. Quyền duyệt hiện do biên tập viên tự quản lý; chưa có tài khoản/approval workflow.
+
+5. THÊM VẬT THỂ KHÔNG SỬA CORE
+Mở Studio → Definition mới → nhập GLB hoặc URL /assets/objects/ingredient-container.glb.
+Điền tên/mô tả/category; giữ width/depth/height theo mét trong JSON nâng cao.
+Chọn Selectable, Inspectable, Container; liên kết SOP inspect-safe và inspect/information/sop/preview/locate/actions.
+Sang Instance → + Instance GLB → chỉnh position/rotation/scale/zone trong JSON → Áp dụng JSON.
+Kiểm tra → Lưu & áp dụng → Play → chọn vật thể trong 3D. Tên, nội dung, SOP và preview tự dùng inspector chung.
+GLB nhúng giới hạn 2.5 MB/file do storage trình duyệt. Với asset lớn, đặt file ở public/assets rồi dùng URL; JSON export không đóng gói file GLB từ URL.
+Để chia sẻ hoặc sao lưu, dùng Xuất JSON. Cấu hình localStorage chỉ thuộc browser profile và origin hiện tại; đổi port/origin không tự chuyển dữ liệu.
+Bản mẫu đã kiểm chứng: public/content/phase2-extension.json. Import JSON này trong Studio rồi Kiểm tra và Lưu. Đây là toàn bộ content pack, không phải bản vá từng mục.
+
+6. ASSET THỬ NGHIỆM
+public/assets/objects/prep-knife.glb và ingredient-container.glb được tạo bằng scripts/create-inspect-assets.py trong Blender 5.2.2 background. Có mesh con handle/blade/lid. File Blender chỉnh sửa được ở assets/blender.
+Blender MCP handshake thất bại WinError 10054 trong phiên này; dùng Blender nền độc lập, không thay scene đang mở. Không sử dụng dịch vụ tạo asset trả phí.
+
+7. KIỂM TRA VÀ CHẠY
+npm run dev → http://localhost:5173. npm run build để tạo dist; npm run preview để xem production.
+scripts/phase2-checks.js chạy trong trình duyệt Vite, checkPhase2() tạo fixture mở rộng và ghi localStorage. Chỉ chạy trong profile QA hoặc xuất bản lưu trước; hàm này thay content pack bằng fixture test.
+scripts/interaction-checks.js và full-floor-checks.js kiểm tra lại prototype và toàn tầng.
+reports/phase2-qa.json chứa kết quả máy đọc được. Không suy diễn rằng đã kiểm thử mọi browser hoặc mọi GLB bên ngoài.

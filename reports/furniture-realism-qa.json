@@ -1,0 +1,1616 @@
+{
+  "regression": {
+    "functional": {
+      "checks": [
+        {
+          "name": "Configuration validates",
+          "pass": true
+        },
+        {
+          "name": "Seed world validates",
+          "pass": true
+        },
+        {
+          "name": "Complete vertical slice",
+          "pass": true,
+          "detail": [
+            {
+              "action": "open",
+              "target": "k_upright_chiller",
+              "status": "completed",
+              "position": [
+                8.57,
+                1.28
+              ],
+              "time": 7.30000000000166
+            },
+            {
+              "action": "remove",
+              "target": "prop_tray",
+              "status": "completed",
+              "position": [
+                8.57,
+                1.28
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "close",
+              "target": "k_upright_chiller",
+              "status": "completed",
+              "position": [
+                8.57,
+                1.28
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "place",
+              "target": "k_pass",
+              "status": "completed",
+              "position": [
+                6.76,
+                5.85
+              ],
+              "time": 4.9500000000011255
+            },
+            {
+              "action": "grab",
+              "target": "demo_knife",
+              "status": "completed",
+              "position": [
+                8.315000000000001,
+                4.529999999999999
+              ],
+              "time": 7.550000000001717
+            },
+            {
+              "action": "place",
+              "target": "k_pass",
+              "status": "completed",
+              "position": [
+                8.115,
+                6.41
+              ],
+              "time": 6.400000000001455
+            },
+            {
+              "action": "grab",
+              "target": "sim_pan",
+              "status": "completed",
+              "position": [
+                8.91,
+                6.41
+              ],
+              "time": 1.750000000000398
+            },
+            {
+              "action": "place",
+              "target": "k_induction_4",
+              "status": "completed",
+              "position": [
+                8.11,
+                4.529999999999999
+              ],
+              "time": 6.050000000001376
+            },
+            {
+              "action": "on",
+              "target": "k_induction_4",
+              "status": "completed",
+              "position": [
+                8.11,
+                4.529999999999999
+              ],
+              "time": 0.950000000000216
+            },
+            {
+              "action": "adjust",
+              "target": "k_induction_4",
+              "status": "completed",
+              "position": [
+                8.11,
+                4.529999999999999
+              ],
+              "time": 1.1000000000002501
+            },
+            {
+              "action": "off",
+              "target": "k_induction_4",
+              "status": "completed",
+              "position": [
+                8.11,
+                4.529999999999999
+              ],
+              "time": 0.950000000000216
+            },
+            {
+              "action": "grab",
+              "target": "sim_pan",
+              "status": "completed",
+              "position": [
+                8.11,
+                4.529999999999999
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "on",
+              "target": "k_utensil_sink",
+              "status": "completed",
+              "position": [
+                10.92,
+                1.2
+              ],
+              "time": 6.450000000001467
+            },
+            {
+              "action": "wash",
+              "target": "k_utensil_sink",
+              "status": "completed",
+              "position": [
+                10.92,
+                1.2
+              ],
+              "time": 3.250000000000739
+            },
+            {
+              "action": "off",
+              "target": "k_utensil_sink",
+              "status": "completed",
+              "position": [
+                10.92,
+                1.2
+              ],
+              "time": 0.950000000000216
+            },
+            {
+              "action": "place",
+              "target": "k_pass",
+              "status": "completed",
+              "position": [
+                9.441666666666666,
+                6.41
+              ],
+              "time": 6.500000000001478
+            }
+          ]
+        },
+        {
+          "name": "Wash changes cleanliness",
+          "pass": true
+        },
+        {
+          "name": "Power switched off",
+          "pass": true
+        },
+        {
+          "name": "Nested ingredients retained",
+          "pass": true
+        },
+        {
+          "name": "No reservations after slice",
+          "pass": true
+        },
+        {
+          "name": "Closed storage blocks removal",
+          "pass": true
+        },
+        {
+          "name": "Invalid target fails",
+          "pass": true
+        },
+        {
+          "name": "Missing required tool rejected",
+          "pass": true
+        },
+        {
+          "name": "Self containment prohibited",
+          "pass": true
+        },
+        {
+          "name": "Nested cycle prohibited",
+          "pass": true
+        },
+        {
+          "name": "Full container rejected",
+          "pass": true
+        },
+        {
+          "name": "Occupied surface rejected",
+          "pass": true
+        },
+        {
+          "name": "Wrong object on stove rejected",
+          "pass": true
+        },
+        {
+          "name": "Both hands occupied",
+          "pass": true
+        },
+        {
+          "name": "Two handed action rejected",
+          "pass": true
+        },
+        {
+          "name": "Navigating lifecycle entered",
+          "pass": true
+        },
+        {
+          "name": "Cancel navigation releases reservations",
+          "pass": true
+        },
+        {
+          "name": "Cancel execution keeps previous state",
+          "pass": true
+        },
+        {
+          "name": "Reservation blocks second actor",
+          "pass": true
+        },
+        {
+          "name": "Out of reach revalidated before commit",
+          "pass": true
+        },
+        {
+          "name": "Inaccessible path fails safely",
+          "pass": true
+        },
+        {
+          "name": "Idempotent request ID",
+          "pass": true
+        },
+        {
+          "name": "Reorder pending jobs",
+          "pass": true
+        },
+        {
+          "name": "Paused queue does not execute",
+          "pass": true
+        },
+        {
+          "name": "Remove pending action",
+          "pass": true
+        },
+        {
+          "name": "Composite uses registered primitives",
+          "pass": true
+        },
+        {
+          "name": "Failed composite stops safely",
+          "pass": true
+        },
+        {
+          "name": "Extension cabinet shares open processor",
+          "pass": true
+        },
+        {
+          "name": "Extension cabinet actual state",
+          "pass": true
+        },
+        {
+          "name": "Extension cabinet close",
+          "pass": true
+        },
+        {
+          "name": "Source extension processor",
+          "pass": true
+        },
+        {
+          "name": "Unknown processors rejected",
+          "pass": true
+        },
+        {
+          "name": "Executable effects rejected",
+          "pass": true
+        },
+        {
+          "name": "Persisted world validates",
+          "pass": true
+        },
+        {
+          "name": "Persisted supported state",
+          "pass": true
+        },
+        {
+          "name": "Corrupt save cycle rejected",
+          "pass": true
+        },
+        {
+          "name": "Repeated execution preserves identities",
+          "pass": true
+        },
+        {
+          "name": "Events bounded",
+          "pass": true
+        },
+        {
+          "name": "Reservations cleaned after repeats",
+          "pass": true
+        },
+        {
+          "name": "Stable event order",
+          "pass": true
+        },
+        {
+          "name": "Queued removed target cancelled",
+          "pass": true
+        }
+      ],
+      "passed": 43,
+      "total": 43
+    },
+    "additional": {
+      "checks": [
+        {
+          "name": "Stack / unstack preserves identity and occupancy",
+          "pass": true,
+          "detail": [
+            {
+              "action": "grab",
+              "target": "sim_plate",
+              "status": "completed",
+              "position": [
+                9.309999999999999,
+                6.41
+              ],
+              "time": 5.100000000001131
+            },
+            {
+              "action": "stack",
+              "target": "sim_plate_2",
+              "status": "completed",
+              "position": [
+                9.309999999999999,
+                6.41
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "unstack",
+              "target": "sim_plate",
+              "status": "completed",
+              "position": [
+                9.309999999999999,
+                6.41
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "place",
+              "target": "k_pass",
+              "status": "completed",
+              "position": [
+                7.451666666666666,
+                6.41
+              ],
+              "time": 2.4000000000005457
+            }
+          ]
+        },
+        {
+          "name": "Configuration-only cabinet storage",
+          "pass": true,
+          "detail": [
+            {
+              "action": "open",
+              "target": "sim_cabinet",
+              "status": "completed",
+              "position": [
+                10.768333333333333,
+                6.41
+              ],
+              "time": 4.150000000000944
+            },
+            {
+              "action": "grab",
+              "target": "sim_plate",
+              "status": "completed",
+              "position": [
+                10.104999999999999,
+                6.41
+              ],
+              "time": 1.6500000000003752
+            },
+            {
+              "action": "insert",
+              "target": "sim_cabinet",
+              "status": "completed",
+              "position": [
+                10.768333333333333,
+                6.41
+              ],
+              "time": 1.6500000000003752
+            },
+            {
+              "action": "close",
+              "target": "sim_cabinet",
+              "status": "completed",
+              "position": [
+                10.768333333333333,
+                6.41
+              ],
+              "time": 1.2500000000002842
+            }
+          ]
+        },
+        {
+          "name": "Closed cabinet blocks contents",
+          "pass": true
+        },
+        {
+          "name": "Retrieve from new cabinet",
+          "pass": true,
+          "detail": [
+            {
+              "action": "open",
+              "target": "sim_cabinet",
+              "status": "completed",
+              "position": [
+                10.768333333333333,
+                6.41
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "remove",
+              "target": "sim_plate",
+              "status": "completed",
+              "position": [
+                10.768333333333333,
+                6.41
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "place",
+              "target": "k_pass",
+              "status": "completed",
+              "position": [
+                7.451666666666666,
+                6.41
+              ],
+              "time": 3.3500000000007617
+            }
+          ]
+        },
+        {
+          "name": "Disposal updates lifecycle and bin occupancy",
+          "pass": true,
+          "detail": [
+            {
+              "action": "open",
+              "target": "k_upright_chiller",
+              "status": "completed",
+              "position": [
+                8.57,
+                1.28
+              ],
+              "time": 7.30000000000166
+            },
+            {
+              "action": "remove",
+              "target": "sim_tomato",
+              "status": "completed",
+              "position": [
+                8.57,
+                1.28
+              ],
+              "time": 1.2500000000002842
+            },
+            {
+              "action": "dispose",
+              "target": "k_bin_90",
+              "status": "completed",
+              "position": [
+                11.07,
+                1.26
+              ],
+              "time": 3.2000000000007276
+            }
+          ]
+        },
+        {
+          "name": "Free placement rejects out-of-bounds",
+          "pass": true
+        },
+        {
+          "name": "Constrained free placement changes local transform",
+          "pass": true,
+          "detail": {
+            "action": "place",
+            "target": "k_pass",
+            "status": "completed",
+            "position": [
+              7.4816666666666665,
+              6.41
+            ],
+            "time": 6.550000000001489
+          }
+        },
+        {
+          "name": "Free placement save remains valid",
+          "pass": true
+        },
+        {
+          "name": "Drop transitions to collidable world object",
+          "pass": true,
+          "detail": {
+            "action": "drop",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              9.07,
+              4.47
+            ],
+            "time": 1.0000000000002274
+          }
+        },
+        {
+          "name": "Dropped object can be picked up again",
+          "pass": true,
+          "detail": {
+            "action": "grab",
+            "target": "sim_plate",
+            "status": "completed",
+            "position": [
+              9.010186111080793,
+              4.4652778508747994
+            ],
+            "time": 1.2500000000002842
+          }
+        },
+        {
+          "name": "Processor failure rolls back effects atomically",
+          "pass": true,
+          "detail": {
+            "action": "rollback-test",
+            "target": "sim_plate",
+            "status": "failed",
+            "reason": "Giao dịch đã hoàn tác: Error: injected failure",
+            "position": [
+              9.07,
+              4.47
+            ],
+            "time": 0.8000000000001819
+          }
+        }
+      ],
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "furniture": {
+    "checks": [
+      {
+        "name": "Sit on selected chair",
+        "pass": true,
+        "detail": {
+          "action": "sit",
+          "target": "tb_diag_1-chair-0",
+          "status": "completed",
+          "position": [
+            16.20018795026618,
+            2.40881204973382
+          ],
+          "time": 6.699999999999983
+        }
+      },
+      {
+        "name": "Seated actor cannot walk",
+        "pass": true
+      },
+      {
+        "name": "Occupied chair rejects another actor",
+        "pass": true
+      },
+      {
+        "name": "Occupied chair cannot be moved",
+        "pass": true
+      },
+      {
+        "name": "Stand returns to walkable space",
+        "pass": true,
+        "detail": {
+          "action": "stand",
+          "target": "tb_diag_1-chair-0",
+          "status": "completed",
+          "position": [
+            15.786530483272049,
+            1.9951545827396897
+          ],
+          "time": 1.0499999999999972
+        }
+      },
+      {
+        "name": "Pull chair exactly 20 cm",
+        "pass": true,
+        "detail": {
+          "action": "pull",
+          "target": "tb_diag_1-chair-0",
+          "status": "completed",
+          "position": [
+            15.64510912703474,
+            1.8537332265023805
+          ],
+          "time": 1.6000000000000227
+        }
+      },
+      {
+        "name": "Push chair back",
+        "pass": true,
+        "detail": {
+          "action": "push",
+          "target": "tb_diag_1-chair-0",
+          "status": "completed",
+          "position": [
+            15.786530483272049,
+            1.9951545827396897
+          ],
+          "time": 1.6000000000000227
+        }
+      },
+      {
+        "name": "Hands occupied blocks sitting",
+        "pass": true
+      },
+      {
+        "name": "Hands occupied blocks moving furniture",
+        "pass": true
+      },
+      {
+        "name": "Table moves with collision checks",
+        "pass": true,
+        "detail": {
+          "action": "pull",
+          "target": "tb_diag_1",
+          "status": "completed",
+          "position": [
+            14.798623414655394,
+            2.390267606871079
+          ],
+          "time": 6.200000000000088
+        }
+      },
+      {
+        "name": "Trolley starts clear of furniture",
+        "pass": true
+      },
+      {
+        "name": "Pull trolley",
+        "pass": true,
+        "detail": {
+          "action": "pull",
+          "target": "service_trolley",
+          "status": "completed",
+          "position": [
+            12.5,
+            10.825
+          ],
+          "time": 1.7000000000000242
+        }
+      },
+      {
+        "name": "Push trolley",
+        "pass": true,
+        "detail": {
+          "action": "push",
+          "target": "service_trolley",
+          "status": "completed",
+          "position": [
+            12.5,
+            10.625
+          ],
+          "time": 1.6000000000000227
+        }
+      },
+      {
+        "name": "Place object on trolley",
+        "pass": true,
+        "detail": {
+          "action": "place",
+          "target": "service_trolley",
+          "status": "completed",
+          "position": [
+            12.5,
+            10.625
+          ],
+          "time": 1.2500000000000178
+        }
+      },
+      {
+        "name": "Trolley carries its contents",
+        "pass": true,
+        "detail": {
+          "action": "pull",
+          "target": "service_trolley",
+          "status": "completed",
+          "position": [
+            12.5,
+            10.825
+          ],
+          "time": 1.6000000000000227
+        }
+      },
+      {
+        "name": "Moved collider follows trolley",
+        "pass": true
+      },
+      {
+        "name": "Powered cargo blocks furniture movement",
+        "pass": true
+      },
+      {
+        "name": "Clean changes actual state",
+        "pass": true,
+        "detail": {
+          "action": "clean",
+          "target": "service_trolley",
+          "status": "completed",
+          "position": [
+            12.5,
+            10.825
+          ],
+          "time": 2.400000000000034
+        }
+      },
+      {
+        "name": "Collision rejection leaves furniture unchanged",
+        "pass": true,
+        "detail": {
+          "action": "push",
+          "target": "service_trolley",
+          "status": "failed",
+          "reason": "Không có vị trí tiếp cận an toàn",
+          "position": [
+            12.5,
+            10.825
+          ],
+          "time": 0
+        }
+      },
+      {
+        "name": "Moved world validates",
+        "pass": true
+      },
+      {
+        "name": "No leaked reservations",
+        "pass": true
+      }
+    ],
+    "passed": 21,
+    "total": 21
+  },
+  "coverage": [
+    {
+      "id": "column_square",
+      "name": "Cột K1-C (Trục 1-C)",
+      "instances": 18,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "reception_cashier",
+      "name": "Bục lễ tân (Receptionist)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "credenza_sideboard",
+      "name": "Quầy tủ dài phòng riêng 22m2 (2200)",
+      "instances": 7,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "planter_divider",
+      "name": "Chậu cây trang trí WC 1",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "waiter_station",
+      "name": "Bàn decor hành lang (bán nguyệt)",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "wc_toilet",
+      "name": "Bồn cầu WC 1",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "wc_lavabo",
+      "name": "Lavabo hành lang phòng riêng",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "staircase_fire_exit",
+      "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "door_single",
+      "name": "Cửa chống cháy lồng thang 1",
+      "instances": 9,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "open",
+        "close",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "elevator_door_bank",
+      "name": "Thang máy hàng (giếng 1, cửa mở ra sảnh)",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "dishwasher_hood_type",
+      "name": "Máy rửa chén kiểu chụp (Hood-type)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "under_counter_washer",
+      "name": "Máy rửa ly âm quầy (Glasses washer)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "prerinse_sink",
+      "name": "Chậu tráng sơ chén đĩa (nhánh L bàn chén dơ)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "soiled_dish_table",
+      "name": "Bàn gom chén dơ (Soiled dish collecting table)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "floor_drain",
+      "name": "Phễu thu sàn khu rửa chén",
+      "instances": 4,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "hand_wash_sink",
+      "name": "Chậu rửa tay cửa khu rửa",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "vented_shelf_4tier",
+      "name": "Kệ 4 tầng thông gió 910×530×1600",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "insert",
+        "transfer"
+      ]
+    },
+    {
+      "id": "chiller_2_door",
+      "name": "Tủ mát đứng 2 cánh (2 doors upright chiller)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "prep_sink_double",
+      "name": "Bàn 2 hố rửa dụng cụ (Utensil washing)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "waste_bin_90l",
+      "name": "Thùng rác 90 lít khu rửa CCDC",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "dispose",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sink_counter_trash",
+      "name": "Đồ ngọt - Quầy chậu kèm ngăn rác",
+      "instances": 4,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "on",
+        "off",
+        "wash",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "counter_chiller_1door",
+      "name": "Đồ ngọt - Bàn mát 1 cánh",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "storage_counter",
+      "name": "Đồ ngọt - Quầy tủ chứa đồ",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "counter_chiller_1d2dr",
+      "name": "Đồ nguội - Bàn mát 1 cánh 2 ngăn (phía BOH)",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "combi_oven_compact",
+      "name": "Lò Combi nhỏ 6 khay GN 2/3",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "counter_freezer_1door",
+      "name": "Bàn đông 1 cánh",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "neutral_table",
+      "name": "Bàn trung gian 1",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "induction_cooktop_4",
+      "name": "Bếp từ 4 vùng nấu",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "induction_frytop_oven",
+      "name": "Bếp từ mặt phẳng (Frytop) kèm lò dưới",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "electric_fryer_single",
+      "name": "Bếp chiên nhúng điện",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "induction_wok",
+      "name": "Bếp xào từ (Asian wok)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "on",
+        "off",
+        "adjust",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "heating_lamp_ceiling",
+      "name": "Đèn sưởi treo trần 1",
+      "instances": 3,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "exhaust_hood",
+      "name": "Tum hút khói line nóng (ước tính - bản vẽ mặt bằng không vẽ tum)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "stone_pass_counter",
+      "name": "Quầy đá trước bếp mở",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "ice_maker_bin",
+      "name": "Máy làm đá viên (sảnh)",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean",
+        "on",
+        "off"
+      ]
+    },
+    {
+      "id": "door_double",
+      "name": "Cửa 2 cánh sảnh ↔ lối sau bếp mở",
+      "instances": 6,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "open",
+        "close",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "dining_table_2",
+      "name": "Bàn chéo 900×900 cửa kính Bắc 01",
+      "instances": 33,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label",
+        "push",
+        "pull",
+        "clean"
+      ]
+    },
+    {
+      "id": "partition_wall",
+      "name": "Vách di động ngăn 2 phòng riêng",
+      "instances": 44,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "round_decor_table",
+      "name": "Bàn hoa trang trí Ø0.95 m · PDF trang 2",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "tray",
+      "name": "Khay phục vụ",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "prep_knife",
+      "name": "Dao sơ chế",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "ingredient_container",
+      "name": "Hộp nguyên liệu",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "extension-container",
+      "name": "Hộp nguyên liệu · mẫu mở rộng",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "insert",
+        "transfer",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_pan",
+      "name": "Chảo gang",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_plate",
+      "name": "Đĩa sứ",
+      "instances": 2,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "stack",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_tomato",
+      "name": "Cà chua",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_carrot",
+      "name": "Cà rốt",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_herbs",
+      "name": "Rau thơm",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "grab",
+        "remove",
+        "drop",
+        "release",
+        "rotate",
+        "unstack",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "sim_cabinet",
+      "name": "Tủ mô-đun thử nghiệm",
+      "instances": 1,
+      "actions": [
+        "move",
+        "face",
+        "wait",
+        "insert",
+        "transfer",
+        "open",
+        "close",
+        "label",
+        "clean"
+      ]
+    },
+    {
+      "id": "dining_chair",
+      "name": "Ghế ăn",
+      "instances": 66,
+      "actions": [
+        "sit",
+        "stand",
+        "push",
+        "pull",
+        "clean",
+        "move",
+        "face",
+        "wait",
+        "label"
+      ]
+    },
+    {
+      "id": "service_trolley",
+      "name": "Xe đẩy phục vụ",
+      "instances": 1,
+      "actions": [
+        "push",
+        "pull",
+        "clean",
+        "move",
+        "face",
+        "wait",
+        "place",
+        "wipe",
+        "label"
+      ]
+    }
+  ],
+  "blockedChairs": [
+    "tb_p22_2-chair-1",
+    "tb_p22_3-chair-1",
+    "tb_p23_2-chair-1",
+    "tb_p23_5-chair-1"
+  ],
+  "performance": {
+    "before": {
+      "fps": 54.44555444555445,
+      "p95": 27.8,
+      "frames": 327,
+      "calls": 305,
+      "triangles": 337423,
+      "geometries": 337,
+      "textures": 14
+    },
+    "after": {
+      "fps": 58.214962908752234,
+      "p95": 21.30000000000291,
+      "frames": 350,
+      "render": {
+        "frame": 2276,
+        "calls": 297,
+        "triangles": 321491,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 410,
+        "textures": 14
+      },
+      "camera": [
+        16.9,
+        10,
+        14
+      ],
+      "viewport": [
+        1536,
+        674
+      ],
+      "dpr": 0.8
+    },
+    "batchReload": {
+      "samples": [
+        {
+          "calls": 297,
+          "geometries": 396
+        },
+        {
+          "calls": 297,
+          "geometries": 396
+        },
+        {
+          "calls": 297,
+          "geometries": 396
+        }
+      ],
+      "pass": true
+    },
+    "method": "6-second foreground requestAnimationFrame sample, same kitchen camera [16.9,10,14], low quality, CSS 1536x674, renderer DPR 0.8. Earlier after samples were taken during build / before batch reload fix; final sample shown. Single samples, not a guarantee across devices."
+  }
+}

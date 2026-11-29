@@ -1,0 +1,33 @@
+NÂNG CHI TIẾT THIẾT BỊ & TƯƠNG TÁC NỘI THẤT — 26/11/2026
+
+Đã triển khai
+- Hố chậu rửa có lòng sâu, thành, lỗ thoát, vòi cong; phân biệt máy rửa chụp, máy rửa âm, lò Combi và máy làm đá bằng hình dáng, cửa, tay nắm, bảng điều khiển và khe gió.
+- 66 ghế có danh tính riêng: ngồi/đứng, đẩy/kéo. 33 bàn và 1 xe đẩy cũng đẩy/kéo từng bước 20 cm.
+- Xe đẩy đặt tại [12.5, 0, 10]; đồ trên xe theo quan hệ cha/con di chuyển cùng xe.
+- Vệ sinh và đánh dấu kiểm tra; bật/tắt cho các nhóm thiết bị phù hợp. Chi tiết action theo từng nhóm trong furniture-realism-qa.json.
+- Kiểm tra tay trống, ghế có người, thiết bị đang bật, khoảng trống cả người và nội thất trong suốt đoạn 20 cm; tự chọn phía tiếp cận phù hợp.
+- Nút Đứng dậy trên HUD, camera mắt hạ khi ngồi; chân dùng hướng mục tiêu theo khung xương.
+- Giữ nội thất gộp hình học theo vật liệu, chỉ dựng lại khi vị trí/cấu hình đổi; giải phóng geometry cũ; sửa lỗi mất batching khi thay cấu hình cùng revision.
+
+Kiểm thử
+- 43 kiểm tra nền + 11 kiểm tra bổ sung: đạt.
+- 21 kiểm tra nội thất: đạt, gồm ngồi/đứng, giữ ghế, cấm đi khi ngồi, tay bận, đẩy/kéo bàn/ghế/xe, đặt đĩa lên xe, đồ đi cùng xe, va chạm và tính toàn vẹn trạng thái.
+- 3 lần thay pack liên tiếp: 297 draw calls, 396 geometry mỗi lần, không tăng tích lũy.
+- Xem trực tiếp ảnh góc bếp và tư thế ngồi; sửa chân quay ngược phát hiện trong kiểm tra hình ảnh.
+- TypeScript: đạt. Kết quả build cuối được ghi ở cuối báo cáo.
+- JSON nguồn và src/data/floor3.json không đổi, cùng SHA256 f16a83d93ae467fedd92c8b6e85351a56dd155916900b9bc8f858ff87701b080.
+
+Hiệu năng (mẫu 6 giây, góc bếp [16.9,10,14], low, CSS 1536x674, DPR 0.8)
+- Trước: 54.45 FPS, p95 27.8 ms, 305 calls, 337423 triangles, 337 geometry, 14 textures.
+- Sau: 58.21 FPS, p95 21.3 ms, 297 calls, 321491 triangles, 410 geometry, 14 textures.
+- Số geometry tăng do ghế độc lập; draw calls và tam giác giảm. Sau thao tác nạp cấu hình, geometry ổn định ở 396.
+- Đây là mẫu đo ngắn trên máy hiện tại, không bảo đảm không lag ở mọi góc nhìn/thiết bị.
+
+Giới hạn hiện tại
+- Đẩy/kéo theo bước 20 cm, cập nhật vị trí khi kết thúc thao tác; chưa phải kéo liên tục bằng chuột hay hoạt ảnh đẩy xe chuyên biệt.
+- 4 ghế chưa có điểm tiếp cận an toàn trong bố trí ban đầu: tb_p22_2-chair-1, tb_p22_3-chair-1, tb_p23_2-chair-1, tb_p23_5-chair-1. Cần mở lối bằng cách dịch đồ lân cận; hệ thống không cho xuyên tường/ghế. Chưa xác minh khả năng mở lối cho từng ghế.
+- Bật/tắt là trạng thái vận hành và chỉ báo; chưa mô phỏng chu trình nhiệt, rửa máy, làm đá hoặc biến đổi thực phẩm.
+- Vệ sinh thay đổi trạng thái sạch; chưa có texture vết bẩn động. Chưa triển khai mọi thao tác chuyên biệt của toàn bộ đồ vật.
+- Vị trí nội thất lưu trong world snapshot trình duyệt, không sửa bản vẽ gốc.
+
+Build cuối: npm run build đạt (58.46 giây); 627 modules. Vite vẫn cảnh báo bundle JS lớn hơn 500 kB: 1,520.56 kB, gzip 436.12 kB.
