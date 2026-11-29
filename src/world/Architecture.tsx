@@ -4,6 +4,8 @@ import {useMemo} from 'react';
 import * as T from 'three';
 import {plan,expand} from '../data/layout';
 import {useGame} from '../game/store';
+import {useShift} from '../service/sim';
+import {useLayoutEditor} from '../ui/LayoutEditor';
 
 /* ---------- Procedural floor materials ----------
  * Each texture covers `period` metres; geometry UVs are world metres, so repeat = 1/period
@@ -68,7 +70,12 @@ export function Architecture(){
  const maps=useMemo(()=>({kitchen:floorTexture('kitchen'),oak:floorTexture('oak'),terrazzo:floorTexture('terrazzo'),walnut:floorTexture('walnut'),wc:floorTexture('wc')}),[]);
  const zoneGeometry=useMemo(()=>ZONES.map(z=>({kind:z.kind,geometry:metricGeometry(rectShape(z.rect))})),[]);
  const boundary=plan.room.walls;
- const click=(e:any)=>{if(e.delta>5)return;e.stopPropagation();selectObject(null);if(useContent.getState().mode==='play')move([e.point.x,e.point.z]);};
+ const click=(e:any)=>{if(e.delta>5)return;e.stopPropagation();
+  // Layout editor: click the floor to drop the selected equipment there.
+  const editor=useLayoutEditor.getState();if(editor.active){if(editor.selected)editor.placeAt(e.point.x,e.point.z);return;}
+  // Shift: the floor is used to place a spill; characters are driven by the simulation.
+  const shift=useShift.getState();if(shift.active){if(shift.placing==='spill')shift.inject({t:0,type:'spill',at:[e.point.x,e.point.z]});else selectObject(null);return;}
+  selectObject(null);if(useContent.getState().mode==='play')move([e.point.x,e.point.z]);};
  const wallH=cut?(mode==='top'?.16:1.05):3.2;
  return <group onClick={click}>
   {!cut&&<mesh geometry={floor} position={[0,3.22,0]} rotation={[-Math.PI/2,0,0]}><meshStandardMaterial color="#ece6d8" side={T.DoubleSide} roughness={1}/></mesh>}

@@ -91,9 +91,11 @@ export function steer(m:Mover,dt:number,others:Point[]):boolean{
  const pos=m.pos;let path=m.path;if(!path.length)return true;
  while(path.length>1&&dist(pos,path[0])<LOOK&&lineClear(pos,path[1],'move'))path=path.slice(1);
  const left=remaining(pos,path);
+ // Standing inside a freshly blocked area (e.g. a spill at one's feet): geometry checks are waived so the agent can step out.
+ const trapped=!movable(pos[0],pos[1]);
  for(const ahead of [LOOK,LOOK*.6,LOOK*.3,0]){
   const target=ahead?pointAlong(pos,path,ahead):path[0];
-  if(ahead&&!lineClear(pos,target,'move'))continue;
+  if(ahead&&!trapped&&!lineClear(pos,target,'move'))continue;
   const dx=target[0]-pos[0],dz=target[1]-pos[1],d=Math.hypot(dx,dz);
   const turn=angleDelta(m.yaw,d>1e-4?Math.atan2(dx,dz):m.yaw);
   const yaw=m.yaw+Math.max(-TURN*dt,Math.min(TURN*dt,turn));
@@ -101,7 +103,7 @@ export function steer(m:Mover,dt:number,others:Point[]):boolean{
   const wanted=Math.min(WALK*m.pace*(m.hurry?1.25:1)*align,Math.sqrt(2*DECEL*left)+.12);
   const speed=m.speed<wanted?Math.min(wanted,m.speed+ACCEL*dt):Math.max(wanted,m.speed-DECEL*dt);
   const step=Math.min(d,Math.max(.05,speed)*dt);
-  const tryStep=(nx:number,nz:number,f:number)=>{const next:Point=[nx,nz];if(!movable(nx,nz)||!lineClear(pos,next,'move')||!peopleClear(next,others,pos))return false;
+  const tryStep=(nx:number,nz:number,f:number)=>{const next:Point=[nx,nz];if(!trapped&&(!movable(nx,nz)||!lineClear(pos,next,'move')))return false;if(!peopleClear(next,others,pos))return false;
    m.gait+=dist(pos,next);m.pos=next;m.yaw=yaw;m.speed=speed*f;
    // Final point must be met closely (work spot); intermediate corners only roughly, so sliding never orbits them.
    if(path.length===1&&dist(next,path[0])<.03)path=[];else if(path.length>1&&dist(next,path[0])<.1)path=path.slice(1);

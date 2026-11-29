@@ -12,6 +12,9 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {useGame,locomote} from '../game/store';
 import * as nav from '../game/navigation';
 import * as shiftApi from '../service/sim';
+import {ServiceWorld} from './ServiceWorld';
+import {LayoutGhosts,useLayoutEditor} from '../ui/LayoutEditor';
+import {useView} from '../ui/mode';
 import {plan,expand} from '../data/layout';
 const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
 import {cameraClear} from '../game/navigation';
@@ -77,7 +80,7 @@ function CameraRig(){
   if(controls.current){controls.current.target.set(focus[0],0,focus[1]);controls.current.update();}
  },[mode,camera,focusVersion]);
  useEffect(()=>{
-  const down=(e:KeyboardEvent)=>{if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'&&g.selected)request({action:body(g.selected)?.states.open?'close':'open',actor:g.activeChef,target:g.selected});if(k==='escape'){cancelActor(g.activeChef);g.cancel();}if(k==='f'){const c=g.chefs.find(c=>c.id===g.activeChef)!;g.focusAt(c.position);}if(['1','2','3','4'].includes(k))g.setCamera((['isometric','third','first','top']as const)[+k-1]);};
+  const down=(e:KeyboardEvent)=>{if((shiftApi.shiftActive()||useLayoutEditor.getState().active)&&!['1','2','3','4','escape','f','tab'].includes(e.key.toLowerCase()))return;if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'&&g.selected)request({action:body(g.selected)?.states.open?'close':'open',actor:g.activeChef,target:g.selected});if(k==='escape'){shiftApi.useShift.getState().place(null);cancelActor(g.activeChef);g.cancel();}if(k==='f'){const c=g.chefs.find(c=>c.id===g.activeChef)!;g.focusAt(c.position);}if(['1','2','3','4'].includes(k))g.setCamera((['isometric','third','first','top']as const)[+k-1]);};
   const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>{keys.current.clear();view.current.drag=false;};
   const pointerDown=(e:PointerEvent)=>{if((mode==='first'||mode==='third')&&e.button===0){view.current.drag=true;gl.domElement.setPointerCapture(e.pointerId);}};
   const pointerUp=()=>{view.current.drag=false;};const pointerMove=(e:PointerEvent)=>{if(view.current.drag){view.current.yaw-=e.movementX*.004;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.003,-.65,1.2);}};
@@ -102,7 +105,9 @@ function CameraRig(){
   if(immersive&&!editing&&useContent.getState().mode!=='studio')view.current.yaw=T.MathUtils.euclideanModulo(view.current.yaw-smoothTurn*1.9*dt+Math.PI,Math.PI*2)-Math.PI;
   const strafe=immersive?0:smoothTurn;
   const dir=new T.Vector3();if(immersive)dir.set(Math.sin(view.current.yaw),0,Math.cos(view.current.yaw));else if(mode==='top')dir.set(0,0,-1);else{camera.getWorldDirection(dir);dir.y=0;dir.normalize();}
-  if(useContent.getState().mode==='studio'){keys.current.clear();if(isLabRunning())g.tick(dt);}
+  // During a shift the simulation owns every character; the layout editor owns the arrow keys.
+  if(shiftApi.shiftActive()||useLayoutEditor.getState().active){keys.current.clear();input.current.forward=input.current.turn=0;}
+  else if(useContent.getState().mode==='studio'){keys.current.clear();if(isLabRunning())g.tick(dt);}
   else if(!editing&&(smoothForward||strafe||(immersive&&view.current.drag))){
    g.moveDirect(smoothForward*dir.z+strafe*dir.x,smoothForward*dir.x-strafe*dir.z,dt,k.has('shift'),immersive?view.current.yaw:undefined);
   }else g.tick(dt);
@@ -131,5 +136,5 @@ function CameraRig(){
  },-1);
  return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
 }
-function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={game:useGame,nav,locomote,shift:shiftApi,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
-export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/></ObjectSelection><CameraRig/><SimulationClock/><Telemetry/></>;});
+function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={game:useGame,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
+export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/></>;});

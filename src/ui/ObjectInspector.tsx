@@ -10,12 +10,13 @@ import {logEvent} from '../game/registry';
 export function ObjectInspector(){
  useSimulation(s=>s.revision);
  const selected=useGame(s=>s.selected),revision=useGame(s=>s.revision),tray=useGame(s=>s.tray);void revision;void tray;
- const {pack,panel,open,component,mode}=useContent();const[collapsed,setCollapsed]=useState(false);
+ const {pack,panel,open,component,mode}=useContent();const[collapsed,setCollapsed]=useState(false),[more,setMore]=useState(false);
  const o=resolveObject(selected);if(!o||mode==='studio')return null;
  const actions=o.definition.actionIds.map(id=>pack.actions.find(a=>a.id===id)!).filter(Boolean),sops=applicableSops(o);
  return <aside className={'inspector '+(collapsed?'collapsed':'')} aria-label="Object Inspector">
  <header><div><span className="eyebrow">{o.definition.category}</span><h2>{o.name}</h2></div><button aria-label="Thu gọn inspector" onClick={()=>setCollapsed(!collapsed)}>{collapsed?'+':'−'}</button><button aria-label="Bỏ chọn đối tượng" onClick={()=>selectObject(null)}>×</button></header>
- {!collapsed&&<><div className="object-meta"><code>{o.instance.id}</code><span>{o.instance.zone}</span>{component&&<small>Bộ phận: {o.definition.components.find(c=>c.id===component)?.name||component}</small>}</div>
+ {!collapsed&&!more&&<div className="inspector-body compact"><InteractionMenu id={o.instance.id}/><button className="more-toggle" onClick={()=>setMore(true)}>Chi tiết, kiến thức & SOP ▾</button></div>}
+ {!collapsed&&more&&<><button className="more-toggle" onClick={()=>setMore(false)}>Thu gọn ▴</button><div className="object-meta"><code>{o.instance.id}</code><span>{o.instance.zone}</span>{component&&<small>Bộ phận: {o.definition.components.find(c=>c.id===component)?.name||component}</small>}</div>
  <nav className="inspect-tabs">{(['context','inspect','knowledge','sop','preview','actions']as const).map((tab,i)=><button key={tab} className={panel===tab?'active':''} onClick={()=>open(tab)}>{['Tương tác','Chi tiết','Kiến thức','SOP','3D','Thao tác'][i]}</button>)}</nav>
  <div className="inspector-body">
  {panel==='context'&&<><InteractionMenu id={o.instance.id}/><p>{o.description}</p><div className="context-grid">{actions.filter(a=>a.status==='implemented'&&['inspect','knowledge','sop','preview','locate','actions'].includes(a.processor||'')).map(a=>{const reason=actionAvailability(a,o);return <button key={a.id} disabled={!!reason} title={reason||a.name} onClick={()=>executeAction(a.id,o.instance.id)}>{a.name}{reason&&<small>{reason}</small>}</button>;})}</div><p className="muted">Chọn thiết bị để khám xét. Thao tác ở xa sẽ tự tìm vị trí tiếp cận.</p></>}

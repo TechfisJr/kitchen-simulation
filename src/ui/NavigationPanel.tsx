@@ -1,9 +1,12 @@
 import {useEffect,useState} from 'react';
 import {useGame} from '../game/store';
 import {plan,zones} from '../data/layout';
+import {getWorld,useShift} from '../service/sim';
 export function NavigationPanel(){
  const focus=useGame(s=>s.focusAt),move=useGame(s=>s.moveTo),overview=useGame(s=>s.overview);
- return <nav className="destination-panel" aria-label="Các khu vực"><div className="eyebrow">KHÁM PHÁ TẦNG 3</div><button className="overview-button" onClick={overview}>↗ Toàn bộ mặt bằng</button>{zones.map((z,i)=><div className="destination" key={z.id}><button title={`Xem ${z.name}`} onClick={()=>focus([...z.view])}><span>{String(i+1).padStart(2,'0')}</span>{z.name}</button><button title={`Đi đến ${z.name}`} aria-label={`Đi đến ${z.name}`} onClick={()=>move([...z.point])}>→</button></div>)}<small>Chọn tên để xem · → để đi tới</small></nav>;
+ const [open,setOpen]=useState(false);
+ if(!open)return <button className="areas-toggle" onClick={()=>setOpen(true)} aria-expanded={false}>☰ Khu vực</button>;
+ return <nav className="destination-panel" aria-label="Các khu vực"><button className="panel-close" onClick={()=>setOpen(false)} aria-label="Thu gọn">×</button><div className="eyebrow">KHÁM PHÁ TẦNG 3</div><button className="overview-button" onClick={overview}>↗ Toàn bộ mặt bằng</button>{zones.map((z,i)=><div className="destination" key={z.id}><button title={`Xem ${z.name}`} onClick={()=>focus([...z.view])}><span>{String(i+1).padStart(2,'0')}</span>{z.name}</button><button title={`Đi đến ${z.name}`} aria-label={`Đi đến ${z.name}`} onClick={()=>move([...z.point])}>→</button></div>)}<small>Chọn tên để xem · → để đi tới</small></nav>;
 }
 export function Minimap(){
  const move=useGame(s=>s.moveTo),flows=useGame(s=>s.showFlows),setFlows=useGame(s=>s.setFlows);
@@ -20,7 +23,16 @@ function MinimapActors(){
  const [chefs,setChefs]=useState(useGame.getState().chefs);
  const active=useGame(s=>s.activeChef);
  useEffect(()=>{const timer=window.setInterval(()=>setChefs(useGame.getState().chefs),100);return()=>window.clearInterval(timer);},[]);
- const chef=chefs.find(c=>c.id===active)!;
+ const chef=chefs.find(c=>c.id===active)!;const shiftOn=useShift(s=>s.active);
  return <> {chef.path.length>0&&<polyline points={[chef.position,...chef.path].map(p=>p.join(',')).join(' ')} fill="none" stroke="#af6d19" strokeWidth=".12"/>}
+ {shiftOn&&<ShiftDots/>}
  {chefs.map(c=><g key={c.id}><circle cx={c.position[0]} cy={c.position[1]} r={c.id===active?.25:.19} fill={c.id===active?'#ffde83':'#dd855d'} stroke="#30453e" strokeWidth=".08"/><path d="M 0,-.44 L -.14,-.21 L .14,-.21 Z" transform={`translate(${c.position.join(' ')}) rotate(${180-c.yaw*180/Math.PI})`} fill="#32463a"/></g>)}</>;
+}
+
+/** Everyone on shift as minimap dots (guests small, staff by role). */
+function ShiftDots(){
+ const [,tick]=useState(0);useEffect(()=>{const t=window.setInterval(()=>tick(n=>n+1),250);return()=>window.clearInterval(t);},[]);
+ const w=getWorld();if(!w)return null;
+ return <>{w.agents.filter(a=>a.kind!=='chef'&&!a.gone).map(a=><circle key={a.id} cx={a.pos[0]} cy={a.pos[1]} r={a.kind==='guest'?.13:.2} fill={a.kind==='guest'?a.color:a.kind==='server'?'#f2eee6':'#9fb5c9'} stroke="#1c2a26" strokeWidth=".04"/>)}
+  {w.incidents.filter(i=>i.type==='spill'&&!i.resolvedAt&&i.at).map(i=><circle key={i.id} cx={i.at![0]} cy={i.at![1]} r=".38" fill="none" stroke="#f2b21b" strokeWidth=".1"/>)}</>;
 }

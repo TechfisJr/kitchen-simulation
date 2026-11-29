@@ -3,7 +3,7 @@ import {setIncidentObstacles,type Point} from '../game/navigation';
 import {useGame} from '../game/store';
 import {buildGrids,refreshArea,route,snap,steer,walkable,reachable,pathLength} from './flow';
 import {LAYOUT_LABEL,LAYOUT_SIGNATURE,plan as floorPlan} from '../data/layout';
-import {MAINS,DESSERTS,buildStations,buildTables,passPickups,entrancePoint,inKitchen,coldHandoff,type Dish,type StationGeo,type TableGeo} from './model';
+import {MAINS,DESSERTS,STATION_DEFS,buildStations,buildTables,passPickups,entrancePoint,inKitchen,coldHandoff,type Dish,type StationGeo,type TableGeo} from './model';
 
 /* =====================================================================
  * Shift simulation ("Vận hành ca").
@@ -53,6 +53,8 @@ export const getWorld=()=>world;
 let staticCache:{stations:Record<string,StationGeo>;pickups:Record<string,Point>;tables:TableGeo[];entrance:Point;handoff:Point|null}|null=null;
 function statics(){return staticCache||=( {stations:buildStations(),pickups:passPickups(),tables:buildTables(),entrance:entrancePoint(),handoff:coldHandoff()});}
 
+/** Stations with no reachable working position in the current layout (shown as layout warnings). */
+export function stationIssues(){const s=statics();return STATION_DEFS.filter(d=>!s.stations[d.id]).map(d=>d.name);}
 const dist=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function feed(w:World,text:string,kind:FeedItem['kind']='info'){w.feed.push({t:w.t,text,kind});if(w.feed.length>80)w.feed.shift();}
 const uid=(w:World,p:string)=>p+'-'+(++w.seq);
