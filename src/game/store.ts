@@ -6,7 +6,7 @@ type InteractionHooks={command:(kind:string)=>boolean;interrupt:()=>void;paused:
 let interactionHooks:InteractionHooks|null=null;
 export function setInteractionHooks(hooks:InteractionHooks){interactionHooks=hooks;}
 export type CameraMode='isometric'|'third'|'first'|'top';
-export interface ChefState{seatedAt?:string;seatReturnPosition?:Point;id:string;name:string;position:Point;yaw:number;color:string;path:Point[];carrying:string|null;gait:number;running?:boolean;/** current ground speed, m/s */speed?:number;}
+export interface ChefState{seatedAt?:string;seatReturnPosition?:Point;id:string;name:string;position:Point;yaw:number;color:string;path:Point[];carrying:string|null;gait:number;running?:boolean;/** current ground speed, m/s */speed?:number;/** walking-speed multiplier (guests walk slower) */pace?:number;}
 type Pending={kind:'open'|'grab'|'place';target?:string}|null;
 interface GameState{
  chefs:ChefState[];activeChef:string;camera:CameraMode;selected:string|null;showPlan:boolean;showFlows:boolean;quality:'high'|'low';message:string;revision:number;
@@ -52,7 +52,7 @@ export function locomote(c:ChefState,delta:number,others:Point[]):ChefState|null
   const turn=angleDelta(c.yaw,desired);
   const yaw=c.yaw+Math.max(-TURN_RATE*dt,Math.min(TURN_RATE*dt,turn));
   const align=Math.max(.18,Math.cos(Math.min(Math.abs(turn),Math.PI/2)));
-  const cruise=(c.running&&!c.carrying?RUN_SPEED:WALK_SPEED)*align;
+  const cruise=(c.running&&!c.carrying?RUN_SPEED:WALK_SPEED)*(c.pace??1)*align;
   const wanted=Math.min(cruise,Math.sqrt(2*DECEL*left)+.12);
   const speed=current<wanted?Math.min(wanted,current+ACCEL*dt):Math.max(wanted,current-DECEL*dt);
   const step=Math.min(d,Math.max(.05,speed)*dt);

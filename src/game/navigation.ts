@@ -12,6 +12,9 @@ const contentObstacles=new Map<string,Obstacle>();
 const interactionObstacles=new Map<string,Obstacle>();
 export function setInteractionObstacles(items:Obstacle[]){interactionObstacles.clear();for(const item of items)interactionObstacles.set(item.id,item);}
 export function setContentObstacles(items:Obstacle[]){contentObstacles.clear();for(const item of items)contentObstacles.set(item.id,item);}
+/** Temporary floor hazards (spills) placed by the shift simulation. */
+const incidentObstacles=new Map<string,Obstacle>();
+export function setIncidentObstacles(items:Obstacle[]){incidentObstacles.clear();for(const item of items)incidentObstacles.set(item.id,item);}
 
 export function setDoorBlocked(it:PlanItem,closed:boolean){
  const a=it.rot*Math.PI/180;closedDoors.delete(it.id);closedDoors.delete(it.id+'-open-0');closedDoors.delete(it.id+'-open-1');
@@ -45,6 +48,7 @@ function dynamicClear(x:number,y:number,others:Point[],ignoreId?:string,r=BODY_R
  for(const o of closedDoors.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
  for(const o of contentObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
  for(const o of interactionObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
+ for(const o of incidentObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
  return !others.some(p=>Math.hypot(x-p[0],y-p[1])<r*2+.02);
 }
 /** Short locomotion step check. Planning samples segments every 4.5 cm, which can graze a corner by ~1 mm;
@@ -52,6 +56,8 @@ function dynamicClear(x:number,y:number,others:Point[],ignoreId?:string,r=BODY_R
 export const STEP_TOLERANCE=.012;
 export function stepWalkable(from:Point,to:Point,others:Point[]=[]){const r=BODY_RADIUS-STEP_TOLERANCE;const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.02));for(let i=1;i<=n;i++){const x=from[0]+(to[0]-from[0])*i/n,y=from[1]+(to[1]-from[1])*i/n;if(!staticWalkable(x,y,r)||!dynamicClear(x,y,others,undefined,r))return false;}return true;}
 export function isWalkable(x:number,y:number,others:Point[]=[]){return staticWalkable(x,y)&&dynamicClear(x,y,others);}
+/** Clearance test for a body of radius r against walls and all static/dynamic obstacles (no people). */
+export function clearAt(x:number,y:number,r=BODY_RADIUS){return staticWalkable(x,y,r)&&dynamicClear(x,y,[],undefined,r);}
 export function segmentWalkable(from:Point,to:Point,others:Point[]=[],ignoreId?:string){const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.045));for(let i=0;i<=n;i++)if(!staticWalkable(from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n)||!dynamicClear(from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n,others,ignoreId))return false;return true;}
 const pos=(id:number):Point=>[(id%W+.5)*CELL,(Math.floor(id/W)+.5)*CELL];
 const grid=new Uint8Array(W*H);for(let id=0;id<grid.length;id++)grid[id]=Number(staticWalkable(...pos(id)));
