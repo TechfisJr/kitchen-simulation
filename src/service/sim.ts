@@ -2,7 +2,7 @@ import {create} from 'zustand';
 import {setIncidentObstacles,type Point} from '../game/navigation';
 import {useGame} from '../game/store';
 import {buildGrids,refreshArea,route,snap,steer,walkable,reachable,pathLength} from './flow';
-import {LAYOUT_LABEL,LAYOUT_SIGNATURE,plan as floorPlan} from '../data/layout';
+import {LAYOUT_LABEL,LAYOUT_SIGNATURE,plan as floorPlan,zoneAt} from '../data/layout';
 import {MAINS,DESSERTS,STATION_DEFS,buildStations,buildTables,passPickups,entrancePoint,inKitchen,coldHandoff,type Dish,type StationGeo,type TableGeo} from './model';
 
 /* =====================================================================
@@ -25,7 +25,7 @@ export interface Agent{id:string;kind:AgentKind;name:string;color:string;pos:Poi
  dist:number;busy:number;walk:number;idle:number;blocked:number;status:string;gone:boolean;delay:number;best:number;bestAt:number}
 export type OrderStatus='hold'|'queued'|'prep'|'cooking'|'cooked'|'plating'|'ready'|'delivering'|'served';
 export interface Order{id:string;n:number;group:string;table:string;dish:Dish;status:OrderStatus;step:number;cookStation?:string;cookUntil?:number;plateStation?:string;rush:boolean;
- created:number;readyAt?:number;servedAt?:number;claimedBy?:string;hasIngredient:boolean;blockedBy?:string;delay:number}
+ created:number;readyAt?:number;servedAt?:number;claimedBy?:string;hasIngredient:boolean;blockedBy?:string;delay:number;pickupAt?:Point}
 export type GroupState='arriving'|'waiting'|'walking'|'seated'|'ordered'|'eating'|'dessert'|'paying'|'leaving'|'gone'|'lost';
 export interface Group{id:string;n:number;size:number;table:string|null;members:string[];state:GroupState;since:number;arrived:number;seatedAt?:number;orderedAt?:number;mainsServedAt?:number;leftAt?:number;
  orders:string[];drinks:'none'|'pending'|'claimed'|'served';dessert:boolean;eatFor:number;claimed?:string;satisfaction:number}
@@ -172,10 +172,12 @@ function prepTask(w:World,a:Agent,o:Order):Task|null{
   legs.push({to:st.point,face:st.face,work:s.seconds,label:s.label,lock:st.id,carry:'ingredient',done:()=>{o.step=steps.indexOf(s)+1;}});i++;
  }
  if(!legs.length)return null;
- return task(w,'prep',`${o.dish.name} · bàn ${tableNo(w,o.table)}`,legs,[o.id],{abort:()=>{if(o.status==='prep'){o.status='queued';o.claimedBy=undefined;}}});
+ return task(w,'prep',`${o.dish.name} · bàn ${tableNo(w,o.table)}`,legs,[o.id],{abort:()=>{if(o.status==='prep'){o.status='queued';o.claimedBy=undefined;}
+  // Plated but not yet carried to the east door: leave it on the plating counter for a server.
+  else if(o.status==='plating'&&o.dish.category!=='hot'){const st=w.stations[o.dish.steps.find(s=>s.action==='plate')?.station||''];o.status='ready';o.readyAt=w.t;o.claimedBy=undefined;o.pickupAt=st?.point;o.step=o.dish.steps.length;}}});
 }
 function plateLegs(w:World,a:Agent,o:Order,st:Station,seconds:number,label:string):Leg[]{
- const finish=()=>{o.status='ready';o.readyAt=w.t;o.plateStation=st.id;o.claimedBy=undefined;a.carry=null;o.step=o.dish.steps.length;if(o.rush)feed(w,`Món gấp ${o.dish.name} đã ra quầy`,'good');};
+ const finish=()=>{o.status='ready';o.readyAt=w.t;o.plateStation=st.id;o.pickupAt=o.dish.category==='hot'?undefined:w.handoff||st.point;o.claimedBy=undefined;a.carry=null;o.step=o.dish.steps.length;if(o.rush)feed(w,`Món gấp ${o.dish.name} đã ra quầy`,'good');};
  const plate:Leg={to:st.point,face:st.face,work:seconds,label:label+' (cần đĩa sạch)',lock:st.id,carry:'food',
   ready:()=>{if(w.cleanPlates<=0){w.metrics.plateShortage+=STEP;return 'Hết đĩa sạch';}return null;},
   done:()=>{w.cleanPlates--;if(o.dish.category==='hot'||!w.handoff)finish();else o.status='plating';}};
@@ -218,7 +220,7 @@ function washTask(w:World,a:Agent,minimum=1):Task|null{
 const tableNo=(w:World,id:string)=>{const i=w.tables.findIndex(t=>t.id===id);return i<0?'?':String(i+1);};
 function pickupFor(w:World,o:Order):Point|null{
  if(o.dish.category==='hot'){const p=w.pickups[o.plateStation||'']||Object.values(w.pickups)[0];return p||w.stations.k_pass?.point||null;}
- return w.handoff||w.stations.k_dessert_storage?.point||null;
+ return o.pickupAt||w.handoff||w.stations.k_dessert_storage?.point||null;
 }
 function serverTask(w:World,a:Agent):Task|null{
  // 1 · Deliver ready food (rush first, then oldest); carry up to two plates for the same table.
@@ -430,9 +432,37 @@ export function stepWorld(w:World){
  trackCrossings(w);
  const active=w.groups.some(g=>!['gone','lost'].includes(g.state));
  if(w.t>=w.config.duration&&w.arrivalIndex>=w.arrivals.length&&!active)endShift(w);
- if(w.t>=w.config.duration+900)endShift(w);
+ // Seating stops at `duration`; remaining guests are served until they leave (hard stop 40 min later).
+ if(w.t>=w.config.duration+2400)endShift(w);
 }
-function endShift(w:World){if(w.ended)return;w.ended=true;feed(w,'Kết thúc ca','good');for(const a of w.agents)if(a.kind!=='guest'){a.task=null;a.dest=null;a.status='Hết ca';}}
+function endShift(w:World){if(w.ended)return;w.ended=true;feed(w,'Kết thúc ca','good');for(const a of w.agents)if(a.kind!=='guest'){release(w,a);a.task=null;a.next=null;a.dest=null;a.status='Hết ca';}}
+
+/* ---------- insights: turn numbers into recommendations ---------- */
+export interface Hotspot{x:number;y:number;seconds:number;zone:string;near:string}
+export interface Insight{level:'good'|'warn'|'bad';title:string;detail:string}
+/** Densest congestion spots (agent-seconds spent blocked), merged within 1 m. */
+export function hotspots(w:World,limit=3):Hotspot[]{
+ const [hw]=heatSize();const cells:{i:number;v:number}[]=[];for(let i=0;i<w.congestion.length;i++)if(w.congestion[i]>.5)cells.push({i,v:w.congestion[i]});
+ cells.sort((a,b)=>b.v-a.v);const out:Hotspot[]=[];
+ for(const c of cells){const x=(c.i%hw+.5)*HEAT_CELL,y=(Math.floor(c.i/hw)+.5)*HEAT_CELL;const hit=out.find(h=>Math.hypot(h.x-x,h.y-y)<1);if(hit){hit.seconds+=c.v;continue;}if(out.length>=limit*2)continue;out.push({x,y,seconds:c.v,zone:zoneAt(x,y),near:nearestStation(w,x,y)});}
+ return out.sort((a,b)=>b.seconds-a.seconds).slice(0,limit);
+}
+function nearestStation(w:World,x:number,y:number){let best='',d=Infinity;for(const s of Object.values(w.stations)){const k=Math.hypot(s.point[0]-x,s.point[1]-y);if(k<d){d=k;best=s.name;}}const door=floorPlan.items.filter(i=>i.catalogKey.startsWith('door_')).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(door&&Math.hypot(door.x-x,door.y-y)<Math.min(d,1.2))return door.name;return best;}
+export function insights(w:World):Insight[]{
+ const s=summarize(w);const out:Insight[]=[];const staff=s.staff;
+ for(const kind of ['server','chef','steward'] as const){const group=staff.filter(a=>a.kind===kind);if(!group.length)continue;const busy=group.reduce((a,b)=>a+b.busy,0)/group.length;
+  const name=kind==='server'?'Phục vụ':kind==='chef'?'Đầu bếp':'Rửa chén';
+  if(busy>.82)out.push({level:'bad',title:`${name} quá tải (${Math.round(busy*100)}% thời gian bận)`,detail:kind==='server'?'Khách chờ ghi món và tính tiền lâu, bàn chậm được giải phóng. Thử thêm 1 phục vụ hoặc chuyển việc pha nước sang quầy bar riêng.':kind==='chef'?'Bếp là điểm nghẽn. Thử bật hỗ trợ chéo, rút ngắn bước sơ chế hoặc đặt nguyên liệu gần trạm nấu hơn.':'Chén dơ dồn lại. Thử tăng số đĩa dự trữ hoặc thêm người rửa vào giờ cao điểm.'});
+  else if(busy<.35&&w.t>600)out.push({level:'warn',title:`${name} rảnh nhiều (${Math.round(busy*100)}% bận)`,detail:'Có thể giảm người trong ca này, hoặc giao thêm việc hỗ trợ.'});}
+ if(s.lost)out.push({level:'bad',title:`${s.lost} nhóm khách bỏ về vì chờ bàn`,detail:'Bàn quay vòng chậm. Kiểm tra tốc độ tính tiền và dọn bàn.'});
+ if(s.plateShortage>5)out.push({level:'bad',title:`Thiếu đĩa sạch ${Math.round(s.plateShortage)} giây`,detail:'Món đã chín phải chờ đĩa. Tăng số đĩa dự trữ hoặc rửa theo mẻ nhỏ hơn, thường xuyên hơn.'});
+ if(s.passWaitAvg>60)out.push({level:'warn',title:`Món chờ ở quầy pass trung bình ${Math.round(s.passWaitAvg)} giây`,detail:'Món nguội trước khi lên bàn. Phục vụ cần ưu tiên mang món hoặc đặt điểm nhận món gần khu bàn hơn.'});
+ if(s.crossings>20)out.push({level:'warn',title:`${s.crossings} lần luồng chén dơ gặp luồng món sạch`,detail:'Rủi ro vệ sinh ATTP. Cân nhắc tách lối thu hồi chén dơ khỏi lối ra món (xem bản đồ nhiệt).'});
+ for(const h of hotspots(w,2))if(h.seconds>20)out.push({level:h.seconds>60?'bad':'warn',title:`Ùn tắc ${Math.round(h.seconds)} giây tại ${h.zone}`,detail:`Gần ${h.near}. Lối đi ở đây là điểm nghẽn: thử nới rộng, dời thiết bị lân cận hoặc đổi tuyến đi.`});
+ if(s.ticketP90>600)out.push({level:'bad',title:`10% món chờ hơn ${Math.round(s.ticketP90/60)} phút`,detail:'Khách bàn đó sẽ không hài lòng. Xem trạm nấu nào thường đầy trong tab Thiết bị.'});
+ if(!out.length)out.push({level:'good',title:'Ca vận hành cân bằng',detail:'Không có nhóm nhân sự quá tải, không thiếu đĩa, không ùn tắc đáng kể.'});
+ return out;
+}
 
 /* ---------- summary & runs ---------- */
 const avg=(l:number[])=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
@@ -448,7 +478,7 @@ export function summarize(w:World):Summary{
   incidents:w.incidents.map(i=>({label:i.label,response:i.resolvedAt!==undefined?i.resolvedAt-i.t:null,affected:i.affected.length,delay:i.delay})),
   queue:w.orders.filter(o=>!['served','hold'].includes(o.status)).length};
 }
-export interface RunRecord{id:string;date:string;layout:string;signature:string;config:ShiftConfig;script:ScriptedIncident[];summary:Summary}
+export interface RunRecord{id:string;date:string;layout:string;signature:string;config:ShiftConfig;script:ScriptedIncident[];summary:Summary;seeds?:number[]}
 const RUNS_KEY='solavita.shift.runs';
 export function loadRuns():RunRecord[]{try{const v=JSON.parse(localStorage.getItem(RUNS_KEY)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
 function saveRuns(list:RunRecord[]){try{localStorage.setItem(RUNS_KEY,JSON.stringify(list.slice(-30)));}catch{/* quota */}}
@@ -456,7 +486,7 @@ function saveRuns(list:RunRecord[]){try{localStorage.setItem(RUNS_KEY,JSON.strin
 /* ---------- store for UI ---------- */
 interface ShiftUI{active:boolean;running:boolean;speed:number;version:number;config:ShiftConfig;placing:IncidentType|null;showHeat:boolean;runs:RunRecord[];replaying:boolean;
  setConfig:(c:Partial<ShiftConfig>)=>void;start:(replay?:RunRecord|null)=>void;stop:()=>void;toggleRun:()=>void;setSpeed:(n:number)=>void;
- place:(t:IncidentType|null)=>void;inject:(i:ScriptedIncident)=>void;repair:(id:string)=>void;saveRun:()=>RunRecord|null;deleteRun:(id:string)=>void;setHeat:(v:boolean)=>void}
+ place:(t:IncidentType|null)=>void;inject:(i:ScriptedIncident)=>void;repair:(id:string)=>void;saveRun:()=>RunRecord|null;addRun:(r:RunRecord)=>void;deleteRun:(id:string)=>void;setHeat:(v:boolean)=>void}
 export const useShift=create<ShiftUI>((set,get)=>({active:false,running:false,speed:4,version:0,config:{...DEFAULT_CONFIG},placing:null,showHeat:false,runs:loadRuns(),replaying:false,
  setConfig:c=>set({config:{...get().config,...c}}),
  start:(replay=null)=>{
@@ -471,6 +501,7 @@ export const useShift=create<ShiftUI>((set,get)=>({active:false,running:false,sp
  inject:i=>{if(!world)return;injectIncident(world,i);set({placing:null,version:get().version+1});},
  repair:id=>{if(world)repair(world,id);set({version:get().version+1});},
  saveRun:()=>{if(!world)return null;const r:RunRecord={id:crypto.randomUUID(),date:new Date().toISOString(),layout:LAYOUT_LABEL,signature:LAYOUT_SIGNATURE,config:world.config,script:[...world.script].map(s=>({...s,t:+s.t.toFixed(2)})),summary:summarize(world)};const runs=[...get().runs,r];saveRuns(runs);set({runs});return r;},
+ addRun:r=>{const runs=[...get().runs,r];saveRuns(runs);set({runs});},
  deleteRun:id=>{const runs=get().runs.filter(r=>r.id!==id);saveRuns(runs);set({runs});},
  setHeat:showHeat=>set({showHeat}),
 }));
@@ -484,8 +515,18 @@ export function advance(delta:number){
  while(carry>=STEP&&steps<400){stepWorld(world);carry-=STEP;steps++;}
  mirrorChefs(world);
 }
+/** Evaluate a configuration over several seeds (same incident script) and average the results. */
+export async function evaluateSeeds(cfg:ShiftConfig,script:ScriptedIncident[],seeds:number[],onProgress?:(done:number)=>void):Promise<{mean:Summary;runs:Summary[];range:Record<string,[number,number]>}>{
+ const runs:Summary[]=[];
+ for(const seed of seeds){await new Promise(r=>setTimeout(r,0));const w=runHeadless({...cfg,seed},script);runs.push(summarize(w));onProgress?.(runs.length);}
+ const keys=['time','served','guests','lost','ticketAvg','ticketP90','kitchenAvg','passWaitAvg','foodWaitAvg','satisfaction','chefDistance','blocked','crossings','handwash','restocks','plateShortage'] as const;
+ const mean={...runs[0]};const range:Record<string,[number,number]>={};
+ for(const k of keys){const v=runs.map(r=>r[k] as number);(mean as Record<string,unknown>)[k]=v.reduce((a,b)=>a+b,0)/v.length;range[k]=[Math.min(...v),Math.max(...v)];}
+ mean.staff=runs[0].staff.map((a,i)=>({...a,distance:runs.reduce((s,r)=>s+(r.staff[i]?.distance||0),0)/runs.length,busy:runs.reduce((s,r)=>s+(r.staff[i]?.busy||0),0)/runs.length}));
+ return {mean,runs,range};
+}
 /** Run headless (no rendering) — used for tests and quick comparisons. */
-export function runHeadless(cfg:ShiftConfig,script:ScriptedIncident[]=[],maxSeconds=cfg.duration+900){
+export function runHeadless(cfg:ShiftConfig,script:ScriptedIncident[]=[],maxSeconds=cfg.duration+2400){
  const w=createWorld(cfg,script);const prev=world;world=w;
  try{while(!w.ended&&w.t<maxSeconds)stepWorld(w);}finally{world=prev;if(prev){syncObstacles(prev);buildGrids();}else setIncidentObstacles([]);}
  return w;

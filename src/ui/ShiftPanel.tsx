@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {useShift,getWorld,summarize,stationIssues,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
+import {useShift,getWorld,summarize,stationIssues,insights,hotspots,evaluateSeeds,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
 import {STATION_DEFS} from '../service/model';
 import {SPACE_MODE,setSpaceMode,LAYOUT_LABEL,LAYOUT_SIGNATURE,loadVariants,activateVariant,ACTIVE_VARIANT} from '../data/layout';
 import {useGame} from '../game/store';
@@ -49,6 +49,7 @@ function ShiftSetup(){
    <p className="hint">Cùng seed và cùng sự cố cho ra cùng kết quả, nên có thể so sánh công bằng giữa các bố trí và luật vận hành.</p>
   </section>
   <div className="shift-actions"><button className="primary" onClick={()=>start()}>▶ Bắt đầu ca</button><button onClick={()=>set({...DEFAULT_CONFIG})}>Mặc định</button></div>
+  <SeedEvaluation/>
   <section className="shift-section">
    <h3>Các lần chạy đã lưu ({runs.length})</h3>
    {!runs.length&&<p className="hint">Chạy hết một ca rồi bấm "Lưu kết quả" để so sánh các phương án.</p>}
@@ -124,7 +125,10 @@ function ShiftSummary({w,sum}:{w:World;sum:Summary}){
    <Kpi label="Kẹt lối / cắt luồng" value={`${sum.blocked} / ${sum.crossings}`} sub="sạch–bẩn gặp nhau trong 0,8 m"/>
    <Kpi label="Rửa tay / châm hàng" value={`${sum.handwash} / ${sum.restocks}`} sub={sum.plateShortage>1?`thiếu đĩa ${sec(sum.plateShortage)}`:'không thiếu đĩa'} tone={sum.plateShortage>1?'warn':''}/>
   </div>
-  {busiest&&<p className="hint">Bận nhất: <b>{busiest.name}</b> ({Math.round(busiest.busy*100)}% thời gian). {busiest.busy>.85?'Đây là điểm nghẽn — thử thêm người hoặc đổi luật.':''}</p>}
+  {busiest&&<p className="hint">Bận nhất: <b>{busiest.name}</b> ({Math.round(busiest.busy*100)}% thời gian).</p>}
+  <h3>Chẩn đoán & khuyến nghị</h3>
+  <div className="insights">{insights(w).map((i,k)=><div key={k} className={'insight '+i.level}><strong>{i.title}</strong><span>{i.detail}</span></div>)}</div>
+  {hotspots(w).length>0&&<><h3>Điểm ùn tắc</h3><div className="hotspots">{hotspots(w).map((h,k)=><button key={k} onClick={()=>{useShift.getState().setHeat(true);useGame.getState().focusAt([h.x,h.y]);}}><b>{Math.round(h.seconds)}s</b> {h.zone}<small>gần {h.near}</small></button>)}</div></>}
   {sum.incidents.length>0&&<><h3>Sự cố</h3><table className="mini-table"><thead><tr><th>Sự cố</th><th>Xử lý</th><th>Món ảnh hưởng</th><th>Trễ</th></tr></thead><tbody>{sum.incidents.map((i,k)=><tr key={k}><td>{i.label}</td><td>{i.response===null?'—':sec(i.response)}</td><td>{i.affected}</td><td>{sec(i.delay)}</td></tr>)}</tbody></table></>}
   <div className="shift-actions">{saved?<span className="hint good">✓ Đã lưu</span>:<button className="primary" onClick={()=>setSaved(save())}>💾 Lưu kết quả</button>}<button onClick={()=>start({id:'',date:'',layout:'',signature:LAYOUT_SIGNATURE,config:w.config,script:w.script,summary:sum})}>↻ Chạy lại kịch bản</button></div>
  </div>;
@@ -139,8 +143,8 @@ export function RunCompare({onClose}:{onClose:()=>void}){
  const list=runs.slice(-6);
  return <div className="compare-overlay" role="dialog" aria-label="So sánh các lần chạy"><div className="compare-card">
   <header><h2>So sánh phương án</h2><button onClick={onClose} aria-label="Đóng">×</button></header>
-  <p className="hint">Ô xanh là tốt nhất ở mỗi hàng. So sánh chỉ công bằng khi cùng seed và cùng kịch bản sự cố.</p>
-  <div className="table-scroll"><table className="compare-table"><thead><tr><th/>{list.map(r=><th key={r.id}><strong>{r.layout}</strong><small>{r.config.servers} PV · {r.config.steward?'có':'không'} rửa chén · luật {r.config.policy}<br/>seed {r.config.seed} · {r.script.length} sự cố</small><button className="link" onClick={()=>del(r.id)}>Xóa</button></th>)}</tr></thead>
+  <p className="hint">Ô xanh là tốt nhất ở mỗi hàng. So sánh chỉ công bằng khi cùng seed (hoặc cùng bộ seed) và cùng kịch bản sự cố. <button className="link" onClick={()=>exportCsv(list,rows)}>Xuất CSV</button></p>
+  <div className="table-scroll"><table className="compare-table"><thead><tr><th/>{list.map(r=><th key={r.id}><strong>{r.layout}</strong><small>{r.config.servers} PV · {r.config.steward?'có':'không'} rửa chén · luật {r.config.policy}<br/>{r.seeds?`TB ${r.seeds.length} seed`:`seed ${r.config.seed}`} · {r.script.length} sự cố</small><button className="link" onClick={()=>del(r.id)}>Xóa</button></th>)}</tr></thead>
   <tbody>{rows.map(([label,get,show,better])=>{const vals=list.map(r=>get(r.summary));const best=better==='low'?Math.min(...vals):Math.max(...vals);const spread=Math.max(...vals)-Math.min(...vals);
    return <tr key={label}><th>{label}</th>{list.map((r,i)=><td key={r.id} className={spread>0&&vals[i]===best?'best':''}>{show(vals[i])}</td>)}</tr>;})}</tbody></table></div>
  </div></div>;
@@ -158,4 +162,33 @@ export function StationCard(){
   {st.alt&&<p className="hint">Khi hỏng chuyển sang: {w.stations[st.alt]?.name}</p>}
   <div className="shift-actions">{st.broken?<button onClick={()=>s.repair(st.id)}>Sửa xong</button>:(st.kind==='cook'||st.kind==='washer'||st.kind==='bar')&&<button onClick={()=>s.inject({t:0,type:'breakdown',station:st.id})}>🔧 Gây hỏng</button>}{st.stock!==undefined&&st.stock>0&&<button onClick={()=>s.inject({t:0,type:'stockout',station:st.id})}>📦 Làm hết hàng</button>}</div>
  </aside>;
+}
+
+/** Run the current setup over 5 seeds without rendering and keep the average for comparison. */
+function SeedEvaluation(){
+ const cfg=useShift(s=>s.config),add=useShift(s=>s.addRun);const [state,setState]=useState<{busy:boolean;done:number;result?:Awaited<ReturnType<typeof evaluateSeeds>>;saved?:boolean}>({busy:false,done:0});
+ const seeds=[cfg.seed,cfg.seed+1,cfg.seed+2,cfg.seed+3,cfg.seed+4];
+ const run=async()=>{setState({busy:true,done:0});const result=await evaluateSeeds(cfg,[],seeds,done=>setState(s=>({...s,done})));setState({busy:false,done:5,result});};
+ const r=state.result;const span=(k:string,f:(v:number)=>string)=>r?`${f(r.range[k][0])} – ${f(r.range[k][1])}`:'';
+ return <section className="shift-section">
+  <h3>Đánh giá nhanh (5 seed)</h3>
+  <p className="hint">Chạy ngầm 5 ca khác nhau về khách đến, không có sự cố, rồi lấy trung bình. Kết luận đáng tin hơn một lần chạy.</p>
+  <button className="ghost-btn" disabled={state.busy} onClick={run}>{state.busy?`Đang chạy ${state.done}/5…`:'⚡ Đánh giá cấu hình hiện tại'}</button>
+  {r&&<><div className="kpis">
+   <Kpi label="Ra món TB" value={sec(r.mean.ticketAvg)} sub={span('ticketAvg',sec)}/>
+   <Kpi label="Hài lòng" value={String(Math.round(r.mean.satisfaction))} sub={span('satisfaction',v=>String(Math.round(v)))}/>
+   <Kpi label="Khách bỏ về" value={r.mean.lost.toFixed(1)} sub={span('lost',v=>String(v))} tone={r.mean.lost>0?'bad':''}/>
+   <Kpi label="Đầu bếp đi bộ" value={Math.round(r.mean.chefDistance)+' m'} sub={span('chefDistance',v=>Math.round(v)+' m')}/>
+  </div>
+  {state.saved?<p className="hint good">✓ Đã thêm vào bảng so sánh</p>:<button className="ghost-btn" onClick={()=>{add({id:crypto.randomUUID(),date:new Date().toISOString(),layout:LAYOUT_LABEL+' · TB 5 seed',signature:LAYOUT_SIGNATURE,config:cfg,script:[],summary:r.mean,seeds});setState(s=>({...s,saved:true}));}}>＋ Thêm vào bảng so sánh</button>}</>}
+ </section>;
+}
+
+function exportCsv(list:RunRecord[],rows:[string,(s:Summary)=>number,(v:number)=>string,'low'|'high'][]){
+ const esc=(v:string)=>'"'+v.replace(/"/g,'""')+'"';
+ const head=['Chỉ số',...list.map(r=>`${r.layout} | ${r.config.servers} PV | ${r.config.steward?'có':'không'} rửa chén | luật ${r.config.policy} | seed ${r.seeds?r.seeds.join('/'):r.config.seed} | ${r.script.length} sự cố`)];
+ const body=rows.map(([label,get])=>[label,...list.map(r=>String(Math.round(get(r.summary)*10)/10))]);
+ // BOM so Excel opens Vietnamese text as UTF-8.
+ const csv='﻿'+[head,...body].map(line=>line.map(esc).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='solavita-so-sanh-phuong-an.csv';a.click();URL.revokeObjectURL(url);
 }
