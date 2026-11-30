@@ -2,3 +2,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 .vite/
+
+# Local backups and browser profiles (contain cookies/tokens) — never commit
+backups/
+*-profile-*/
+# Blender autosave copies
+*.blend1

@@ -1,4 +1,6 @@
-import {useMemo,useRef,useEffect,useState} from 'react';
+import {GuestCharacters} from './GuestCharacters';
+import {People} from './People';
+import {useMemo,useRef,useState} from 'react';
 import {useFrame} from '@react-three/fiber';
 import {Html} from '@react-three/drei';
 import * as T from 'three';
@@ -12,61 +14,10 @@ import {item} from '../service/model';
  * ===================================================================== */
 
 const MAX=140;
-const tmp=new T.Object3D(),local=new T.Object3D(),col=new T.Color();
-const SKIN=['#f1c9a5','#e0ac83','#c68b62','#8d5a3b','#f5d6bd'];
+const tmp=new T.Object3D(),col=new T.Color();
 
 /** Advance the simulation before characters and cameras read positions. */
 export function ShiftClock(){useFrame((_,dt)=>advance(dt),-2);return null;}
-
-function figureParts(){
- const torso=new T.CylinderGeometry(.15,.19,.56,10);torso.translate(0,.28,0);
- const head=new T.SphereGeometry(.105,14,10);
- const leg=new T.BoxGeometry(.11,.5,.12);leg.translate(0,-.25,0);
- const arm=new T.BoxGeometry(.075,.46,.08);arm.translate(0,-.23,0);
- const hair=new T.SphereGeometry(.11,12,8,0,Math.PI*2,0,Math.PI*.55);
- const apron=new T.BoxGeometry(.3,.5,.02);apron.translate(0,-.05,0);
- return {torso,head,leg,arm,hair,apron};
-}
-function useInstanced(geo:T.BufferGeometry,mat:T.Material){
- return useMemo(()=>{const m=new T.InstancedMesh(geo,mat,MAX);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=true;m.frustumCulled=false;m.count=0;m.raycast=()=>{};return m;},[geo,mat]);
-}
-function hashTone(id:string){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return h;}
-
-/** Servers, steward and guests as instanced low-poly figures with walk / sit poses. */
-function People(){
- const parts=useMemo(figureParts,[]);
- const mats=useMemo(()=>({cloth:new T.MeshStandardMaterial({roughness:.75}),skin:new T.MeshStandardMaterial({roughness:.6}),dark:new T.MeshStandardMaterial({color:'#2a2c30',roughness:.8}),hair:new T.MeshStandardMaterial({roughness:.9}),apron:new T.MeshStandardMaterial({color:'#f4efe4',roughness:.8})}),[]);
- const torso=useInstanced(parts.torso,mats.cloth),head=useInstanced(parts.head,mats.skin),legL=useInstanced(parts.leg,mats.dark),legR=useInstanced(parts.leg,mats.dark),
-  armL=useInstanced(parts.arm,mats.cloth),armR=useInstanced(parts.arm,mats.cloth),hair=useInstanced(parts.hair,mats.hair),apron=useInstanced(parts.apron,mats.apron);
- const all=[torso,head,legL,legR,armL,armR,hair,apron];
- useEffect(()=>()=>{for(const m of all)m.dispose();},[all]);
- const smooth=useRef(new Map<string,{x:number;z:number;yaw:number;sit:number}>());
- useFrame((_,dt)=>{
-  const w=getWorld();if(!w){for(const m of all)m.count=0;return;}
-  let n=0;const k=1-Math.exp(-18*Math.min(dt,.05));
-  for(const a of w.agents){
-   if(a.kind==='chef'||a.gone||n>=MAX)continue;
-   let s=smooth.current.get(a.id);if(!s){s={x:a.pos[0],z:a.pos[1],yaw:a.yaw,sit:a.seated?1:0};smooth.current.set(a.id,s);}
-   s.x+=(a.pos[0]-s.x)*k;s.z+=(a.pos[1]-s.z)*k;s.yaw+=(((a.yaw-s.yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*k;s.sit+=((a.seated?1:0)-s.sit)*Math.min(1,dt*6);
-   const sit=s.sit,swing=sit>.5?0:Math.sin(a.gait*5.2)*Math.min(1,a.speed/1.2)*.55;const hip=.92-sit*.44;
-   const tone=hashTone(a.id),carrying=a.carry==='food'||a.carry==='dirty'||a.carry==='drink'||a.carry==='clean'||a.carry==='ingredient';
-   const place=(m:T.InstancedMesh,x:number,y:number,z:number,rx=0,color?:string)=>{tmp.position.set(s!.x,0,s!.z);tmp.rotation.set(0,s!.yaw,0);tmp.updateMatrix();
-    local.position.set(x,y,z);local.rotation.set(rx,0,0);local.updateMatrix();tmp.matrix.multiply(local.matrix);m.setMatrixAt(n,tmp.matrix);if(color)m.setColorAt(n,col.set(color));};
-   const cloth=a.kind==='guest'?a.color:a.kind==='server'?'#232a2e':'#4e647c';
-   place(torso,0,hip,0,0,cloth);
-   place(head,0,hip+.7,0,0,SKIN[tone%SKIN.length]);
-   place(hair,0,hip+.72,-.01,0,['#1d1712','#3a2418','#5a3a22','#20201f','#6b5a44'][tone%5]);
-   place(legL,-.06,hip,0,sit>.5?-1.45:swing,a.kind==='guest'?['#2b3442','#3d3a35','#1f2328','#4b4f5a'][tone%4]:'#1d1f22');
-   place(legR,.06,hip,0,sit>.5?-1.45:-swing,a.kind==='guest'?['#2b3442','#3d3a35','#1f2328','#4b4f5a'][tone%4]:'#1d1f22');
-   place(armL,-.2,hip+.52,0,carrying?-1.15:-swing*.8,cloth);
-   place(armR,.2,hip+.52,0,carrying?-1.15:swing*.8,cloth);
-   place(apron,0,hip+.2,.17,0,a.kind==='guest'?cloth:a.kind==='server'?'#f2eee6':'#9fb5c9');
-   n++;
-  }
-  for(const m of all){m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
- },0);
- return <>{all.map((m,i)=><primitive key={i} object={m}/>)}</>;
-}
 
 /** Things people carry (plates, glasses, dirty stacks, mops) for every agent incl. chefs. */
 function Carried(){
@@ -173,6 +124,7 @@ function heatColor(v:number):[number,number,number]{
 }
 
 export function ServiceWorld(){
- const active=useShift(s=>s.active);
- return <><ShiftClock/>{active&&<><People/><Carried/><TablesAndPass/><Spills/><StationBadges/><HeatMap/></>}</>;
+ const active=useShift(s=>s.active),draft=useShift(s=>s.draft);
+ return <><ShiftClock/>{!active&&draft.map((i,index)=>i.type==='spill'&&i.at?<group key={index} position={[i.at[0],.035,i.at[1]]}><mesh rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[.3,.36,24]}/><meshBasicMaterial color="#f0c96b" transparent opacity={.8} depthWrite={false}/></mesh><Html center position={[0,.25,0]} style={{pointerEvents:'none',whiteSpace:'nowrap',background:'#322a19',color:'#f3d990',padding:'3px 6px',borderRadius:5,fontSize:11}}>Dự kiến · {Math.floor(i.t/60)}:{String(Math.floor(i.t%60)).padStart(2,'0')}</Html></group>:null)}{active&&<><People/><GuestCharacters/><Carried/><TablesAndPass/><Spills/><StationBadges/><HeatMap/></>}</>;
 }
+

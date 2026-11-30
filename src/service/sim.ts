@@ -1,5 +1,5 @@
 import {create} from 'zustand';
-import {setIncidentObstacles,type Point} from '../game/navigation';
+import {setIncidentObstacles,isWalkable,type Point} from '../game/navigation';
 import {useGame} from '../game/store';
 import {buildGrids,refreshArea,route,snap,steer,walkable,reachable,pathLength} from './flow';
 import {LAYOUT_LABEL,LAYOUT_SIGNATURE,plan as floorPlan,zoneAt} from '../data/layout';
@@ -355,7 +355,7 @@ function interruptFor(w:World,inc:Incident,kinds:AgentKind[]){
  }
 }
 function tickIncidents(w:World){
- while(w.scriptIndex<w.scripted&&w.script[w.scriptIndex].t<=w.t){injectIncident(w,w.script[w.scriptIndex],true);w.scriptIndex++;}
+ while(w.scriptIndex<w.scripted&&w.script[w.scriptIndex].t<=w.t){const scheduled=w.script[w.scriptIndex];if(!injectIncident(w,scheduled,true))feed(w,scheduled.type==='rush'?'Bỏ qua món gấp đã hẹn: chưa có món phù hợp.':'Bỏ qua sự cố đã hẹn: vị trí hoặc trạng thái thiết bị không phù hợp.','warn');w.scriptIndex++;}
  for(const inc of w.incidents){
   if(inc.resolvedAt)continue;
   if(inc.type==='spill'&&!inc.handler){const kitchen=inKitchen(inc.at!);interruptFor(w,inc,kitchen?(w.config.steward?['steward','chef']:['chef']):['server']);}
@@ -484,13 +484,20 @@ export function loadRuns():RunRecord[]{try{const v=JSON.parse(localStorage.getIt
 function saveRuns(list:RunRecord[]){try{localStorage.setItem(RUNS_KEY,JSON.stringify(list.slice(-30)));}catch{/* quota */}}
 
 /* ---------- store for UI ---------- */
+const DRAFT_KEY='solavita.shift.incidents.'+LAYOUT_SIGNATURE;
+function validDraft(i:ScriptedIncident){return Number.isFinite(i.t)&&i.t>=0&&i.t<=86400&&(i.type==='rush'||i.type==='spill'&&!!i.at&&i.at.length===2&&i.at.every(Number.isFinite)&&isWalkable(...i.at)||i.type==='stockout'&&STATION_DEFS.some(d=>d.id===i.station&&d.stock!==undefined)||i.type==='breakdown'&&STATION_DEFS.some(d=>d.id===i.station&&['cook','washer','bar'].includes(d.kind)));}
+function loadDraft():ScriptedIncident[]{try{const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||'[]');return Array.isArray(v)?v.filter(i=>i&&validDraft(i)).slice(0,100):[];}catch{return [];}}
+function saveDraft(v:ScriptedIncident[]){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(v));}catch{/* Storage unavailable; keep session draft. */}}
 interface ShiftUI{active:boolean;running:boolean;speed:number;version:number;config:ShiftConfig;placing:IncidentType|null;showHeat:boolean;runs:RunRecord[];replaying:boolean;
+ draft:ScriptedIncident[];draftTime:number;setDraftTime:(t:number)=>void;removeDraft:(index:number)=>void;
  setConfig:(c:Partial<ShiftConfig>)=>void;start:(replay?:RunRecord|null)=>void;stop:()=>void;toggleRun:()=>void;setSpeed:(n:number)=>void;
  place:(t:IncidentType|null)=>void;inject:(i:ScriptedIncident)=>void;repair:(id:string)=>void;saveRun:()=>RunRecord|null;addRun:(r:RunRecord)=>void;deleteRun:(id:string)=>void;setHeat:(v:boolean)=>void}
 export const useShift=create<ShiftUI>((set,get)=>({active:false,running:false,speed:4,version:0,config:{...DEFAULT_CONFIG},placing:null,showHeat:false,runs:loadRuns(),replaying:false,
+ draft:loadDraft(),draftTime:60,setDraftTime:t=>set({draftTime:Math.max(0,Math.min(86400,Number.isFinite(t)?t:0))}),
+ removeDraft:index=>{const draft=get().draft.filter((_,i)=>i!==index);saveDraft(draft);set({draft});},
  setConfig:c=>set({config:{...get().config,...c}}),
  start:(replay=null)=>{
-  const cfg=replay?{...replay.config}:get().config;const script=replay?replay.script:[];
+  const cfg=replay?{...replay.config}:get().config;const script=structuredClone(replay?replay.script:get().draft);
   world=createWorld(cfg,script);setIncidentObstacles([]);
   useGame.setState({chefs:useGame.getState().chefs.map(c=>({...c,path:[],seatedAt:undefined})),selected:null,pending:null,faceTarget:null});
   set({active:true,running:true,config:cfg,version:get().version+1,replaying:!!replay,placing:null});
@@ -499,7 +506,7 @@ export const useShift=create<ShiftUI>((set,get)=>({active:false,running:false,sp
  stop:()=>{world=null;setIncidentObstacles([]);set({active:false,running:false,placing:null,version:get().version+1});},
  toggleRun:()=>set({running:!get().running}),setSpeed:speed=>set({speed}),
  place:placing=>set({placing}),
- inject:i=>{if(!world)return;injectIncident(world,i);set({placing:null,version:get().version+1});},
+ inject:i=>{if(!world){const entry={...i,t:get().draftTime};if(!validDraft(entry)){useGame.setState({message:'Chọn vị trí trống trên sàn cho sự cố.'});return;}const draft=[...get().draft,entry].sort((a,b)=>a.t-b.t).slice(0,100);saveDraft(draft);set({draft,placing:null});useGame.setState({message:'Đã thêm sự cố vào kịch bản ca.'});return;}injectIncident(world,i);set({placing:null,version:get().version+1});},
  repair:id=>{if(world)repair(world,id);set({version:get().version+1});},
  saveRun:()=>{if(!world)return null;const r:RunRecord={id:crypto.randomUUID(),date:new Date().toISOString(),layout:LAYOUT_LABEL,signature:LAYOUT_SIGNATURE,config:world.config,script:[...world.script].map(s=>({...s,t:+s.t.toFixed(2)})),summary:summarize(world)};const runs=[...get().runs,r];saveRuns(runs);set({runs});return r;},
  addRun:r=>{const runs=[...get().runs,r];saveRuns(runs);set({runs});},

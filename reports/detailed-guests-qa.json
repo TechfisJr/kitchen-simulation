@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-30",
+  "originalChefsPreserved": true,
+  "variants": ["woman", "man", "elderly-woman", "elderly-man"],
+  "skeletonLodChecks": "guest-lod-checks.json",
+  "browser": "Chrome isolated local CDP, 1536x864 window, low quality",
+  "fixture": {"simulationSeconds": 600, "liveAgents": 32, "guests": 27, "seatedGuests": 25},
+  "finiteSkeletonMatrices": true,
+  "farGuestTriangles": 175428,
+  "drawCalls": 503,
+  "pausedFiveSeconds": {"fps": 34.65, "maxFrameMs": 55.6},
+  "runningFiveSeconds": {"fps": 36.32, "maxFrameMs": 62.5, "liveAgents": 34},
+  "visualReview": ["original chefs and all four guests in gallery", "seated guests in full-floor view", "textured faces, clothing and seated poses in close-up"],
+  "limitations": ["No stable 60 FPS claim", "Initial asset loading causes stalls; figures above are warmed up", "Procedural gestures, no finger articulation or exact utensil contact", "Short local checks, not a long-duration or cross-device benchmark"]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "woman",
+    "source": "https://grab3d.com/models/characters/woman/",
+    "license": "CC0-1.0",
+    "originalTriangles": 242513,
+    "levels": {
+      "near": {
+        "triangles": 41998,
+        "bytes": 6621576
+      },
+      "far": {
+        "triangles": 6499,
+        "bytes": 4646924
+      }
+    },
+    "animations": [
+      "run",
+      "walk"
+    ]
+  },
+  {
+    "name": "man",
+    "source": "https://grab3d.com/models/characters/man/",
+    "license": "CC0-1.0",
+    "originalTriangles": 244337,
+    "levels": {
+      "near": {
+        "triangles": 41998,
+        "bytes": 6685724
+      },
+      "far": {
+        "triangles": 6499,
+        "bytes": 4732544
+      }
+    },
+    "animations": [
+      "run",
+      "walk"
+    ]
+  },
+  {
+    "name": "elderly-woman",
+    "source": "https://grab3d.com/models/characters/elderly-woman/",
+    "license": "CC0-1.0",
+    "originalTriangles": 300080,
+    "levels": {
+      "near": {
+        "triangles": 41998,
+        "bytes": 6587440
+      },
+      "far": {
+        "triangles": 6500,
+        "bytes": 4762792
+      }
+    },
+    "animations": [
+      "run",
+      "walk"
+    ]
+  },
+  {
+    "name": "elderly-man",
+    "source": "https://grab3d.com/models/characters/elderly-man/",
+    "license": "CC0-1.0",
+    "originalTriangles": 262006,
+    "levels": {
+      "near": {
+        "triangles": 41999,
+        "bytes": 7324560
+      },
+      "far": {
+        "triangles": 6499,
+        "bytes": 5557536
+      }
+    },
+    "animations": [
+      "run",
+      "walk"
+    ]
+  }
+]

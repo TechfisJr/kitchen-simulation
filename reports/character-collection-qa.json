@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-30",
+  "assets": 8,
+  "requiredBones": 16,
+  "animationChecks": {
+    "passed": 24,
+    "total": 24
+  },
+  "interactionRegression": {
+    "passed": 43,
+    "total": 43
+  },
+  "productionBuild": "passed; existing >500kB chunk warning",
+  "performance": [
+    {
+      "mode": "paused",
+      "fps": 21.55279195362384,
+      "p95": 97.20000000000437,
+      "actors": 32,
+      "calls": 498,
+      "triangles": 396648
+    },
+    {
+      "mode": "hidden",
+      "fps": 25.34698297076544,
+      "p95": 82.90000000000146,
+      "actors": 32,
+      "calls": 483,
+      "triangles": 196260
+    },
+    {
+      "mode": "running",
+      "fps": 24.622578158033896,
+      "p95": 69.90000000000146,
+      "actors": 34,
+      "calls": 498,
+      "triangles": 410160
+    }
+  ],
+  "environment": {
+    "viewport": [
+      1536,
+      674
+    ],
+    "quality": "low",
+    "scenario": "Seed 2026, peak shift advanced to simulated 600 seconds, whole dining floor in view, 32–34 live agents; warm sample 4 seconds per mode"
+  },
+  "limitations": [
+    "Stylized modular character design, not photorealistic faces.",
+    "Rigid segment skinning; no finger or facial animation.",
+    "Crowd eating/talking gestures are ambient, not utensil contact simulation.",
+    "Crowded full-floor view measured ~25 FPS; no 60 FPS guarantee. Hidden-crowd comparison was ~25 FPS as well.",
+    "Gallery is a Vite development preview at /character-gallery.html."
+  ]
+}

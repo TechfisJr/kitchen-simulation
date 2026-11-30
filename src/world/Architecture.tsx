@@ -74,7 +74,7 @@ export function Architecture(){
   // Layout editor: click the floor to drop the selected equipment there.
   const editor=useLayoutEditor.getState();if(editor.active){if(editor.selected)editor.placeAt(e.point.x,e.point.z);return;}
   // Shift: the floor is used to place a spill; characters are driven by the simulation.
-  const shift=useShift.getState();if(shift.active){if(shift.placing==='spill')shift.inject({t:0,type:'spill',at:[e.point.x,e.point.z]});else selectObject(null);return;}
+  const shift=useShift.getState();if(shift.placing==='spill'){shift.inject({t:0,type:'spill',at:[e.point.x,e.point.z]});return;}if(shift.active){selectObject(null);return;}
   selectObject(null);if(useContent.getState().mode==='play')move([e.point.x,e.point.z]);};
  const wallH=cut?(mode==='top'?.16:1.05):3.2;
  return <group onClick={click}>

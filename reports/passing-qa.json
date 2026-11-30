@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-30",
+  "checks": [
+    {
+      "name": "pass right",
+      "accepted": true,
+      "startMessage": "Minh đang nhường lối…",
+      "frames": 48,
+      "minimum": 0.46096980886178535,
+      "geometryClear": true,
+      "pass": true
+    },
+    {
+      "name": "pass left",
+      "accepted": true,
+      "startMessage": "Minh đang nhường lối…",
+      "frames": 55,
+      "minimum": 0.4615359942472157,
+      "geometryClear": true,
+      "pass": true
+    },
+    {
+      "name": "recover close spacing",
+      "accepted": true,
+      "startMessage": "Đang di chuyển…",
+      "frames": 17,
+      "minimum": 0.44849999999999923,
+      "geometryClear": true,
+      "pass": true
+    },
+    {
+      "name": "occupied destination",
+      "accepted": true,
+      "startMessage": "Minh đang nhường lối…",
+      "frames": 30,
+      "minimum": 0.6622541611646238,
+      "geometryClear": true,
+      "pass": true
+    },
+    {
+      "name": "head-on paths",
+      "accepted": true,
+      "startMessage": "Minh đang nhường lối…",
+      "frames": 56,
+      "minimum": 0.460013641157602,
+      "geometryClear": true,
+      "pass": true
+    },
+    {
+      "name": "separation only, never deeper overlap",
+      "pass": true
+    },
+    {
+      "name": "solid obstacle remains blocked",
+      "pass": true
+    }
+  ],
+  "interactionRegression": {
+    "passed": 43,
+    "total": 43
+  },
+  "scope": "Two exploration chefs; service crowd uses its separate navigator."
+}

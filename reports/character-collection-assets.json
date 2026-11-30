@@ -1,0 +1,43 @@
+{
+  "parts": {
+    "head_male": 2276,
+    "head_female": 2276,
+    "hair_short": 476,
+    "hair_bob": 1052,
+    "hair_bun": 476,
+    "body_shirt": 724,
+    "body_blouse": 724,
+    "body_server": 1048,
+    "body_steward": 1048,
+    "body_chef": 1368,
+    "thigh": 124,
+    "shin": 124,
+    "shoe": 332,
+    "upperarm": 380,
+    "forearm": 92,
+    "hand": 428,
+    "chef_cap": 436
+  },
+  "characters": [
+    "linh",
+    "minh",
+    "phuc-vu",
+    "tap-vu",
+    "khach-lan",
+    "khach-an",
+    "khach-mai",
+    "khach-bao"
+  ],
+  "files": {
+    "khach-an.glb": 339404,
+    "khach-bao.glb": 339408,
+    "khach-lan.glb": 366544,
+    "khach-mai.glb": 339408,
+    "linh.glb": 392528,
+    "minh.glb": 392528,
+    "people-kit.glb": 481472,
+    "phuc-vu.glb": 355168,
+    "tap-vu.glb": 355168
+  },
+  "notes": "Original stylized modular meshes. One vertex-colour material, rigid bone weights. Crowd uses shared instanced parts."
+}

@@ -75,6 +75,8 @@ function arrive(c:ChefState,path:Point[],next:Point,yaw:number,speed:number,step
 }
 /** Seconds each actor has been unable to step; used to break mutual blocking. */
 const stall={active:0,colleague:0};
+// A passing manoeuvre is sequential: the requester waits until the aisle clears.
+let yielding:{requester:string;colleague:string;goal:Point;elapsed:number}|null=null;
 export const useGame=create<GameState>((set,get)=>{
  const active=()=>get().chefs.find(c=>c.id===get().activeChef)!;
  const others=()=>get().chefs.filter(c=>c.id!==get().activeChef).map(c=>c.position);
@@ -89,6 +91,7 @@ export const useGame=create<GameState>((set,get)=>{
   return list.filter(p=>isWalkable(...p,others()));
  };
  const route=(points:Point[],job:Pending=null,face:string|null=null)=>{
+  yielding=null;stall.active=stall.colleague=0;
   const chef=active();if(chef.seatedAt){set({message:'Đứng dậy trước khi di chuyển.'});return false;}const sorted=[...points].sort((a,b)=>Math.hypot(a[0]-chef.position[0],a[1]-chef.position[1])-Math.hypot(b[0]-chef.position[0],b[1]-chef.position[1]));
   for(const p of sorted){const path=findPath(chef.position,p,others());if(path.length){update({path,running:false});set({pending:job,faceTarget:face,message:job?'Đang đi tới vị trí thao tác…':'Đang di chuyển…'});logEvent('navigation.started',chef.id,face||undefined,{destination:p,waypoints:path.length});return true;}}
   // In a single-file aisle, ask the idle colleague to walk to a nearby passing space.
@@ -96,12 +99,13 @@ export const useGame=create<GameState>((set,get)=>{
   if(colleague.seatedAt){set({message:'Không có lối đi an toàn.'});return false;}
   for(const goal of sorted.slice(0,3)){
    if(!findPath(chef.position,goal).length)continue;
-   for(const r of [.65,1.1,1.55,2.0])for(let i=0;i<12;i++){
-    const a=i*Math.PI/6,parking:Point=[colleague.position[0]+Math.cos(a)*r,colleague.position[1]+Math.sin(a)*r];
+   for(const r of [.65,1.1,1.55,2.0,2.75,3.5,4.5])for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,parking:Point=[colleague.position[0]+Math.cos(a)*r,colleague.position[1]+Math.sin(a)*r];
     if(!isWalkable(...parking,[chef.position]))continue;
     const yieldPath=findPath(colleague.position,parking,[chef.position]);if(!yieldPath.length)continue;
     const path=findPath(chef.position,goal,[parking]);if(!path.length)continue;
-    set({chefs:get().chefs.map(c=>c.id===chef.id?{...c,path,running:false}:{...c,path:yieldPath,running:false}),pending:job,faceTarget:face,message:'Đầu bếp đang nhường lối…'});
+    yielding={requester:chef.id,colleague:colleague.id,goal,elapsed:0};
+    set({chefs:get().chefs.map(c=>c.id===chef.id?{...c,path,speed:0,running:false}:{...c,path:yieldPath,running:false}),pending:job,faceTarget:face,message:`${colleague.name} đang nhường lối…`});
     logEvent('navigation.yield',colleague.id,chef.id,{parking});return true;
    }
   }
@@ -116,11 +120,12 @@ export const useGame=create<GameState>((set,get)=>{
   setPlan:showPlan=>set({showPlan}),setFlows:showFlows=>set({showFlows}),setQuality:quality=>set({quality}),
   focusAt:focus=>set({focus,focusVersion:get().focusVersion+1,viewScale:10,camera:get().camera==='top'?'top':'isometric'}),
   overview:()=>set({focus:OVERVIEW,focusVersion:get().focusVersion+1,viewScale:22,camera:'isometric'}),
-  cancel:()=>{interactionHooks?.interrupt();update({path:[],running:false,speed:0});set({pending:null,faceTarget:null,message:'Đã dừng thao tác.'});},
+  cancel:()=>{yielding=null;stall.active=stall.colleague=0;interactionHooks?.interrupt();update({path:[],running:false,speed:0});set({pending:null,faceTarget:null,message:'Đã dừng thao tác.'});},
   switchChef:()=>{get().cancel();const activeChef=get().activeChef==='chef-01'?'chef-02':'chef-01';set({activeChef,chefs:get().chefs.map(c=>({...c,path:[]})),message:`Đang điều khiển ${get().chefs.find(c=>c.id===activeChef)?.name}`});logEvent('character.switched',activeChef);},
   moveTo:destination=>{if(active().seatedAt){set({message:'Chọn ghế và Đứng dậy trước khi di chuyển.'});return false;}interactionHooks?.interrupt();return route([destination]);},
   approach:()=>{if(get().selected&&canPerform('approach',get().selected!))route(candidates(get().selected!),null,get().selected);},
   moveDirect:(forward,strafe,dt,run=false,facingYaw)=>{
+   yielding=null;
    if(active().seatedAt)return;
    interactionHooks?.interrupt();const chef=active(),length=Math.max(1,Math.hypot(forward,strafe)),speed=run&&!chef.carrying?2.65:1.55;
    const dx=strafe/length*Math.min(dt,.05)*speed,dz=forward/length*Math.min(dt,.05)*speed;let[x,z]=chef.position;
@@ -141,10 +146,21 @@ export const useGame=create<GameState>((set,get)=>{
     if(!moved&&stall.colleague>.5){stall.colleague=0;const goal=colleague.path.at(-1)!;const path=findPath(colleague.position,goal,[active().position]);next={...next,path};}
     set({chefs:get().chefs.map(c=>c.id===colleague.id?next:c)});
    }else if(colleague.speed)set({chefs:get().chefs.map(c=>c.id===colleague.id?{...c,speed:0}:c)});
+   if(yielding){
+    const manoeuvre=yielding;manoeuvre.elapsed+=dt;
+    const partner=get().chefs.find(c=>c.id===manoeuvre.colleague);
+    if(manoeuvre.requester!==get().activeChef){yielding=null;}
+    else if(partner?.path.length&&manoeuvre.elapsed<20)return;
+    else {
+     yielding=null;const path=findPath(active().position,manoeuvre.goal,others());
+     if(path.length){update({path,speed:0});set({message:'Lối đã thoáng, tiếp tục di chuyển…'});}
+     else {update({path:[],speed:0});set({pending:null,faceTarget:null,message:'Chưa đủ khoảng trống để tránh nhau. Hãy đưa một người ra đầu lối đi.'});}
+    }
+   }
    const chef=active();
    if(!chef.path.length||interactionHooks?.paused(chef.id)){if(chef.speed)update({speed:0});return;}
    const moved=locomote(chef,dt,others());
-   if(!moved){update({speed:0});stall.active+=dt;if(stall.active<.5&&get().chefs.some(c=>c.id!==chef.id&&c.path.length))return;stall.active=0;const goal=chef.path.at(-1)!;const path=findPath(chef.position,goal,others());if(path.length){update({path});}else{get().cancel();set({message:'Lối đi đang bị chặn. Chọn lối khác hoặc mở cửa.'});}return;}
+   if(!moved){update({speed:0});stall.active+=dt;if(stall.active<.5)return;stall.active=0;const goal=chef.path.at(-1)!;route([goal],get().pending,get().faceTarget);return;}
    stall.active=0;update({position:moved.position,path:moved.path,yaw:moved.yaw,gait:moved.gait,speed:moved.speed,running:chef.running});
    const next=moved.position,path=moved.path;
    if(!path.length){const job=get().pending,target=entities.get(get().faceTarget||'');set({pending:null,faceTarget:null,message:'Đã đến vị trí.'});if(target)update({yaw:Math.atan2(target.source.x-next[0],target.source.y-next[1])});logEvent('navigation.completed',chef.id);if(job?.kind==='open'){set({selected:job.target!});get().toggleOpen();}if(job?.kind==='grab'||job?.kind==='place'){if(job.target)set({selected:job.target});get().toggleCarry();}}

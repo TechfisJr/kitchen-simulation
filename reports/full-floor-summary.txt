@@ -68,3 +68,49 @@ MOVEMENT PERFORMANCE — 2026-11-27
 - Verified left turn changes heading without translating, first-person R selects hovered target, functional regression 43/43, production build passed, browser errors none.
 - Build retains existing bundle size warning. High shadow quality and other machines not benchmarked.
 - Details: reports/movement-performance-qa.json; repeatable benchmark: scripts/movement-performance.js.
+
+CHARACTER COLLECTION — 2026-11-30
+- Created original Blender collection: Linh, Minh, server, steward, 4 customer samples; skin/wardrobe/hair variations for runtime guests.
+- Blender source: assets/blender/solavita-character-collection.blend. Opened in live Blender via local MCP addon after saving previous scene to backups/blender-before-character-collection.blend.
+- Preview: http://localhost:5173/character-gallery.html (Vite development page). Render: reports/character-collection.png.
+- Runtime assets: public/assets/characters/solavita/. Shared crowd kit 481,472 bytes; each rigged model 339–393 KB, with idle/walk/run clips.
+- Replaced Chef assets, preserved original GLBs. Customer/server/steward visuals use 15 active instanced batches for the tested crowd; independent knees/elbows, seated and carrying poses, ambient meal gestures. No simulation routes or floor plan altered.
+- Verified all 16 required bones, 24/24 clip checks, finite instance matrices for every visible actor, 43/43 interaction regression, production build passed (existing bundle-size warning).
+- Fixed scalp/hair intersections and floating shoe soles after inspecting Blender render. Visual check in the live restaurant includes seated customers and service team.
+- Whole-floor peak shift test, 32–34 live agents, low quality, 1536x674: running 24.62 FPS; paused 21.55; hidden crowd 25.35. Rest of scene remains costly. No claim of stable 60 FPS in crowded shifts.
+- Limitations: stylized modular shapes, rigid segment skinning, no finger/facial animation; ambient guest gestures do not simulate utensil contact. These are not photorealistic assets.
+- QA evidence: reports/character-collection-assets.json and reports/character-collection-qa.json.
+
+CHARACTER CORRECTION — 2026-11-30
+Restored original Linh and Minh optimized GLBs and original scales (1.04 / 0.93), following user feedback that modular replacements were visually inferior. New collection chefs remain draft assets only; they are no longer the in-game chefs. Customer visuals still need higher-quality art direction matching the original chefs.
+
+DETAILED CUSTOMER REPLACEMENT — 2026-11-30
+- Supersedes modular customer visuals above. Original Linh/Minh GLBs and scales remain restored.
+- Four textured CC0 Grab3D customers (woman, man, elderly woman, elderly man), adapted in Blender; source and licences retained in assets/source/guests. These are adapted assets, not newly sculpted originals.
+- Runtime: GuestCharacters.tsx; detailed rigs with shared textures, near ~42k / far ~6.5k triangle LOD, 30/12 Hz pose updates, original walk and procedural seated/meal poses. Modular People now handles service staff only.
+- Removed duplicate far-LOD textures; matched all four joint orders and inverse bind matrices. Final compact far assets 0.51–0.65 MB each; near assets 6.59–7.32 MB each.
+- Opened assets/blender/solavita-guests-detailed.blend in live Blender through local MCP, after saving a copy of the previous scene.
+- Gallery: http://localhost:5173/character-gallery.html. Visually checked the gallery, full restaurant and seated close-up.
+- Runtime QA: 27 guests / 25 seated, finite bone matrices; distant guests total 175,428 triangles. Warm low-quality 5-second local tests: paused 34.65 FPS, running 36.32 FPS (34 live actors). Initial loading stalls remain; no constant 60 FPS guarantee.
+- Procedural hands/meal gestures do not yet provide precise utensil contact or finger animation.
+- Evidence: reports/detailed-guests-qa.json, reports/guest-lod-checks.json. Original floor plan and simulation routes untouched.
+
+STANDING POSE FIX — 2026-11-30
+- Replaced the averaged walking lower-body pose with the original skeleton bind pose for hips, thighs, calves, feet and toes. Shared standingClip helper used by gallery, chefs and guests.
+- Reconstructed local bone transforms from inverse bind matrices, accounting for the non-bone Armature parent scale; source model files unchanged.
+- Visually checked six models from front and side. Checked walk/run/idle transitions for all six: finite bone matrices in all 18 combinations. Production build passed; existing bundle-size warning remains.
+
+TWO-CHEF PASSING FIX — 2026-11-30
+- Sequence passing manoeuvres: requester keeps destination and waits for colleague to reach a passing space, then replans. No premature half-second cancellation while the colleague is still clearing the aisle.
+- Search passing positions up to 4.5 m away; blocked active routes now retry cooperative yielding.
+- Use consistent 0.46 m person clearance for planning and locomotion; only separating movement is allowed when actors already start too close. Walls and equipment remain collision checked.
+- Preserved pending path during the wait for interaction engine compatibility.
+- 7/7 targeted passing tests, including head-on traffic and occupied destination; 43/43 interaction regression checks. Details: reports/passing-qa.json. Repeatable: scripts/passing-checks.js.
+- Scope: exploration chefs. Does not replace the separate service crowd navigation system.
+
+PRE-SHIFT INCIDENT DESIGN — 2026-11-30
+- Added Sự cố định trước to shift setup, before Start: simulated minute, four incident types, equipment picker, floor-position picker, sorted list, view location and delete.
+- Draft auto-saved in localStorage per layout signature; start copies it into the scheduled script; replay retains its recorded script. Five-seed evaluation now uses the draft and saves the evaluated inputs with results.
+- Draft floor markers show planned spill locations without adding collision hazards before the shift. Escape/cancel clears placement. Live incidents remain immediate.
+- Added upcoming incident count and warning feed when a scheduled incident cannot apply (e.g. rush before any order exists).
+- Browser checks 6/6: draft before world creation, invalid floor rejection, script copy, three scheduled types fire once at their times, independent draft, removal. Visual setup panel checked in Chrome. Production build and TypeScript checks passed before final log-message change; final build below.

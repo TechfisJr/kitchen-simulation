@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import {useShift,getWorld,summarize,quietUntil,QUIET_SPEED,stationIssues,insights,hotspots,evaluateSeeds,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
 import {STATION_DEFS} from '../service/model';
 import {SPACE_MODE,setSpaceMode,LAYOUT_LABEL,LAYOUT_SIGNATURE,loadVariants,activateVariant,ACTIVE_VARIANT} from '../data/layout';
@@ -48,6 +48,7 @@ function ShiftSetup(){
    <label>Thời lượng nhận khách<select value={cfg.duration} onChange={e=>set({duration:+e.target.value})}>{[900,1500,2400].map(n=><option key={n} value={n}>{n/60} phút mô phỏng</option>)}</select></label></div>
    <p className="hint">Cùng seed và cùng sự cố cho ra cùng kết quả, nên có thể so sánh công bằng giữa các bố trí và luật vận hành.</p>
   </section>
+  <IncidentBar/>
   <div className="shift-actions"><button className="primary" onClick={()=>start()}>▶ Bắt đầu ca</button><button onClick={()=>set({...DEFAULT_CONFIG})}>Mặc định</button></div>
   <SeedEvaluation/>
   <section className="shift-section">
@@ -87,6 +88,7 @@ function ShiftLive(){
   </div>
   <IncidentBar/>
   {open.length>0&&<div className="open-incidents">{open.map(i=><div key={i.id} className="incident-row"><span>⚠ {i.label}</span><small>{Math.round(w.t-i.t)}s{i.handler?' · '+(w.agents.find(a=>a.id===i.handler)?.name||''):' · chưa có người xử lý'}</small>{i.type==='breakdown'&&<button onClick={()=>s.repair(i.station!)}>Sửa xong</button>}</div>)}</div>}
+  {w.scriptIndex<w.scripted&&<p className="hint">Còn {w.scripted-w.scriptIndex} sự cố định trước · tiếp theo lúc {fmt(w.script[w.scriptIndex].t)}. Xem Nhật ký để biết sự cố đã xảy ra hoặc bị bỏ qua.</p>}
   <nav className="mini-tabs">{([['live','Nhân sự'],['staff','Thiết bị'],['log','Nhật ký']] as const).map(([k,v])=><button key={k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{v}</button>)}</nav>
   {tab==='live'&&<div className="staff-list">{w.agents.filter(a=>a.kind!=='guest').map(a=><button key={a.id} className="staff-row" onClick={()=>a.kind==='chef'?useGame.setState({activeChef:a.id}):useGame.getState().focusAt(a.pos)}>
    <span className={'dot '+a.kind}/><div><strong>{a.name}<em>{a.kind==='chef'?(a.role==='hot'?'Bếp nóng':'Bếp nguội'):a.kind==='server'?'Phục vụ':'Rửa chén'}</em></strong><small>{a.status}</small></div><meter min={0} max={1} value={w.t?a.busy/w.t:0} title={`Bận ${Math.round((w.t?a.busy/w.t:0)*100)}% · đã đi ${Math.round(a.dist)} m`}/></button>)}</div>}
@@ -99,17 +101,21 @@ function ShiftLive(){
 function Kpi({label,value,sub,tone=''}:{label:string;value:string;sub?:string;tone?:string|number}){return <div className={'kpi '+(tone||'')}><small>{label}</small><strong>{value}</strong>{sub&&<span>{sub}</span>}</div>;}
 
 function IncidentBar(){
- const s=useShift();const [pick,setPick]=useState<IncidentType|null>(null);const w=getWorld();if(!w)return null;
- const stockStations=STATION_DEFS.filter(d=>w.stations[d.id]?.stock!==undefined);const cookStations=STATION_DEFS.filter(d=>d.kind==='cook'||d.kind==='washer'||d.kind==='bar');
- return <section className="incident-bar"><h3>Thả sự cố</h3>
+ const s=useShift();const [pick,setPick]=useState<IncidentType|null>(null);const w=getWorld();
+ useEffect(()=>()=>useShift.getState().place(null),[]);
+ const stockStations=STATION_DEFS.filter(d=>w?w.stations[d.id]?.stock!==undefined:d.stock!==undefined);const cookStations=STATION_DEFS.filter(d=>d.kind==='cook'||d.kind==='washer'||d.kind==='bar');
+ const names:Record<IncidentType,string>={spill:'Rác / đổ tràn',rush:'Món gấp',stockout:'Hết nguyên liệu',breakdown:'Hỏng thiết bị'};
+ return <section className="incident-bar"><h3>{s.active?'Thả sự cố ngay':'Sự cố định trước'}</h3>
+  {!s.active&&<><p className="hint">Chuẩn bị sự cố trước khi bắt đầu ca. Kịch bản tự lưu trên máy theo bố trí hiện tại.</p><label>Xảy ra sau khi bắt đầu (phút)<input type="number" min="0" max="1440" step="0.5" value={s.draftTime/60} onChange={e=>s.setDraftTime(Number(e.target.value)*60)}/></label><p className="hint">0 = ngay đầu ca. Món gấp chỉ có tác dụng khi đã có món đang chờ xử lý.</p></>}
   <div className="incident-buttons">
    <button className={s.placing==='spill'?'on':''} onClick={()=>s.place(s.placing==='spill'?null:'spill')} title="Bấm nút rồi nhấp lên sàn">🧴 Rác / đổ tràn</button>
    <button onClick={()=>s.inject({t:0,type:'rush'})}>⚡ Món gấp</button>
    <button className={pick==='stockout'?'on':''} onClick={()=>setPick(pick==='stockout'?null:'stockout')}>📦 Hết nguyên liệu</button>
    <button className={pick==='breakdown'?'on':''} onClick={()=>setPick(pick==='breakdown'?null:'breakdown')}>🔧 Hỏng thiết bị</button>
   </div>
-  {s.placing==='spill'&&<p className="hint">Nhấp vào vị trí trên sàn để đặt vũng đổ tràn. Esc để hủy.</p>}
+  {s.placing==='spill'&&<p className="hint">Nhấp vào vị trí trống trên sàn để {s.active?'đặt vũng đổ tràn':`lên lịch đổ tràn lúc ${fmt(s.draftTime)}`}. <button onClick={()=>s.place(null)}>Hủy chọn vị trí</button></p>}
   {pick&&<div className="pick-list">{(pick==='stockout'?stockStations:cookStations).map(d=><button key={d.id} onClick={()=>{s.inject({t:0,type:pick,station:d.id});setPick(null);}}>{d.name}</button>)}</div>}
+  {!s.active&&<div className="planned-incidents" aria-label="Danh sách sự cố định trước"><h4>{s.draft.length} sự cố đã lên lịch</h4>{!s.draft.length&&<p className="hint">Chọn một loại sự cố ở trên để thêm vào ca.</p>}{s.draft.map((i,index)=><div className="planned-incident" key={index}><time>{fmt(i.t)}</time><div><strong>{names[i.type]}</strong><small>{i.station?STATION_DEFS.find(d=>d.id===i.station)?.name:i.at?`Vị trí ${i.at.map(n=>n.toFixed(1)).join(' · ')} m`:'Ưu tiên một món đang xử lý'}</small>{i.t>s.config.duration&&<small className="warn">Sau thời gian nhận khách; có thể không chạy nếu ca đã kết thúc.</small>}</div>{i.at&&<button onClick={()=>useGame.getState().focusAt(i.at!)} aria-label={`Xem vị trí sự cố ${index+1}`}>Xem</button>}<button onClick={()=>s.removeDraft(index)} aria-label={`Xóa sự cố ${index+1}`}>Xóa</button></div>)}</div>}
  </section>;
 }
 
@@ -169,11 +175,12 @@ export function StationCard(){
 function SeedEvaluation(){
  const cfg=useShift(s=>s.config),add=useShift(s=>s.addRun);const [state,setState]=useState<{busy:boolean;done:number;result?:Awaited<ReturnType<typeof evaluateSeeds>>;saved?:boolean}>({busy:false,done:0});
  const seeds=[cfg.seed,cfg.seed+1,cfg.seed+2,cfg.seed+3,cfg.seed+4];
- const run=async()=>{setState({busy:true,done:0});const result=await evaluateSeeds(cfg,[],seeds,done=>setState(s=>({...s,done})));setState({busy:false,done:5,result});};
+ const evaluated=useRef({config:cfg,script:useShift.getState().draft,seeds});
+ const run=async()=>{evaluated.current=structuredClone({config:cfg,script:useShift.getState().draft,seeds});setState({busy:true,done:0});const result=await evaluateSeeds(evaluated.current.config,evaluated.current.script,evaluated.current.seeds,done=>setState(s=>({...s,done})));setState({busy:false,done:5,result});};
  const r=state.result;const span=(k:string,f:(v:number)=>string)=>r?`${f(r.range[k][0])} – ${f(r.range[k][1])}`:'';
  return <section className="shift-section">
   <h3>Đánh giá nhanh (5 seed)</h3>
-  <p className="hint">Chạy ngầm 5 ca khác nhau về khách đến, không có sự cố, rồi lấy trung bình. Kết luận đáng tin hơn một lần chạy.</p>
+  <p className="hint">Chạy ngầm 5 ca khác nhau về khách đến, dùng cùng kịch bản sự cố định trước, rồi lấy trung bình. Kết luận đáng tin hơn một lần chạy.</p>
   <button className="ghost-btn" disabled={state.busy} onClick={run}>{state.busy?`Đang chạy ${state.done}/5…`:'⚡ Đánh giá cấu hình hiện tại'}</button>
   {r&&<><div className="kpis">
    <Kpi label="Ra món TB" value={sec(r.mean.ticketAvg)} sub={span('ticketAvg',sec)}/>
@@ -181,7 +188,7 @@ function SeedEvaluation(){
    <Kpi label="Khách bỏ về" value={r.mean.lost.toFixed(1)} sub={span('lost',v=>String(v))} tone={r.mean.lost>0?'bad':''}/>
    <Kpi label="Đầu bếp đi bộ" value={Math.round(r.mean.chefDistance)+' m'} sub={span('chefDistance',v=>Math.round(v)+' m')}/>
   </div>
-  {state.saved?<p className="hint good">✓ Đã thêm vào bảng so sánh</p>:<button className="ghost-btn" onClick={()=>{add({id:crypto.randomUUID(),date:new Date().toISOString(),layout:LAYOUT_LABEL+' · TB 5 seed',signature:LAYOUT_SIGNATURE,config:cfg,script:[],summary:r.mean,seeds});setState(s=>({...s,saved:true}));}}>＋ Thêm vào bảng so sánh</button>}</>}
+  {state.saved?<p className="hint good">✓ Đã thêm vào bảng so sánh</p>:<button className="ghost-btn" onClick={()=>{add({id:crypto.randomUUID(),date:new Date().toISOString(),layout:LAYOUT_LABEL+' · TB 5 seed',signature:LAYOUT_SIGNATURE,config:evaluated.current.config,script:evaluated.current.script,summary:r.mean,seeds:evaluated.current.seeds});setState(s=>({...s,saved:true}));}}>＋ Thêm vào bảng so sánh</button>}</>}
  </section>;
 }
 

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "elderly-man-far.glb",
+    "jointOrderAndBindMatricesMatch": true,
+    "bytes": 648688
+  },
+  {
+    "file": "elderly-woman-far.glb",
+    "jointOrderAndBindMatricesMatch": true,
+    "bytes": 507808
+  },
+  {
+    "file": "man-far.glb",
+    "jointOrderAndBindMatricesMatch": true,
+    "bytes": 627808
+  },
+  {
+    "file": "woman-far.glb",
+    "jointOrderAndBindMatricesMatch": true,
+    "bytes": 652848
+  }
+]

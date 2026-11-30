@@ -1,3 +1,4 @@
+import {standingClip} from './standingClip';
 import {activeJob,held,body,profile,transform,interactionPoint,spec} from '../interaction/engine';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
@@ -6,17 +7,6 @@ import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { useGame } from '../game/store';
 
-function idleClip(walk:THREE.AnimationClip){
- const tracks=walk.tracks.map(track=>{
-  const interpolant=track.InterpolantFactoryMethodLinear();const a=Array.from(interpolant.evaluate(0) as ArrayLike<number>),b=Array.from(interpolant.evaluate(walk.duration*.5) as ArrayLike<number>);
-  if(track.ValueTypeName==='quaternion'){
-   const q=new THREE.Quaternion().fromArray(a).slerp(new THREE.Quaternion().fromArray(b),.5);const breathe=q.clone();
-   if(track.name.toLowerCase().includes('spine'))breathe.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),.012));
-   return new THREE.QuaternionKeyframeTrack(track.name,[0,1.5,3],[...q.toArray(),...breathe.toArray(),...q.toArray()]);
-  }
-  const values=a.map((v,i)=>(v+b[i])/2);const copy=track.clone();copy.times=new Float32Array([0,1.5,3]);copy.values=new Float32Array([...values,...values,...values]);return copy;
- });return new THREE.AnimationClip('idle',3,tracks);
-}
 function pointBone(bone:THREE.Object3D,child:THREE.Object3D,target:THREE.Vector3){
  const origin=bone.getWorldPosition(new THREE.Vector3()),current=child.getWorldPosition(new THREE.Vector3()).sub(origin).normalize(),desired=target.clone().sub(origin).normalize();
  const world=bone.getWorldQuaternion(new THREE.Quaternion());world.premultiply(new THREE.Quaternion().setFromUnitVectors(current,desired));
@@ -27,7 +17,7 @@ function ChefModel({id,asset,scale}:{id:string,asset:string,scale:number}){
   const active=useGame(s=>s.activeChef===id);
   const gltf=useGLTF(asset);
   const rig=useMemo(()=>clone(gltf.scene),[gltf.scene]);
-  const clips=useMemo(()=>{const walk=gltf.animations.find(a=>a.name==='walk');return walk?[...gltf.animations,idleClip(walk)]:gltf.animations;},[gltf.animations]);
+  const clips=useMemo(()=>{if(gltf.animations.some(a=>a.name==='idle'))return gltf.animations;const walk=gltf.animations.find(a=>a.name==='walk');return walk?[...gltf.animations,standingClip(gltf.scene,walk)]:gltf.animations;},[gltf.animations,gltf.scene]);
   const {actions}=useAnimations(clips,rig);
   const lastAction=useRef('');
   const previousGait=useRef(useGame.getState().chefs.find(c=>c.id===id)!.gait);

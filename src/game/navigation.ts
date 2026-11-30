@@ -49,16 +49,20 @@ function dynamicClear(x:number,y:number,others:Point[],ignoreId?:string,r=BODY_R
  for(const o of contentObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
  for(const o of interactionObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
  for(const o of incidentObstacles.values())if(o.id!==ignoreId&&hits(x,y,o,r))return false;
- return !others.some(p=>Math.hypot(x-p[0],y-p[1])<r*2+.02);
+ return !others.some(p=>Math.hypot(x-p[0],y-p[1])<BODY_RADIUS*2+.02);
+}
+/** Permit an already too-close actor to separate, never to move deeper through a person. */
+function peopleClear(from:Point,to:Point,others:Point[]){
+ return others.every(p=>{const before=Math.hypot(from[0]-p[0],from[1]-p[1]),after=Math.hypot(to[0]-p[0],to[1]-p[1]);return after>=BODY_RADIUS*2+.02||(before<BODY_RADIUS*2+.02&&after>=before-1e-8);});
 }
 /** Short locomotion step check. Planning samples segments every 4.5 cm, which can graze a corner by ~1 mm;
  * steps therefore use a 12 mm tolerance so a planned route is always physically followable. */
 export const STEP_TOLERANCE=.012;
-export function stepWalkable(from:Point,to:Point,others:Point[]=[]){const r=BODY_RADIUS-STEP_TOLERANCE;const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.02));for(let i=1;i<=n;i++){const x=from[0]+(to[0]-from[0])*i/n,y=from[1]+(to[1]-from[1])*i/n;if(!staticWalkable(x,y,r)||!dynamicClear(x,y,others,undefined,r))return false;}return true;}
+export function stepWalkable(from:Point,to:Point,others:Point[]=[]){const r=BODY_RADIUS-STEP_TOLERANCE;const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.02));let previous=from;for(let i=1;i<=n;i++){const x=from[0]+(to[0]-from[0])*i/n,y=from[1]+(to[1]-from[1])*i/n;if(!staticWalkable(x,y,r)||!dynamicClear(x,y,[],undefined,r)||!peopleClear(previous,[x,y],others))return false;previous=[x,y];}return true;}
 export function isWalkable(x:number,y:number,others:Point[]=[]){return staticWalkable(x,y)&&dynamicClear(x,y,others);}
 /** Clearance test for a body of radius r against walls and all static/dynamic obstacles (no people). */
 export function clearAt(x:number,y:number,r=BODY_RADIUS){return staticWalkable(x,y,r)&&dynamicClear(x,y,[],undefined,r);}
-export function segmentWalkable(from:Point,to:Point,others:Point[]=[],ignoreId?:string){const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.045));for(let i=0;i<=n;i++)if(!staticWalkable(from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n)||!dynamicClear(from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n,others,ignoreId))return false;return true;}
+export function segmentWalkable(from:Point,to:Point,others:Point[]=[],ignoreId?:string){const n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.045));let previous=from;for(let i=0;i<=n;i++){const p:Point=[from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n];if(!staticWalkable(...p)||!dynamicClear(...p,[],ignoreId)||!peopleClear(previous,p,others))return false;previous=p;}return true;}
 const pos=(id:number):Point=>[(id%W+.5)*CELL,(Math.floor(id/W)+.5)*CELL];
 const grid=new Uint8Array(W*H);for(let id=0;id<grid.length;id++)grid[id]=Number(staticWalkable(...pos(id)));
 class Heap{
@@ -68,7 +72,7 @@ class Heap{
 }
 function connector(p:Point,others:Point[]){const x=Math.floor(p[0]/CELL),y=Math.floor(p[1]/CELL);let best=-1,d=Infinity;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const cx=x+dx,cy=y+dy,id=cy*W+cx;if(cx<0||cy<0||cx>=W||cy>=H||!grid[id])continue;const q=pos(id),dist=Math.hypot(p[0]-q[0],p[1]-q[1]);if(dist<d&&segmentWalkable(p,q,others)){best=id;d=dist;}}return best;}
 export function findPath(from:Point,to:Point,others:Point[]=[]):Point[]{
- if(!isWalkable(...from,others)||!isWalkable(...to,others))return [];if(segmentWalkable(from,to,others))return [to];
+ if(!isWalkable(...from)||!isWalkable(...to,others))return [];if(segmentWalkable(from,to,others))return [to];
  const start=connector(from,others),goal=connector(to,others);if(start<0||goal<0)return [];
  const costs=new Float32Array(grid.length).fill(Infinity),prev=new Int32Array(grid.length).fill(-1),seen=new Uint8Array(grid.length);const heap=new Heap();costs[start]=0;heap.push(start,0);
  const pass=(id:number)=>grid[id]&&dynamicClear(...pos(id),others);

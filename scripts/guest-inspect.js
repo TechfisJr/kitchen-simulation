@@ -1,0 +1,1 @@
+(()=>{const k=__kitchen,c=k.getCamera(),guests=[];k.scene.traverse(o=>{if(o.name.startsWith('guest:'))guests.push({id:o.name,pos:o.position.toArray(),distance:c.position.distanceTo(o.position),tris:o.children[0]?.children.map(x=>x.name)})});return {camera:c.position.toArray(),guests};})()

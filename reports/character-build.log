@@ -1,0 +1,92 @@
+C:\ThienDM\kitchen-simulation\scripts\build-character-collection.py:13: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat=bpy.data.materials.new('SOLAVITA • vertex palette');mat.use_nodes=True
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+Warning: No mesh data to join
+Warning: No mesh data to join
+Warning: No mesh data to join
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+08:02:20 | INFO: Starting glTF 2.0 export
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.006
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.009
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.007
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.005
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.008
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.014
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.013
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.003
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.004
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.002
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Sphere.057
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.001
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.011
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Sphere.055
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.010
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Extracting primitive: Sphere.056
+08:02:20 | INFO: Primitives created: 1
+08:02:20 | INFO: Finished glTF 2.0 export in 0.18343567848205566 s
+
+08:02:20 | INFO: Starting glTF 2.0 export
+08:02:20 | INFO: Extracting primitive: Tailored silhouette.015
+08:02:21 | INFO: Primitives created: 1
+08:02:21 | INFO: Finished glTF 2.0 export in 0.18198752403259277 s
+
+08:02:21 | INFO: Starting glTF 2.0 export
+08:02:21 | INFO: Extracting primitive: Tailored silhouette.025
+08:02:21 | INFO: Primitives created: 1
+08:02:21 | INFO: Finished glTF 2.0 export in 0.16410541534423828 s
+
+08:02:21 | INFO: Starting glTF 2.0 export
+08:02:21 | INFO: Extracting primitive: Tailored silhouette.035
+08:02:21 | INFO: Primitives created: 1
+08:02:21 | INFO: Finished glTF 2.0 export in 0.13971376419067383 s
+
+08:02:21 | INFO: Starting glTF 2.0 export
+08:02:21 | INFO: Extracting primitive: Tailored silhouette.044
+08:02:21 | INFO: Primitives created: 1
+08:02:21 | INFO: Finished glTF 2.0 export in 0.14860844612121582 s
+
+08:02:21 | INFO: Starting glTF 2.0 export
+08:02:21 | INFO: Extracting primitive: Tailored silhouette.053
+08:02:21 | INFO: Primitives created: 1
+08:02:22 | INFO: Finished glTF 2.0 export in 0.2342238426208496 s
+
+08:02:22 | INFO: Starting glTF 2.0 export
+08:02:22 | INFO: Extracting primitive: Tailored silhouette.062
+08:02:22 | INFO: Primitives created: 1
+08:02:22 | INFO: Finished glTF 2.0 export in 0.18549561500549316 s
+
+08:02:22 | INFO: Starting glTF 2.0 export
+08:02:22 | INFO: Extracting primitive: Tailored silhouette.071
+08:02:22 | INFO: Primitives created: 1
+08:02:22 | INFO: Finished glTF 2.0 export in 0.19014573097229004 s
+
+08:02:22 | INFO: Starting glTF 2.0 export
+08:02:22 | INFO: Extracting primitive: Tailored silhouette.080
+08:02:22 | INFO: Primitives created: 1
+08:02:22 | INFO: Finished glTF 2.0 export in 0.1813373565673828 s
+01:54.297  render           | Saved: 'C:\ThienDM\kitchen-simulation\reports\character-collection.png'
+
+Info: Saved as "solavita-character-collection.blend"
+{"parts": {"head_male": 2276, "head_female": 2276, "hair_short": 476, "hair_bob": 1052, "hair_bun": 476, "body_shirt": 724, "body_blouse": 724, "body_server": 1048, "body_steward": 1048, "body_chef": 1368, "thigh": 124, "shin": 124, "shoe": 332, "upperarm": 380, "forearm": 92, "hand": 428, "chef_cap": 436}, "characters": ["linh", "minh", "phuc-vu", "tap-vu", "khach-lan", "khach-an", "khach-mai", "khach-bao"], "files": {"khach-an.glb": 339404, "khach-bao.glb": 339408, "khach-lan.glb": 366544, "khach-mai.glb": 339408, "linh.glb": 392528, "minh.glb": 392528, "people-kit.glb": 481472, "phuc-vu.glb": 355168, "tap-vu.glb": 355168}, "notes": "Original stylized modular meshes. One vertex-colour material, rigid bone weights. Crowd uses shared instanced parts."}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
