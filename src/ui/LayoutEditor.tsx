@@ -15,18 +15,26 @@ const NOT_EDITABLE=new Set(['partition_wall','column_square','door_single','door
 export const editable=(it:PlanItem|undefined)=>!!it&&!NOT_EDITABLE.has(it.catalogKey)&&it.id.startsWith('k_');
 const source=(id:string)=>sourceItems.find(i=>i.id===id);
 
-interface EditorState{active:boolean;moves:Record<string,LayoutMove>;selected:string|null;name:string;
- open:()=>void;close:()=>void;select:(id:string|null)=>void;nudge:(dx:number,dy:number)=>void;rotate:()=>void;placeAt:(x:number,y:number)=>void;reset:(id:string)=>void;setName:(n:string)=>void}
-export const useLayoutEditor=create<EditorState>((set,get)=>({active:false,moves:{},selected:null,name:'',
- open:()=>{set({active:true,moves:structuredClone(ACTIVE_VARIANT?.moves||{}),selected:null,name:ACTIVE_VARIANT?ACTIVE_VARIANT.name+' (sửa)':'Phương án '+(loadVariants().length+1)});useGame.getState().setCamera('top');useGame.getState().focusAt(expand(9.3,3));},
- close:()=>set({active:false,selected:null}),
+interface EditorState{active:boolean;moves:Record<string,LayoutMove>;selected:string|null;name:string;past:Record<string,LayoutMove>[];future:Record<string,LayoutMove>[];
+ open:(opts?:{keepCamera?:boolean;select?:string|null})=>void;close:()=>void;undo:()=>void;redo:()=>void;select:(id:string|null)=>void;nudge:(dx:number,dy:number)=>void;rotate:()=>void;placeAt:(x:number,y:number)=>void;reset:(id:string)=>void;setName:(n:string)=>void}
+export const useLayoutEditor=create<EditorState>((set,get)=>{
+ // Every edit records the previous moves so Hoàn tác / Làm lại work across nudges, rotations and placements.
+ const commit=(moves:Record<string,LayoutMove>)=>set({moves,past:[...get().past.slice(-79),get().moves],future:[]});
+ return {active:false,moves:{},selected:null,name:'',past:[],future:[],
+ open:(opts={})=>{if(get().active){if(opts.select!==undefined)get().select(opts.select);return;}
+  set({active:true,moves:structuredClone(ACTIVE_VARIANT?.moves||{}),past:[],future:[],selected:null,name:ACTIVE_VARIANT?ACTIVE_VARIANT.name+' (sửa)':'Phương án '+(loadVariants().length+1)});
+  if(opts.select)get().select(opts.select);
+  if(!opts.keepCamera){useGame.getState().setCamera('top');useGame.getState().focusAt(expand(9.3,3));}},
+ close:()=>set({active:false,selected:null,past:[],future:[]}),
+ undo:()=>{const past=get().past;if(!past.length)return;set({moves:past[past.length-1],past:past.slice(0,-1),future:[get().moves,...get().future]});},
+ redo:()=>{const [next,...rest]=get().future;if(!next)return;set({moves:next,future:rest,past:[...get().past,get().moves]});},
  select:id=>set({selected:id&&editable(plan.items.find(i=>i.id===id))?id:null}),
- nudge:(dx,dy)=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;set({moves:{...get().moves,[id]:{...cur,x:+(cur.x+dx).toFixed(3),y:+(cur.y+dy).toFixed(3)}}});},
- rotate:()=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;set({moves:{...get().moves,[id]:{...cur,rot:(cur.rot+90)%360}}});},
- placeAt:(x,y)=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;const [sx,sy]=contract(x,y);set({moves:{...get().moves,[id]:{...cur,x:Math.round(sx*20)/20,y:Math.round(sy*20)/20}}});},
- reset:id=>{const m={...get().moves};const s=source(id);if(s)m[id]={x:s.x,y:s.y,rot:s.rot};set({moves:m});},
+ nudge:(dx,dy)=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;commit({...get().moves,[id]:{...cur,x:+(cur.x+dx).toFixed(3),y:+(cur.y+dy).toFixed(3)}});},
+ rotate:()=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;commit({...get().moves,[id]:{...cur,rot:(cur.rot+90)%360}});},
+ placeAt:(x,y)=>{const id=get().selected;if(!id)return;const cur=current(get().moves,id);if(!cur)return;const [sx,sy]=contract(x,y);commit({...get().moves,[id]:{...cur,x:Math.round(sx*20)/20,y:Math.round(sy*20)/20}});},
+ reset:id=>{const m={...get().moves};const s=source(id);if(s)m[id]={x:s.x,y:s.y,rot:s.rot};commit(m);},
  setName:name=>set({name}),
-}));
+};});
 /** Current pose of an item in drawing coordinates (edited move or source). */
 function current(moves:Record<string,LayoutMove>,id:string):LayoutMove|null{const s=source(id);if(!s)return null;return moves[id]||{x:s.x,y:s.y,rot:s.rot};}
 /** World footprint of an edited item and whether it fits. */
@@ -42,8 +50,8 @@ export function LayoutEditorPanel(){
  const e=useLayoutEditor();const selectedInGame=useGame(s=>s.selected);
  useEffect(()=>{if(e.active)e.select(selectedInGame);},[selectedInGame,e.active]);
  useEffect(()=>{if(!e.active)return;const key=(ev:KeyboardEvent)=>{if((ev.target as HTMLElement)?.tagName==='INPUT')return;const step=ev.shiftKey?.25:.05;
-  if(ev.key==='ArrowLeft'){e.nudge(-step,0);ev.preventDefault();}if(ev.key==='ArrowRight'){e.nudge(step,0);ev.preventDefault();}if(ev.key==='ArrowUp'){e.nudge(0,-step);ev.preventDefault();}if(ev.key==='ArrowDown'){e.nudge(0,step);ev.preventDefault();}if(ev.key.toLowerCase()==='r')e.rotate();};
-  window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);},[e.active,e.selected]);
+  if(ev.key==='ArrowLeft'){e.nudge(-step,0);ev.preventDefault();}if(ev.key==='ArrowRight'){e.nudge(step,0);ev.preventDefault();}if(ev.key==='ArrowUp'){e.nudge(0,-step);ev.preventDefault();}if(ev.key==='ArrowDown'){e.nudge(0,step);ev.preventDefault();}if(ev.key.toLowerCase()==='r'&&!ev.ctrlKey)e.rotate();if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();if(ev.shiftKey)e.redo();else e.undo();}if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'){ev.preventDefault();e.redo();}};
+  window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);},[e.active,e.selected,e.past,e.future]);
  const [error,setError]=useState('');
  if(!e.active)return null;
  const list=changed(e.moves);const it=e.selected?plan.items.find(i=>i.id===e.selected):null;const fp=e.selected?footprint(e.selected,e.moves):null;

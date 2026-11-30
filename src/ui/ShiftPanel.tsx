@@ -29,7 +29,7 @@ function ShiftSetup(){
    </div>
    {SPACE_MODE==='expanded'&&<p className="hint warn">Lối đi đang rộng hơn bản vẽ. Hãy chuyển "Theo bản vẽ" khi cần số đo để ra quyết định.</p>}
    <label>Phương án bố trí<select value={ACTIVE_VARIANT?.id||''} onChange={e=>activateVariant(e.target.value||null)}><option value="">Bản vẽ gốc</option>{variants.map(v=><option key={v.id} value={v.id}>{v.name} · {Object.keys(v.moves).length} thiết bị dời</option>)}</select></label>
-   <button className="ghost-btn" onClick={edit}>✎ Chỉnh bố trí thiết bị…</button>
+   <button className="ghost-btn" onClick={()=>edit()}>✎ Chỉnh bố trí thiết bị…</button>
    {issues.length>0&&<p className="hint bad">⚠ Không có chỗ đứng thao tác cho: {issues.join(', ')}. Các trạm này sẽ bị bỏ qua trong ca.</p>}
   </section>
   <section className="shift-section">

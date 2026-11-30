@@ -15,6 +15,9 @@ import * as shiftApi from '../service/sim';
 import {ServiceWorld} from './ServiceWorld';
 import {LayoutGhosts,useLayoutEditor} from '../ui/LayoutEditor';
 import {useView} from '../ui/mode';
+import {usePrefs,useLook,useZoom,releasePointer} from '../ui/prefs';
+import {resolveObject} from '../content/store';
+import {selectObject} from '../content/selection';
 import {plan,expand} from '../data/layout';
 const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
 import {cameraClear} from '../game/navigation';
@@ -67,9 +70,9 @@ function PathPreview(){
  return <><primitive object={route}/><mesh ref={goal} visible={false} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.12,.17,24]}/><meshBasicMaterial color="#e3bf70"/></mesh></>;
 }
 function CameraRig(){
- const {camera,gl,size}=useThree(),mode=useGame(s=>s.camera),focus=useGame(s=>s.focus),focusVersion=useGame(s=>s.focusVersion),viewScale=useGame(s=>s.viewScale);
- const controls=useRef<any>(null),keys=useRef(new Set<string>()),view=useRef({yaw:0,pitch:.24,drag:false}),previous=useRef(''),input=useRef({forward:0,turn:0}),rig=useRef({ready:false,distance:2.6,look:new T.Vector3()});
- const topZoom=viewScale<15?Math.min(size.width/10,(size.height-220)/7):Math.min((size.width-350)/(plan.room.width+2),(size.height-285)/(plan.room.depth+.6));
+ const {camera,gl,size}=useThree(),setEvents=useThree(s=>s.setEvents),mode=useGame(s=>s.camera),focus=useGame(s=>s.focus),focusVersion=useGame(s=>s.focusVersion),viewScale=useGame(s=>s.viewScale);
+ const controls=useRef<any>(null),keys=useRef(new Set<string>()),view=useRef({yaw:0,pitch:.24,drag:false}),previous=useRef(''),input=useRef({forward:0,turn:0,side:0}),rig=useRef({ready:false,distance:2.6,look:new T.Vector3()});
+ const topZoomRef=useRef(1);const topZoom=viewScale<15?Math.min(size.width/10,(size.height-220)/7):Math.min((size.width-350)/(plan.room.width+2),(size.height-285)/(plan.room.depth+.6));
  useEffect(()=>{
   const state=useGame.getState(),chef=state.chefs.find(c=>c.id===state.activeChef)!;
   if(mode==='first'||mode==='third'){view.current.yaw=chef.yaw;view.current.pitch=mode==='first'?.02:.5;}
@@ -79,14 +82,43 @@ function CameraRig(){
   if(mode==='top'){camera.up.set(0,0,-1);camera.position.set(focus[0],30,focus[1]);camera.lookAt(focus[0],0,focus[1]);}
   if(controls.current){controls.current.target.set(focus[0],0,focus[1]);controls.current.update();}
  },[mode,camera,focusVersion]);
+ topZoomRef.current=topZoom;
  useEffect(()=>{
-  const down=(e:KeyboardEvent)=>{if((shiftApi.shiftActive()||useLayoutEditor.getState().active)&&!['1','2','3','4','escape','f','tab'].includes(e.key.toLowerCase()))return;if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'&&g.selected)request({action:body(g.selected)?.states.open?'close':'open',actor:g.activeChef,target:g.selected});if(k==='escape'){shiftApi.useShift.getState().place(null);cancelActor(g.activeChef);g.cancel();}if(k==='f'){const c=g.chefs.find(c=>c.id===g.activeChef)!;g.focusAt(c.position);}if(['1','2','3','4'].includes(k))g.setCamera((['isometric','third','first','top']as const)[+k-1]);};
+  const down=(e:KeyboardEvent)=>{if((shiftApi.shiftActive()||useLayoutEditor.getState().active)&&!['1','2','3','4','escape','f','tab'].includes(e.key.toLowerCase()))return;if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'){const aimed=mode==='first'?useContent.getState().hovered:null,target=aimed||g.selected;
+   if(target){const o=resolveObject(target);
+    // Openable things (doors, fridges) toggle directly; anything else opens its action panel and frees the cursor.
+    if(o?.definition.capabilities.includes('openable'))request({action:body(target)?.states.open?'close':'open',actor:g.activeChef,target});
+    else{selectObject(target,'body');releasePointer();}}}if(k==='escape'){shiftApi.useShift.getState().place(null);cancelActor(g.activeChef);g.cancel();}if(k==='f'){const c=g.chefs.find(c=>c.id===g.activeChef)!;g.focusAt(c.position);}if(['1','2','3','4'].includes(k))g.setCamera((['isometric','third','first','top']as const)[+k-1]);};
   const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const blur=()=>{keys.current.clear();view.current.drag=false;};
-  const pointerDown=(e:PointerEvent)=>{if((mode==='first'||mode==='third')&&e.button===0){view.current.drag=true;gl.domElement.setPointerCapture(e.pointerId);}};
-  const pointerUp=()=>{view.current.drag=false;};const pointerMove=(e:PointerEvent)=>{if(view.current.drag){view.current.yaw-=e.movementX*.004;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.003,-.65,1.2);}};
-  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);gl.domElement.addEventListener('pointerdown',pointerDown);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointermove',pointerMove);
-  return()=>{blur();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);gl.domElement.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointermove',pointerMove);};
- },[mode,gl]);
+  // First-person mouse look: click the scene to capture the mouse (pointer lock), move to look, Esc releases.
+  // Touchpad users can keep the drag style in Settings. While captured, 3D pointer events are paused so the
+  // stale cursor position cannot select objects or send the chef walking; aiming uses the screen centre.
+  const lockMode=()=>mode==='first'&&usePrefs.getState().lookMode==='lock';
+  const locked=()=>document.pointerLockElement===gl.domElement;
+  const pointerDown=(e:PointerEvent)=>{if(e.button!==0)return;
+   if(lockMode()){if(!locked()&&!shiftApi.shiftActive()&&useView.getState().view==='explore'){setEvents({enabled:false});try{const r=gl.domElement.requestPointerLock() as unknown;if(r instanceof Promise)r.catch(()=>setEvents({enabled:true}));}catch{setEvents({enabled:true});}}return;}
+   if(mode==='first'||mode==='third'){view.current.drag=true;gl.domElement.setPointerCapture(e.pointerId);}};
+  const pointerUp=()=>{view.current.drag=false;};
+  const pointerMove=(e:PointerEvent)=>{const p=usePrefs.getState(),limit=p.pitchLimit*Math.PI/180;
+   if(locked()){const k=p.sensitivity;view.current.yaw-=e.movementX*.0022*k;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.0022*k*(p.invertY?-1:1),-limit,limit);return;}
+   if(view.current.drag){view.current.yaw-=e.movementX*.004*p.sensitivity;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.003*p.sensitivity*(p.invertY?-1:1),mode==='first'?-limit:-.65,mode==='first'?limit:1.2);}};
+  const lockChange=()=>{const on=locked();useLook.setState({locked:on});setEvents({enabled:!on});if(!on)keys.current.clear();};
+  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);gl.domElement.addEventListener('pointerdown',pointerDown);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointermove',pointerMove);document.addEventListener('pointerlockchange',lockChange);document.addEventListener('pointerlockerror',lockChange);
+  return()=>{blur();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);gl.domElement.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointermove',pointerMove);document.removeEventListener('pointerlockchange',lockChange);document.removeEventListener('pointerlockerror',lockChange);
+   if(locked())releasePointer();setEvents({enabled:true});useLook.setState({locked:false});};
+ },[mode,gl,setEvents]);
+ // Zoom buttons in the HUD: dolly the orbit camera (overview) or scale the orthographic plan view.
+ useEffect(()=>{
+  const ref=35;
+  const percent=()=>{if(mode==='top')return Math.round(camera.zoom/Math.max(1e-3,topZoomRef.current)*100);const c=controls.current;if(mode!=='isometric'||!c)return 100;return Math.round(ref/camera.position.distanceTo(c.target)*100);};
+  const report=()=>{const p=percent();if(p!==useZoom.getState().percent)useZoom.setState({percent:p});};
+  const zoom=(f:number)=>{const c=controls.current;
+   if(mode==='top'){camera.zoom=T.MathUtils.clamp(camera.zoom*f,15,160);camera.updateProjectionMatrix();c?.update();}
+   else if(mode==='isometric'&&c){const off=camera.position.clone().sub(c.target),d=T.MathUtils.clamp(off.length()/f,2.5,55);camera.position.copy(c.target).add(off.setLength(d));c.update();}
+   report();};
+  useZoom.setState({zoom});const c=controls.current;c?.addEventListener('change',report);const t=window.setTimeout(report,60);
+  return()=>{c?.removeEventListener('change',report);window.clearTimeout(t);};
+ },[mode,camera,focusVersion]);
  useFrame((_,delta)=>{
   const dt=Math.min(delta,.05),g=useGame.getState(),k=keys.current;
   // In immersive views, left/right steer the heading instead of strafing.
@@ -94,16 +126,19 @@ function CameraRig(){
   const currentChef=g.chefs.find(c=>c.id===g.activeChef)!;
   if(previous.current!==g.activeChef){previous.current=g.activeChef;view.current.yaw=currentChef.yaw;}
   const forward=Number(k.has('w')||k.has('arrowup'))-Number(k.has('s')||k.has('arrowdown'));
-  const horizontal=Number(k.has('d')||k.has('arrowright'))-Number(k.has('a')||k.has('arrowleft'));
+  // Góc nhìn mắt: chuột quay đầu, A/D bước ngang, ←/→ vẫn quay. Theo sau: A/D quay như cũ.
+  const fps=mode==='first';
+  const horizontal=fps?Number(k.has('arrowright'))-Number(k.has('arrowleft')):Number(k.has('d')||k.has('arrowright'))-Number(k.has('a')||k.has('arrowleft'));
+  const side=fps?Number(k.has('d'))-Number(k.has('a')):0;
   const editing=!!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
   if(editing)k.clear();
   // Ease raw key state so starts, stops and turns ramp instead of snapping.
   const ease=(v:number,target:number)=>T.MathUtils.damp(v,target,target===0?11:7,dt);
-  input.current.forward=ease(input.current.forward,editing?0:forward);input.current.turn=ease(input.current.turn,editing?0:horizontal);
-  if(Math.abs(input.current.forward)<.02&&!forward)input.current.forward=0;if(Math.abs(input.current.turn)<.02&&!horizontal)input.current.turn=0;
+  input.current.forward=ease(input.current.forward,editing?0:forward);input.current.turn=ease(input.current.turn,editing?0:horizontal);input.current.side=ease(input.current.side,editing?0:side);
+  if(Math.abs(input.current.forward)<.02&&!forward)input.current.forward=0;if(Math.abs(input.current.turn)<.02&&!horizontal)input.current.turn=0;if(Math.abs(input.current.side)<.02&&!side)input.current.side=0;
   const smoothForward=input.current.forward,smoothTurn=input.current.turn;
   if(immersive&&!editing&&useContent.getState().mode!=='studio')view.current.yaw=T.MathUtils.euclideanModulo(view.current.yaw-smoothTurn*1.9*dt+Math.PI,Math.PI*2)-Math.PI;
-  const strafe=immersive?0:smoothTurn;
+  const strafe=fps?input.current.side:immersive?0:smoothTurn;
   const dir=new T.Vector3();if(immersive)dir.set(Math.sin(view.current.yaw),0,Math.cos(view.current.yaw));else if(mode==='top')dir.set(0,0,-1);else{camera.getWorldDirection(dir);dir.y=0;dir.normalize();}
   // During a shift the simulation owns every character; the layout editor owns the arrow keys.
   if(shiftApi.shiftActive()||useLayoutEditor.getState().active){keys.current.clear();input.current.forward=input.current.turn=0;}
