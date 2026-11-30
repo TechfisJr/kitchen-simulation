@@ -90,7 +90,7 @@ export function Architecture(){
   {boundary.map((a,i)=>{const b=boundary[(i+1)%boundary.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const angle=-Math.atan2(b[1]-a[1],b[0]-a[0]);const glazed=(a[0]>12&&b[0]>12)||(a[1]>18&&b[1]>18);const h=wallH;return <group key={i} position={[(a[0]+b[0])/2,0,(a[1]+b[1])/2]} rotation={[0,angle,0]} onClick={e=>e.stopPropagation()}>
    <mesh position={[0,.06,0]} castShadow receiveShadow><boxGeometry args={[length+.12,.12,.2]}/><meshStandardMaterial color="#4a4136" roughness={.7}/></mesh>
    <mesh position={[0,h/2+.12,0]} castShadow={!glazed} receiveShadow><boxGeometry args={[length,h,glazed?.06:.18]}/><meshStandardMaterial color={glazed?'#bcd6d4':'#efe8da'} transparent={glazed} opacity={glazed?.16:1} depthWrite={!glazed} roughness={glazed?.08:.88} metalness={glazed?.2:0}/></mesh>
-   <mesh position={[0,h+.13,0]} castShadow><boxGeometry args={[length+.04,.04,glazed?.1:.22]}/><meshStandardMaterial color={glazed?'#2f3a37':'#6d5438'} roughness={.5} metalness={glazed?.5:.1}/></mesh>
+   <mesh position={[0,h+.13,0]} castShadow><boxGeometry args={[length+.04,.04,glazed?.1:.22]}/><meshStandardMaterial color={glazed?'#2f3a37':'#b7a68a'} roughness={.5} metalness={glazed?.5:.1}/></mesh>
    {glazed&&Array.from({length:Math.max(1,Math.floor(length/1.4))+1},(_,j)=>{const n=Math.max(1,Math.floor(length/1.4));return <mesh key={j} position={[-length/2+j*length/n,h/2+.12,0]}><boxGeometry args={[.04,h,.1]}/><meshStandardMaterial color="#2f3a37" metalness={.5} roughness={.4}/></mesh>;})}
   </group>;})}
   {/* Floor slab: the storey reads as a clean architectural model. */}

@@ -366,7 +366,8 @@
       "d": 0.3,
       "h": 0.85,
       "fixed": true,
-      "mep": {}
+      "mep": {},
+      "style": "half_round"
     },
     {
       "id": "it_wc_toilet_vip",
@@ -461,9 +462,9 @@
       "name": "Thang máy hàng (giếng 1, cửa mở ra sảnh)",
       "x": 1.7,
       "y": 4.25,
-      "rot": 0,
-      "w": 2.2,
-      "d": 2.1,
+      "rot": 270,
+      "w": 2.1,
+      "d": 2.2,
       "h": 2.8,
       "fixed": true,
       "mep": {}
@@ -1897,7 +1898,8 @@
       "d": 0.1,
       "h": 2.8,
       "mep": {},
-      "fixed": true
+      "fixed": true,
+      "style": "movable"
     },
     {
       "id": "cab_wall_1",
@@ -1910,7 +1912,8 @@
       "d": 0.53,
       "h": 2.2,
       "fixed": true,
-      "mep": {}
+      "mep": {},
+      "style": "built_in"
     },
     {
       "id": "cab_wall_2",
@@ -1923,7 +1926,8 @@
       "d": 0.3,
       "h": 2.2,
       "fixed": true,
-      "mep": {}
+      "mep": {},
+      "style": "built_in"
     },
     {
       "id": "cab_tt_1",
@@ -2022,9 +2026,9 @@
       "name": "Thang máy khách (giếng 2)",
       "x": 1.45,
       "y": 6.74,
-      "rot": 0,
-      "w": 2,
-      "d": 2.1,
+      "rot": 270,
+      "w": 2.1,
+      "d": 2,
       "h": 2.8,
       "mep": {},
       "fixed": true
@@ -2035,9 +2039,9 @@
       "name": "Thang máy khách (giếng 3)",
       "x": 1.42,
       "y": 8.98,
-      "rot": 0,
-      "w": 2,
-      "d": 1.9,
+      "rot": 270,
+      "w": 1.9,
+      "d": 2,
       "h": 2.8,
       "mep": {},
       "fixed": true
@@ -2121,7 +2125,8 @@
       "d": 0.25,
       "h": 1.2,
       "fixed": true,
-      "mep": {}
+      "mep": {},
+      "style": "built_in"
     },
     {
       "id": "door_wc_vest",
@@ -2926,6 +2931,6 @@
       ]
     }
   ],
-  "templateRev": 8,
+  "templateRev": 9,
   "vaultId": "floor3_restaurant"
 }

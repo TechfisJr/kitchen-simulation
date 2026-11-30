@@ -1,6 +1,9 @@
+import {SPACE_MODE as SPACE_MODE_} from '/src/data/layout.ts';
+// Chef aisle differs per space mode (drawing 4.46 m, widened 5.1 m).
+const AISLE=SPACE_MODE_==='drawing'?4.46:5.1;
 export function equipmentChecks(e,run){
  const g=e.useGame,checks=[],assert=(name,pass,detail)=>checks.push({name,pass:!!pass,detail});const saved={bodies:structuredClone(e.useSimulation.getState().bodies),chefs:structuredClone(g.getState().chefs),world:localStorage.getItem(e.WORLD_KEY)};
- const reset=()=>{e.cancelActor('chef-01');e.cancelActor('chef-02');e.resetWorld();g.setState({activeChef:'chef-01',chefs:g.getState().chefs.map((c,i)=>({...c,position:i?[10.42,5.1]:[9.07,5.1],path:[],seatedAt:undefined,seatReturnPosition:undefined}))});};
+ const reset=()=>{e.cancelActor('chef-01');e.cancelActor('chef-02');e.resetWorld();g.setState({activeChef:'chef-01',chefs:g.getState().chefs.map((c,i)=>({...c,position:i?[10.42,AISLE]:[9.07,AISLE],path:[],seatedAt:undefined,seatReturnPosition:undefined}))});};
  const tick=(seconds)=>{for(let i=0;i<seconds*20;i++){g.getState().tick(.05);e.tickSimulation(.05);}};
  const hold=id=>e.setRelation(id,{kind:'HeldBy',parent:'chef-01',slot:e.profile(id).hands===2?'both':'right',position:[0,0,.34],yaw:0});
  const sequence=(name,list)=>{const results=[];for(const a of list){const r=run(...a);results.push(r);if(r.status!=='completed')break;}assert(name,results.length===list.length&&results.every(r=>r.status==='completed'),results);return results;};

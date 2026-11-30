@@ -1,0 +1,240 @@
+{
+ "k_dish_washer": {
+  "file": "/assets/equipment/k_dish_washer.glb",
+  "catalogKey": "dishwasher_hood_type",
+  "w": 0.69,
+  "d": 0.68,
+  "h": 1.5
+ },
+ "k_glass_washer": {
+  "file": "/assets/equipment/k_glass_washer.glb",
+  "catalogKey": "under_counter_washer",
+  "w": 0.57,
+  "d": 0.6,
+  "h": 0.85
+ },
+ "k_prerinse": {
+  "file": "/assets/equipment/k_prerinse.glb",
+  "catalogKey": "prerinse_sink",
+  "w": 0.71,
+  "d": 0.71,
+  "h": 0.9
+ },
+ "k_soiled_table": {
+  "file": "/assets/equipment/k_soiled_table.glb",
+  "catalogKey": "soiled_dish_table",
+  "w": 1.12,
+  "d": 0.56,
+  "h": 0.85
+ },
+ "k_handwash_dish": {
+  "file": "/assets/equipment/k_handwash_dish.glb",
+  "catalogKey": "hand_wash_sink",
+  "w": 0.4,
+  "d": 0.36,
+  "h": 0.85
+ },
+ "k_shelf_910": {
+  "file": "/assets/equipment/k_shelf_910.glb",
+  "catalogKey": "vented_shelf_4tier",
+  "w": 0.91,
+  "d": 0.53,
+  "h": 1.6
+ },
+ "k_shelf_1220_a": {
+  "file": "/assets/equipment/k_shelf_1220_a.glb",
+  "catalogKey": "vented_shelf_4tier",
+  "w": 1.22,
+  "d": 0.53,
+  "h": 1.6
+ },
+ "k_upright_chiller": {
+  "file": "/assets/equipment/k_upright_chiller.glb",
+  "catalogKey": "chiller_2_door",
+  "w": 1.4,
+  "d": 0.8,
+  "h": 1.95
+ },
+ "k_shelf_1220_b": {
+  "file": "/assets/equipment/k_shelf_1220_b.glb",
+  "catalogKey": "vented_shelf_4tier",
+  "w": 1.22,
+  "d": 0.53,
+  "h": 1.6
+ },
+ "k_utensil_sink": {
+  "file": "/assets/equipment/k_utensil_sink.glb",
+  "catalogKey": "prep_sink_double",
+  "w": 1.72,
+  "d": 0.69,
+  "h": 0.85
+ },
+ "k_bin_90": {
+  "file": "/assets/equipment/k_bin_90.glb",
+  "catalogKey": "waste_bin_90l",
+  "w": 0.42,
+  "d": 0.42,
+  "h": 0.8
+ },
+ "k_dessert_sink": {
+  "file": "/assets/equipment/k_dessert_sink.glb",
+  "catalogKey": "sink_counter_trash",
+  "w": 0.49,
+  "d": 0.7,
+  "h": 0.85
+ },
+ "k_dessert_chiller": {
+  "file": "/assets/equipment/k_dessert_chiller.glb",
+  "catalogKey": "counter_chiller_1door",
+  "w": 0.86,
+  "d": 0.7,
+  "h": 0.85
+ },
+ "k_dessert_storage": {
+  "file": "/assets/equipment/k_dessert_storage.glb",
+  "catalogKey": "storage_counter",
+  "w": 0.44,
+  "d": 0.7,
+  "h": 0.85
+ },
+ "k_cold_sink_n": {
+  "file": "/assets/equipment/k_cold_sink_n.glb",
+  "catalogKey": "sink_counter_trash",
+  "w": 0.49,
+  "d": 0.7,
+  "h": 0.85
+ },
+ "k_cold_chiller_n": {
+  "file": "/assets/equipment/k_cold_chiller_n.glb",
+  "catalogKey": "counter_chiller_1d2dr",
+  "w": 1.33,
+  "d": 0.7,
+  "h": 0.85
+ },
+ "k_combi": {
+  "file": "/assets/equipment/k_combi.glb",
+  "catalogKey": "combi_oven_compact",
+  "w": 0.72,
+  "d": 0.58,
+  "h": 1.2
+ },
+ "k_counter_freezer": {
+  "file": "/assets/equipment/k_counter_freezer.glb",
+  "catalogKey": "counter_freezer_1door",
+  "w": 0.86,
+  "d": 0.64,
+  "h": 0.85
+ },
+ "k_handwash_foh": {
+  "file": "/assets/equipment/k_handwash_foh.glb",
+  "catalogKey": "hand_wash_sink",
+  "w": 0.4,
+  "d": 0.34,
+  "h": 0.85
+ },
+ "k_cold_chiller_s": {
+  "file": "/assets/equipment/k_cold_chiller_s.glb",
+  "catalogKey": "counter_chiller_1d2dr",
+  "w": 1.33,
+  "d": 0.67,
+  "h": 0.85
+ },
+ "k_cold_sink_s": {
+  "file": "/assets/equipment/k_cold_sink_s.glb",
+  "catalogKey": "sink_counter_trash",
+  "w": 0.49,
+  "d": 0.67,
+  "h": 0.85
+ },
+ "k_neutral_1": {
+  "file": "/assets/equipment/k_neutral_1.glb",
+  "catalogKey": "neutral_table",
+  "w": 0.39,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_induction_4": {
+  "file": "/assets/equipment/k_induction_4.glb",
+  "catalogKey": "induction_cooktop_4",
+  "w": 0.8,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_neutral_2": {
+  "file": "/assets/equipment/k_neutral_2.glb",
+  "catalogKey": "neutral_table",
+  "w": 0.41,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_frytop": {
+  "file": "/assets/equipment/k_frytop.glb",
+  "catalogKey": "induction_frytop_oven",
+  "w": 0.78,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_fryer": {
+  "file": "/assets/equipment/k_fryer.glb",
+  "catalogKey": "electric_fryer_single",
+  "w": 0.41,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_neutral_3": {
+  "file": "/assets/equipment/k_neutral_3.glb",
+  "catalogKey": "neutral_table",
+  "w": 0.4,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_wok": {
+  "file": "/assets/equipment/k_wok.glb",
+  "catalogKey": "induction_wok",
+  "w": 0.79,
+  "d": 0.76,
+  "h": 0.85
+ },
+ "k_hood": {
+  "file": "/assets/equipment/k_hood.glb",
+  "catalogKey": "exhaust_hood",
+  "w": 4,
+  "d": 1,
+  "h": 0.5
+ },
+ "k_pass": {
+  "file": "/assets/equipment/k_pass.glb",
+  "catalogKey": "stone_pass_counter",
+  "w": 3.98,
+  "d": 0.4,
+  "h": 1.05
+ },
+ "k_bev_chiller": {
+  "file": "/assets/equipment/k_bev_chiller.glb",
+  "catalogKey": "counter_chiller_1d2dr",
+  "w": 1.36,
+  "d": 0.68,
+  "h": 0.85
+ },
+ "k_bev_sink": {
+  "file": "/assets/equipment/k_bev_sink.glb",
+  "catalogKey": "sink_counter_trash",
+  "w": 0.5,
+  "d": 0.6,
+  "h": 0.85
+ },
+ "k_bev_handwash": {
+  "file": "/assets/equipment/k_bev_handwash.glb",
+  "catalogKey": "hand_wash_sink",
+  "w": 0.4,
+  "d": 0.3,
+  "h": 0.85
+ },
+ "k_ice": {
+  "file": "/assets/equipment/k_ice.glb",
+  "catalogKey": "ice_maker_bin",
+  "w": 0.58,
+  "d": 0.84,
+  "h": 1.75
+ }
+}

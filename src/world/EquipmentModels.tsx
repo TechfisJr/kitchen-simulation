@@ -1,0 +1,83 @@
+import {Suspense,useMemo,useRef} from 'react';
+import {useFrame,type ThreeEvent} from '@react-three/fiber';
+import {useGLTF} from '@react-three/drei';
+import * as T from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import manifest from '../data/equipment-models.json';
+import {plan,toWorld,toWorldRotation,type PlanItem} from '../data/layout';
+import {entities} from '../game/registry';
+import {useGame} from '../game/store';
+import {resolveHit,selectObject} from '../content/selection';
+
+/* =====================================================================
+ * Kitchen equipment authored in Blender (scripts/build-equipment-library.py),
+ * one GLB per drawing item at its exact size. Static parts are merged per
+ * material; hinge_* / drawer nodes stay live and follow the item's open state.
+ * Items without a matching model keep the procedural version in Equipment.tsx.
+ * ===================================================================== */
+
+type Entry={file:string;catalogKey:string;w:number;d:number;h:number};
+const MODELS=manifest as Record<string,Entry>;
+/** A model applies only while the item still has the size it was built for. */
+export function modelFor(it:PlanItem):Entry|null{
+ const m=MODELS[it.id];if(!m)return null;
+ return Math.abs(m.w-it.w)<.006&&Math.abs(m.d-it.d)<.006&&Math.abs(m.h-it.h)<.006?m:null;
+}
+export const modelledIds=new Set(plan.items.filter(it=>modelFor(it)).map(it=>it.id));
+const OVERHEAD=new Set(['exhaust_hood']);
+
+function isMoving(o:T.Object3D|null){while(o){if(/^(hinge_|drawer)/.test(o.name))return o;o=o.parent;}return null;}
+
+/** Clone a loaded GLB, merge static meshes by material, tag moving parts. */
+function prepare(scene:T.Group){
+ const root=scene.clone(true);root.updateMatrixWorld(true);
+ const inverse=root.matrixWorld.clone().invert();
+ const bins=new Map<T.Material,T.BufferGeometry[]>();const drop:T.Mesh[]=[];
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh))return;
+  o.castShadow=true;o.receiveShadow=true;
+  if(isMoving(o))return;
+  const g=o.geometry.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld));
+  const flat=g.index?g.toNonIndexed():g;for(const k of Object.keys(flat.attributes))if(!['position','normal','uv'].includes(k))flat.deleteAttribute(k);
+  if(!flat.getAttribute('uv'))flat.setAttribute('uv',new T.BufferAttribute(new Float32Array(flat.getAttribute('position').count*2),2));
+  const m=o.material as T.Material;if(!bins.has(m))bins.set(m,[]);bins.get(m)!.push(flat);drop.push(o);
+ });
+ for(const o of drop)o.parent?.remove(o);
+ for(const [m,list] of bins){const geo=mergeGeometries(list);list.forEach(g=>g.dispose());if(!geo)continue;const mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);}
+ const moving:T.Object3D[]=[];
+ root.traverse(o=>{if(/^(hinge_|drawer)/.test(o.name)){o.userData.componentId='door';o.userData.rest=o.position.clone();moving.push(o);}});
+ // Steel reads better a touch brighter under the room environment.
+ root.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&o.material.metalness>.5)o.material.envMapIntensity=1.25;});
+ return {root,moving};
+}
+
+function Model({it,entry}:{it:PlanItem;entry:Entry}){
+ const {scene}=useGLTF(entry.file);
+ const {root,moving}=useMemo(()=>prepare(scene),[scene]);
+ const amount=useRef(0);
+ useFrame((_,dt)=>{
+  if(!moving.length)return;
+  const open=!!entities.get(it.id)?.state.open;
+  amount.current=T.MathUtils.damp(amount.current,open?1:0,7,dt);const a=amount.current;
+  for(const o of moving){const n=o.name;
+   if(n.startsWith('hinge_L'))o.rotation.y=-1.45*a;
+   else if(n.startsWith('hinge_R'))o.rotation.y=1.45*a;
+   else if(n.startsWith('hinge_B'))o.rotation.x=1.3*a;
+   else if(n.startsWith('hinge_T'))o.rotation.x=-1.15*a;
+   else if(n.startsWith('drawer'))o.position.z=(o.userData.rest as T.Vector3).z+it.d*.55*a;}
+ });
+ return <primitive object={root}/>;
+}
+
+export function EquipmentModels(){
+ const mode=useGame(s=>s.camera),selected=useGame(s=>s.selected);const cut=mode==='isometric'||mode==='top';
+ const items=useMemo(()=>plan.items.filter(it=>modelledIds.has(it.id)),[]);
+ const click=(e:ThreeEvent<MouseEvent>,id:string)=>{e.stopPropagation();if(e.delta>5)return;const hit=resolveHit(e.object,e.faceIndex);selectObject(id,hit?.component);};
+ return <>{items.map(it=>{
+  if(cut&&OVERHEAD.has(it.catalogKey))return null;
+  return <group key={it.id} name={it.id} userData={{entityId:it.id}} position={toWorld(it.x,it.y,it.elevation||0)} rotation={[0,toWorldRotation(it.rot),0]} onClick={e=>click(e,it.id)}>
+   <Suspense fallback={null}><Model it={it} entry={modelFor(it)!}/></Suspense>
+   {selected===it.id&&(it.elevation||0)<1.25&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]} raycast={()=>null}><ringGeometry args={[Math.max(it.w,it.d)*.56,Math.max(it.w,it.d)*.58,40]}/><meshBasicMaterial color={'#f2c67c'} transparent opacity={.9} side={T.DoubleSide}/></mesh>}
+  </group>;})}</>;
+}
+for(const e of Object.values(MODELS))useGLTF.preload(e.file);

@@ -1,10 +1,13 @@
 // Shift simulation regression suite. Run in the Vite dev page console:
 //   await (await import('/scripts/shift-checks.js?t='+Date.now())).shiftChecks()
 // Uses the app's own module instance (window.__kitchen.shift) so navigation state is shared.
+import {SPACE_MODE as SPACE_MODE_} from '/src/data/layout.ts';
+// Chef aisle differs per space mode (drawing 4.46 m, widened 5.1 m).
+const AISLE=SPACE_MODE_==='drawing'?4.46:5.1;
 export async function shiftChecks({quick=false}={}){
   const s=window.__kitchen.shift;
   const results=[];const check=(name,pass,detail)=>results.push({name,pass:!!pass,detail});
-  const script=[{t:300,type:'spill',at:[9.3,5.1]},{t:420,type:'breakdown',station:'k_wok'},{t:480,type:'stockout',station:'k_counter_freezer'},{t:520,type:'rush'},{t:640,type:'spill',at:[16,7]},{t:700,type:'breakdown',station:'k_fryer'}];
+  const script=[{t:300,type:'spill',at:[9.3,AISLE]},{t:420,type:'breakdown',station:'k_wok'},{t:480,type:'stockout',station:'k_counter_freezer'},{t:520,type:'rush'},{t:640,type:'spill',at:[16,7]},{t:700,type:'breakdown',station:'k_fryer'}];
 
   // 1 · Determinism: identical config + incidents ⇒ identical outcome.
   const a=s.summarize(s.runHeadless({...s.DEFAULT_CONFIG},script)),b=s.summarize(s.runHeadless({...s.DEFAULT_CONFIG},script));

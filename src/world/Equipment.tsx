@@ -1,3 +1,4 @@
+import {modelledIds} from './EquipmentModels';
 import {body} from '../interaction/engine';
 import {selectObject,resolveHit} from '../content/selection';
 import {useContent} from '../content/store';
@@ -104,7 +105,16 @@ function Wall({it}:{it:PlanItem}){
   const h=mode==='top'?.18:mode==='isometric'?Math.min(it.h,it.catalogKey==='column_square'?1.25:1.05):it.h;
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
   const column=it.catalogKey==='column_square';
-  const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#9aa4a1':'#6d5438';
+  const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#a9b1ae':'#b7a68a';
+  if(it.style==='movable'){
+   // Folding acoustic partition: framed panels on a ceiling track, shadow joints between leaves.
+   const n=Math.max(2,Math.round(it.w/1.0)),pw=it.w/n;
+   return <>{Array.from({length:n},(_,i)=><group key={i} position={[-it.w/2+pw*(i+.5),0,0]}>
+     <Box at={[0,h/2,0]} size={[pw-.02,h,it.d*.8]} color={'#a8865c'} metalness={0} roughness={.7}/>
+     {[-1,1].map(f=><Box key={f} at={[0,h/2,f*it.d*.41]} size={[pw-.11,h-.1,.006]} color={'#ddd4c2'} metalness={0} roughness={.95} castShadow={false}/>)}
+    </group>)}
+    <Box at={[0,h+.02,0]} size={[it.w,.04,it.d*.9]} color={'#8d969a'} metalness={.5} roughness={.4}/></>;
+  }
   return <><Box at={[0,h/2,0]} size={[it.w,h,it.d]} color={body} metalness={0} roughness={.85}/>
    {kitchen&&!column&&mode!=='top'&&[-1,1].map(s=><Box key={s} at={[0,Math.min(h,1.5)/2+.12,s*(it.d/2+.004)]} size={[it.w,Math.min(h,1.5)-.12,.008]} color={'#f4f6f3'} metalness={.05} roughness={.25} castShadow={false}/>)}
    {[-1,1].map(s=><Box key={'p'+s} at={[0,.06,s*(it.d/2+.006)]} size={[it.w,.12,.012]} color={kitchen?'#59625f':'#4a4136'} castShadow={false}/>)}
@@ -116,10 +126,18 @@ function Generic({it}:{it:PlanItem}){
 function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;open:boolean;side:number;cut:boolean;swing:number}){
  const pivot=useRef<THREE.Group>(null);
  useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-side*swing*Math.PI/2:0,9,dt);});
- return <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*Math.PI/2:0,0]}>
-  <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.035]} color={'#526b5c'} metalness={.05}/>
-  {!cut&&<><Box at={[side*w/2,1.52,.021]} size={[w*.57,.67,.012]} color={'#a3c1b2'} metalness={.15}/><Box at={[side*(w-.1),.98,.04]} size={[.09,.022,.025]} color={'#c3aa70'}/></>}
- </group>;
+ // Swing arc drawn on the floor like the CAD symbol, so cutaway views read as a plan rather than loose slabs.
+ const phi=-side*swing*Math.PI/2,theta0=side>0?0:Math.PI,start=Math.min(theta0,theta0+phi);
+ return <>
+  {cut&&<mesh position={[x,.014,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[w-.03,w,28,1,start,Math.abs(phi)]}/><meshBasicMaterial color={'#b98d58'} transparent opacity={.55} depthWrite={false}/></mesh>}
+  <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*Math.PI/2:0,0]}>
+   <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.04]} color={'#d2b48a'} metalness={.02} roughness={.62}/>
+   <Box at={[side*(w-.016),h/2,0]} size={[.012,h-.02,.044]} color={'#a3804f'} metalness={.02} roughness={.6}/>
+   {!cut&&<><Box at={[side*w/2,1.45,.022]} size={[w*.5,.9,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/><Box at={[side*w/2,.55,.022]} size={[w*.5,.62,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/></>}
+   <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
+   <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,-.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
+  </group>
+ </>;
 }
 function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
@@ -165,7 +183,7 @@ export function Equipment(){
   const selected=useGame(s=>s.selected),mode=useGame(s=>s.camera);
   useGame(s=>s.revision);
   const pack=useContent(s=>s.pack);
-    const items=useMemo(()=>sliceItems.filter(it=>!furnitureTypes.has(it.catalogKey)&&pack.definitions.find(d=>d.id===it.catalogKey)?.asset.kind!=='glb'),[pack]);
+    const items=useMemo(()=>sliceItems.filter(it=>!furnitureTypes.has(it.catalogKey)&&!modelledIds.has(it.id)&&pack.definitions.find(d=>d.id===it.catalogKey)?.asset.kind!=='glb'),[pack]);
   const handleClick=(event:ThreeEvent<MouseEvent>,id:string)=>{event.stopPropagation();if(event.delta>5)return;const hit=resolveHit(event.object,event.faceIndex);selectObject(id,hit?.component)};
   return <StaticBatch version={mode+useContent(s=>s.revision)}>{items.map(it=>{
     const open=entities.get(it.id)?.state.open||false;

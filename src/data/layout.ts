@@ -4,6 +4,8 @@ export interface PlanItem {
   id: string; catalogKey: string; name: string;
   x: number; y: number; w: number; d: number; h: number; rot: number;
   fixed: boolean; elevation?: number;
+  /** Rendering variant within a catalog type: 'half_round' console, 'built_in' wall cabinet, 'movable' partition. */
+  style?: string;
   mep: Record<string, unknown>;
 }
 export interface FloorPlan {
@@ -31,7 +33,8 @@ const writeStore=(key:string,value:string|null)=>{try{if(value===null)localStora
 /** 'drawing' = exact dimensions of the CAD drawing (use for measurement); 'expanded' = widened aisles (presentation). */
 export type SpaceMode='drawing'|'expanded';
 export const SPACE_MODE_KEY='solavita.space.mode';
-export const SPACE_MODE:SpaceMode=readStore(SPACE_MODE_KEY)==='drawing'?'drawing':'expanded';
+// True drawing dimensions by default; the widened aisles are an opt-in presentation mode.
+export const SPACE_MODE:SpaceMode=readStore(SPACE_MODE_KEY)==='expanded'?'expanded':'drawing';
 const STRIPS={x:[{at:14.3,add:.5}],y:[{at:2.36,add:.35},{at:4.33,add:.6}]};
 export const EXPANSION:{x:{at:number;add:number}[];y:{at:number;add:number}[]}=SPACE_MODE==='expanded'?STRIPS:{x:[],y:[]};
 

@@ -22,6 +22,7 @@ import {plan,expand} from '../data/layout';
 const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
 import {cameraClear} from '../game/navigation';
 import {Equipment} from './Equipment';
+import {EquipmentModels} from './EquipmentModels';
 import {Furniture} from './Furniture';
 import {Architecture} from './Architecture';
 import {Chefs} from './Chef';
@@ -176,4 +177,4 @@ function CameraRig(){
  return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
 }
 function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={game:useGame,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
-export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/></>;});
+export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/></>;});

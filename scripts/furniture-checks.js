@@ -1,9 +1,12 @@
 // Run against the live stores: furnitureChecks(debug, runAction, navigation).
+import {SPACE_MODE as SPACE_MODE_} from '/src/data/layout.ts';
+// Chef aisle differs per space mode (drawing 4.46 m, widened 5.1 m).
+const AISLE=SPACE_MODE_==='drawing'?4.46:5.1;
 export function furnitureChecks(e, run, nav) {
  const g=e.useGame, checks=[], assert=(name,pass,detail)=>checks.push({name,pass:!!pass,detail});
  const saved={bodies:structuredClone(e.useSimulation.getState().bodies),chefs:structuredClone(g.getState().chefs),world:localStorage.getItem(e.WORLD_KEY)};
  const chair='tb_diag_1-chair-0',table='tb_diag_1',cart='service_trolley';
- const position=(x,z)=>g.setState({activeChef:'chef-01',chefs:g.getState().chefs.map((c,i)=>({...c,position:i?[10.42,5.1]:[x,z],path:[],seatedAt:undefined,seatReturnPosition:undefined}))});
+ const position=(x,z)=>g.setState({activeChef:'chef-01',chefs:g.getState().chefs.map((c,i)=>({...c,position:i?[10.42,AISLE]:[x,z],path:[],seatedAt:undefined,seatReturnPosition:undefined}))});
  const reset=()=>{e.cancelActor('chef-01');e.cancelActor('chef-02');e.resetWorld();e.useSimulation.setState({jobs:[],reservations:{},paused:{}});position(9.07,4.47);};
  try{
  reset();let r=run('sit',chair);assert('Sit on selected chair',r.status==='completed'&&g.getState().chefs[0].seatedAt===chair,r);
