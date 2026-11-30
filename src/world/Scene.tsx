@@ -93,18 +93,22 @@ function CameraRig(){
   // First-person mouse look: click the scene to capture the mouse (pointer lock), move to look, Esc releases.
   // Touchpad users can keep the drag style in Settings. While captured, 3D pointer events are paused so the
   // stale cursor position cannot select objects or send the chef walking; aiming uses the screen centre.
-  const lockMode=()=>mode==='first'&&usePrefs.getState().lookMode==='lock';
+  const lockMode=()=>mode==='first'&&usePrefs.getState().lookMode==='lock'&&!useLook.getState().unsupported;
   const locked=()=>document.pointerLockElement===gl.domElement;
   const pointerDown=(e:PointerEvent)=>{if(e.button!==0)return;
-   if(lockMode()){if(!locked()&&!shiftApi.shiftActive()&&useView.getState().view==='explore'){setEvents({enabled:false});try{const r=gl.domElement.requestPointerLock() as unknown;if(r instanceof Promise)r.catch(()=>setEvents({enabled:true}));}catch{setEvents({enabled:true});}}return;}
+   if(lockMode()){
+    // Captured: a left click selects whatever the crosshair is on, then frees the cursor for the panel.
+    if(locked()){const aimed=useContent.getState().hovered;if(aimed){selectObject(aimed,'body');releasePointer();}return;}
+    if(!shiftApi.shiftActive()&&useView.getState().view==='explore'){setEvents({enabled:false});try{const r=gl.domElement.requestPointerLock() as unknown;if(r instanceof Promise)r.catch(lockFailed);}catch{lockFailed();}}return;}
    if(mode==='first'||mode==='third'){view.current.drag=true;gl.domElement.setPointerCapture(e.pointerId);}};
   const pointerUp=()=>{view.current.drag=false;};
   const pointerMove=(e:PointerEvent)=>{const p=usePrefs.getState(),limit=p.pitchLimit*Math.PI/180;
    if(locked()){const k=p.sensitivity;view.current.yaw-=e.movementX*.0022*k;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.0022*k*(p.invertY?-1:1),-limit,limit);return;}
    if(view.current.drag){view.current.yaw-=e.movementX*.004*p.sensitivity;view.current.pitch=T.MathUtils.clamp(view.current.pitch+e.movementY*.003*p.sensitivity*(p.invertY?-1:1),mode==='first'?-limit:-.65,mode==='first'?limit:1.2);}};
+  const lockFailed=()=>{setEvents({enabled:true});if(!useLook.getState().unsupported){useLook.setState({unsupported:true});useGame.setState({message:'Trình duyệt này không cho khóa chuột · đã chuyển sang kéo chuột để nhìn, nhấp vật để chọn.'});}};
   const lockChange=()=>{const on=locked();useLook.setState({locked:on});setEvents({enabled:!on});if(!on)keys.current.clear();};
-  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);gl.domElement.addEventListener('pointerdown',pointerDown);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointermove',pointerMove);document.addEventListener('pointerlockchange',lockChange);document.addEventListener('pointerlockerror',lockChange);
-  return()=>{blur();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);gl.domElement.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointermove',pointerMove);document.removeEventListener('pointerlockchange',lockChange);document.removeEventListener('pointerlockerror',lockChange);
+  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);gl.domElement.addEventListener('pointerdown',pointerDown);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointermove',pointerMove);document.addEventListener('pointerlockchange',lockChange);document.addEventListener('pointerlockerror',lockFailed);
+  return()=>{blur();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);gl.domElement.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointermove',pointerMove);document.removeEventListener('pointerlockchange',lockChange);document.removeEventListener('pointerlockerror',lockFailed);
    if(locked())releasePointer();setEvents({enabled:true});useLook.setState({locked:false});};
  },[mode,gl,setEvents]);
  // Zoom buttons in the HUD: dolly the orbit camera (overview) or scale the orthographic plan view.

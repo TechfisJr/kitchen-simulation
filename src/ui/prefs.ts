@@ -21,7 +21,8 @@ export const usePrefs=create<PrefState>((set,get)=>({...load(),
 }));
 
 /** Whether the mouse is currently captured for first-person look. */
-export const useLook=create<{locked:boolean}>(()=>({locked:false}));
+/** `unsupported`: the browser refused pointer lock (e.g. embedded preview) — fall back to drag-to-look. */
+export const useLook=create<{locked:boolean;unsupported:boolean}>(()=>({locked:false,unsupported:false}));
 export function releasePointer(){if(document.pointerLockElement)document.exitPointerLock();}
 
 /** Camera zoom bridge: the 3D camera rig registers handlers, HUD buttons call them. */

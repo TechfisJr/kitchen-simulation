@@ -133,7 +133,7 @@ function Overlays(){
    <h2>Điều khiển & phím tắt</h2>
    <div className="guide-grid">
     <section><h3><Icon name="iso"/> Tổng quan & Mặt bằng</h3><ul><li>Kéo chuột: xoay · chuột phải kéo: dời · lăn: thu/phóng</li><li>Nhấp sàn hoặc bản đồ nhỏ: nhân vật tự tìm đường</li><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi theo hướng camera · <kbd>Shift</kbd> chạy</li><li>Nhấp vật: chọn và mở bảng thuộc tính</li></ul></section>
-    <section><h3><Icon name="eye"/> Góc nhìn mắt</h3><ul><li>Bấm vào cảnh: khóa chuột, rê chuột để nhìn quanh</li><li><kbd>W</kbd>/<kbd>S</kbd> tiến/lùi · <kbd>A</kbd>/<kbd>D</kbd> bước ngang · <kbd>←</kbd>/<kbd>→</kbd> quay</li><li>Nhắm vật + <kbd>E</kbd>: mở/đóng hoặc mở bảng thao tác · <kbd>R</kbd>: xem chi tiết</li><li><kbd>Esc</kbd>: thả chuột để bấm nút. Bấm lại vào cảnh để tiếp tục</li><li>Touchpad: Cài đặt → Kéo chuột</li></ul></section>
+    <section><h3><Icon name="eye"/> Góc nhìn mắt</h3><ul><li>Bấm vào cảnh: khóa chuột, rê chuột để nhìn quanh</li><li><kbd>W</kbd>/<kbd>S</kbd> tiến/lùi · <kbd>A</kbd>/<kbd>D</kbd> bước ngang · <kbd>←</kbd>/<kbd>→</kbd> quay</li><li>Nhắm vật vào tâm rồi <b>nhấp chuột</b> (hoặc <kbd>R</kbd>): chọn vật, mở bảng thuộc tính và thả chuột</li><li>Nhắm vật + <kbd>E</kbd>: mở/đóng cửa, tủ; vật khác thì mở bảng thao tác</li><li>Tầm ngắm 5 m: vòng tròn vàng ở tâm là đang nhắm trúng vật</li><li><kbd>Esc</kbd>: thả chuột để bấm nút. Bấm lại vào cảnh để tiếp tục</li><li>Touchpad: Cài đặt → Kéo chuột</li></ul></section>
     <section><h3><Icon name="follow"/> Theo sau</h3><ul><li><kbd>W</kbd>/<kbd>S</kbd> tiến/lùi · <kbd>A</kbd>/<kbd>D</kbd> quay</li><li>Kéo chuột để nhìn quanh</li></ul></section>
     <section><h3><Icon name="keyboard"/> Chung</h3><ul><li><kbd>1</kbd>–<kbd>4</kbd> đổi góc nhìn · <kbd>F</kbd> tìm nhân vật · <kbd>Tab</kbd> đổi đầu bếp</li><li><kbd>G</kbd> cầm / đặt vật · <kbd>E</kbd> mở/đóng vật đang chọn</li><li><kbd>Ctrl</kbd>+<kbd>K</kbd> tìm kiếm · <kbd>Esc</kbd> bỏ chọn, dừng đường</li></ul></section>
     <section><h3><Icon name="move"/> Dời bố trí</h3><ul><li>Chọn thiết bị bếp → <b>Di chuyển</b> hoặc <b>Xoay</b> ở thanh dưới</li><li>Mũi tên dời 5 cm (<kbd>Shift</kbd>: 25 cm) · <kbd>R</kbd> xoay 90° · nhấp sàn để đặt</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> hoàn tác / làm lại</li></ul></section>
@@ -238,14 +238,14 @@ export function ZoomBar(){
 
 /* ---------- first-person HUD: reticle, aim hint, mouse-capture prompt ---------- */
 export function FirstPersonHUD(){
- const camera=useGame(s=>s.camera),hovered=useContent(s=>s.hovered),locked=useLook(s=>s.locked),lookMode=usePrefs(s=>s.lookMode),selected=useGame(s=>s.selected);
+ const camera=useGame(s=>s.camera),hovered=useContent(s=>s.hovered),locked=useLook(s=>s.locked),unsupported=useLook(s=>s.unsupported),lookMode=usePrefs(s=>s.lookMode),selected=useGame(s=>s.selected);
  useSimulation(s=>s.revision);
  if(camera!=='first')return null;
  const o=hovered?resolveObject(hovered):null;const openable=o?.definition.capabilities.includes('openable');const isOpen=hovered?!!body(hovered)?.states.open:false;
  return <>
   <div className={'crosshair '+(o?'hit':'')} aria-hidden><span/></div>
-  {o&&<div className="aim-hint"><b>{o.name}</b><span><kbd>E</kbd>{openable?(isOpen?'Đóng':'Mở'):'Thao tác'}</span><span><kbd>R</kbd>Chi tiết</span></div>}
-  {lookMode==='lock'&&!locked&&!selected&&<div className="look-prompt"><Icon name="cursor" size={16}/>Bấm vào cảnh để nhìn quanh · <kbd>Esc</kbd> thả chuột</div>}
+  {o&&<div className="aim-hint"><b>{o.name}</b><span><kbd>E</kbd>{openable?(isOpen?'Đóng':'Mở'):'Thao tác'}</span><span><kbd>Nhấp</kbd>/<kbd>R</kbd>Chọn & xem chi tiết</span></div>}
+  {lookMode==='lock'&&!unsupported&&!locked&&!selected&&<div className="look-prompt"><Icon name="cursor" size={16}/>Bấm vào cảnh để nhìn quanh · <kbd>Esc</kbd> thả chuột</div>}
  </>;
 }
 

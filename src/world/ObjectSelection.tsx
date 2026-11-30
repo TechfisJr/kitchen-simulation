@@ -11,7 +11,7 @@ export function ObjectSelection({children}:{children:ReactNode}){
  const centerTarget=useRef<ReturnType<typeof resolveHit>>(null);
  const timer=useRef(0),ray=useRef(new T.Raycaster()),pickables=useRef<T.Object3D[]>([]),center=useMemo(()=>new T.Vector2(),[]);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&useContent.getState().hovered&&useGame.getState().camera==='first'){selectObject(useContent.getState().hovered,centerTarget.current?.component||'body');releasePointer();}if(e.key==='Escape')selectObject(null);};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
- useFrame((_,dt)=>{timer.current+=dt;if(mode!=='first'||timer.current<.15)return;timer.current=0;ray.current.setFromCamera(center,camera);ray.current.far=4;
+ useFrame((_,dt)=>{timer.current+=dt;if(mode!=='first'||timer.current<.15)return;timer.current=0;ray.current.setFromCamera(center,camera);ray.current.far=5;
   // Three raycasts invisible meshes too. Exclude hidden character rigs and
   // baked originals BEFORE intersection, rather than discarding hits afterward.
   const targets=pickables.current;targets.length=0;
