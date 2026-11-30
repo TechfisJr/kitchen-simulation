@@ -1,4 +1,4 @@
-import {plan,chairPositions,expand3} from '../data/layout';
+import {plan,looseChairs,expand3} from '../data/layout';
 import type {ContentPack,Vec3} from '../content/schema';
 /** Additive migration: never overwrites user definitions or the authoritative plan. */
 export function addInteractionAssets(pack:ContentPack){
@@ -10,7 +10,8 @@ export function addInteractionAssets(pack:ContentPack){
  for(const [id,name,size] of [['dining_chair','Ghế ăn',[.45,.95,.45]],['service_trolley','Xe đẩy phục vụ',[.75,.9,.45]]] as [string,string,Vec3][]){
  if(!pack.definitions.some(d=>d.id===id))pack.definitions.push({id,name,category:'Nội thất tương tác',description:'Nội thất mô phỏng; có thể di chuyển trong bố trí phiên làm việc.',asset:{kind:'procedural',uri:'procedural:'+id},properties:{width:size[0],height:size[1],depth:size[2]},stateSchema:{},components:[{id:'body',name:'Thân',type:'body'}],capabilities:['selectable','inspectable','cleanable'],knowledgeIds:[],sopIds:[],animationRefs:[],anchors:[],actionIds:['inspect','information','sop','preview','locate','actions']});
  }
- for(const t of plan.items.filter(i=>i.catalogKey==='dining_table_2'))chairPositions(t).forEach((p,n)=>{const id=t.id+'-chair-'+n;if(!pack.instances.some(i=>i.id===id))pack.instances.push({id,definitionId:'dining_chair',position:[p[0],0,p[1]],rotation:[0,-t.rot*Math.PI/180+(n===1?Math.PI:0),0],scale:[1,1,1],zone:'Nhà hàng',overrides:{name:'Ghế '+(n+1)+' · '+t.name}});});
+ // Loose chairs only (sofa / booth places have none), each turned to face the table.
+ for(const t of plan.items.filter(i=>i.catalogKey==='dining_table_2'))looseChairs(t).forEach(({point:p,n})=>{const id=t.id+'-chair-'+n;if(!pack.instances.some(i=>i.id===id))pack.instances.push({id,definitionId:'dining_chair',position:[p[0],0,p[1]],rotation:[0,Math.atan2(t.x-p[0],t.y-p[1]),0],scale:[1,1,1],zone:'Nhà hàng',overrides:{name:'Ghế '+(n+1)+' · '+t.name}});});
  if(!pack.instances.some(i=>i.id==='service_trolley'))pack.instances.push({id:'service_trolley',definitionId:'service_trolley',position:expand3([12.5,0,10]),rotation:[0,0,0],scale:[1,1,1],zone:'Nhà hàng',overrides:{}});
  return pack;
 }

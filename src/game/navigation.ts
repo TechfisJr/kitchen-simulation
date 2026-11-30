@@ -3,7 +3,8 @@ export type Point = [number,number];
 export const BODY_RADIUS=.22, CELL=.1;
 const W=Math.ceil(plan.room.width/CELL), H=Math.ceil(plan.room.depth/CELL);
 type Obstacle={x:number;y:number;w:number;d:number;a:number;id:string;h:number};
-const ignored=new Set(['floor_drain','heating_lamp_ceiling','exhaust_hood','door_single','door_double','dining_table_2']);
+// Curved booths are an arc around their table: the bounding box would wall the table in.
+const ignored=new Set(['floor_drain','heating_lamp_ceiling','exhaust_hood','door_single','door_double','dining_table_2','curved_booth']);
 const staticItems:Obstacle[]=plan.items.filter(i=>!ignored.has(i.catalogKey)&&(i.elevation||0)<1.5).map(i=>({x:i.x,y:i.y,w:i.w,d:i.d,a:i.rot*Math.PI/180,id:i.id,h:i.h}));
 const buckets=new Map<string,Obstacle[]>();
 for(const o of staticItems){const r=Math.hypot(o.w,o.d)/2+.5;for(let x=Math.floor(o.x-r);x<=Math.floor(o.x+r);x++)for(let y=Math.floor(o.y-r);y<=Math.floor(o.y+r);y++){const k=`${x},${y}`;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k)!.push(o);}}
@@ -84,7 +85,7 @@ export function findPath(from:Point,to:Point,others:Point[]=[]):Point[]{
 }
 export function approachCandidates(it:PlanItem):Point[]{
  const a=it.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a),result:Point[]=[];const sides=it.catalogKey==='dining_table_2'?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,1],[1,0],[-1,0],[0,-1]];
- for(const [sx,sy]of sides)for(const offset of [0,-.2,.2])for(const margin of (it.catalogKey==='dining_table_2'?[.36,.8]:it.catalogKey==='dining_chair'?[.25,.28,.32,.36]:[.36])){const x=sx*(it.w/2+margin)+(sy?offset:0),y=sy*(it.d/2+margin)+(sx?offset:0);const p:Point=[it.x+x*c-y*s,it.y+x*s+y*c];if(isWalkable(...p))result.push(p);}return result;
+ for(const [sx,sy]of sides)for(const offset of [0,-.2,.2])for(const margin of (it.catalogKey==='dining_table_2'?[.36,.8]:it.catalogKey==='dining_chair'?[.25,.28,.32,.36]:[.36,.5,.62])){const x=sx*(it.w/2+margin)+(sy?offset:0),y=sy*(it.d/2+margin)+(sx?offset:0);const p:Point=[it.x+x*c-y*s,it.y+x*s+y*c];if(isWalkable(...p))result.push(p);}return result;
 }
 export function cameraClear(x:number,y:number,height:number){return insidePlan(x,y)&&![...(buckets.get(`${Math.floor(x)},${Math.floor(y)}`)||[]),...closedDoors.values(),...contentObstacles.values(),...interactionObstacles.values()].some(o=>o.h>height&&hits(x,y,o,.12));}
 export const navigationInfo={cell:CELL,radius:BODY_RADIUS,cells:grid.length,walkableCells:grid.reduce((a,b)=>a+b,0),obstacles:staticItems.length};

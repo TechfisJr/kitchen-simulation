@@ -106,6 +106,14 @@ function Wall({it}:{it:PlanItem}){
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
   const column=it.catalogKey==='column_square';
   const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#a9b1ae':'#b7a68a';
+  if(it.style==='screen'){
+   // CNC timber screen ("bông hoa sự sống") laminated in glass: frame, diamond lattice, glass skin.
+   const n=Math.max(3,Math.round(it.w/.18)),cell=it.w/n,rows=Math.max(2,Math.round(h/.18));
+   return <>{[-1,1].map(s=><Box key={'p'+s} at={[s*(it.w/2-.03),h/2,0]} size={[.06,h,it.d]} color={'#8a6440'} metalness={0} roughness={.6}/>)}
+    <Box at={[0,h-.03,0]} size={[it.w,.06,it.d]} color={'#8a6440'} metalness={0} roughness={.6}/><Box at={[0,.03,0]} size={[it.w,.06,it.d]} color={'#6d4f33'} metalness={0} roughness={.6}/>
+    {Array.from({length:n*rows},(_,i)=>{const cx=-it.w/2+cell*((i%n)+.5),cy=.06+(h-.12)*((Math.floor(i/n))+.5)/rows;return <Box key={i} at={[cx,cy,0]} size={[cell*.62,cell*.62,.025]} color={'#a87e52'} metalness={0} roughness={.6} castShadow={false}/>;})}
+    {[-1,1].map(s=><Box key={'g'+s} at={[0,h/2,s*(it.d/2-.004)]} size={[it.w-.1,h-.1,.006]} color={'#cfe3e0'} metalness={.1} roughness={.05} castShadow={false}/>)}</>;
+  }
   if(it.style==='movable'){
    // Folding acoustic partition: framed panels on a ceiling track, shadow joints between leaves.
    const n=Math.max(2,Math.round(it.w/1.0)),pw=it.w/n;
@@ -139,10 +147,27 @@ function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;ope
   </group>
  </>;
 }
+function SlidingLeaf({x,w,h,open,dir,z}:{x:number;w:number;h:number;open:boolean;dir:number;z:number}){
+ // Sliding timber leaf: moves along the wall line instead of swinging.
+ const g=useRef<THREE.Group>(null);
+ useFrame((_,dt)=>{if(g.current)g.current.position.x=THREE.MathUtils.damp(g.current.position.x,x+(open?dir*w*.92:0),7,dt);});
+ return <group ref={g} position={[x,0,z]} userData={{batchSkip:true,componentId:'door'}}>
+  <Box at={[0,h/2,0]} size={[w-.02,h-.02,.04]} color={'#b78a58'} metalness={.02} roughness={.6}/>
+  {Array.from({length:Math.max(2,Math.round(w/.12))},(_,i)=><Box key={i} at={[-w/2+.06+i*(w-.12)/(Math.max(2,Math.round(w/.12))-1),h/2,.024]} size={[.02,h-.12,.008]} color={'#8f6a40'} metalness={0} roughness={.6} castShadow={false}/>)}
+  <Box at={[-dir*(w/2-.07),Math.min(h*.8,1),.03]} size={[.02,.3,.02]} color={'#b99a58'} metalness={.6}/>
+ </group>;
+}
 function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
  const mode=useGame(s=>s.camera),cut=mode==='top'||mode==='isometric',h=mode==='top'?.16:mode==='isometric'?1.02:2.2;
  const double=it.catalogKey==='door_double';
+ if(it.style==='sliding'){
+  // Leaves part from the centre and stack beside the opening; a slim floor track marks it.
+  return <>{[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
+   <Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>
+   <Box at={[0,.006,0]} size={[it.w,.012,.05]} color={'#8d969a'} metalness={.5} roughness={.4} castShadow={false}/>
+   {double?<><SlidingLeaf x={-it.w/4} w={it.w/2} h={h} open={open} dir={-1} z={.03}/><SlidingLeaf x={it.w/4} w={it.w/2} h={h} open={open} dir={1} z={-.03}/></>:<SlidingLeaf x={0} w={it.w} h={h} open={open} dir={1} z={.03}/>}</>;
+ }
  return <>
   {[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
   <Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>

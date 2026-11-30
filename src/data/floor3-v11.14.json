@@ -1,0 +1,2991 @@
+{
+  "id": "restaurant_floor3_v11_14",
+  "name": "Mặt bằng tầng 3 - Nhà hàng & bếp SOLAVITA (bản OM 11.14)",
+  "scale": 45,
+  "viewMode": "2d",
+  "activeTool": "select",
+  "selectedItemId": null,
+  "selectedItemIds": [],
+  "selectedFlowId": null,
+  "bgImages": [
+    {
+      "id": "bg-floor3-v11.14",
+      "name": "OM SOLAVITA SG 11.14 - trang 7 (đã khớp hệ mét)",
+      "url": "refs/floor3-v11.14.png",
+      "x": -1.31,
+      "y": -0.94,
+      "w": 23.87,
+      "h": 19.71,
+      "opacity": 0.85,
+      "locked": true,
+      "visible": true,
+      "rot": 0
+    }
+  ],
+  "bgImage": {
+    "id": "bg-floor3-master",
+    "name": "Mặt bằng Tầng 3 (Toàn cảnh CAD)",
+    "url": "assets/floor3-plan-highres.png",
+    "x": -1.31,
+    "y": -0.94,
+    "w": 23.87,
+    "h": 19.71,
+    "opacity": 0.85,
+    "locked": true,
+    "visible": true,
+    "rot": 0
+  },
+  "room": {
+    "width": 21.4,
+    "depth": 18.6,
+    "height": 3.2,
+    "walls": [
+      [
+        0,
+        0.03
+      ],
+      [
+        12.1,
+        0.02
+      ],
+      [
+        12.1,
+        1.27
+      ],
+      [
+        13.9,
+        1.37
+      ],
+      [
+        20.65,
+        1.62
+      ],
+      [
+        21.32,
+        1.65
+      ],
+      [
+        21.25,
+        2.05
+      ],
+      [
+        21.15,
+        2.95
+      ],
+      [
+        21.08,
+        4.05
+      ],
+      [
+        20.78,
+        9.5
+      ],
+      [
+        20.75,
+        10
+      ],
+      [
+        20.72,
+        10.5
+      ],
+      [
+        20.49,
+        11
+      ],
+      [
+        20.12,
+        11.37
+      ],
+      [
+        19.74,
+        11.5
+      ],
+      [
+        19.22,
+        11.55
+      ],
+      [
+        15.45,
+        11.38
+      ],
+      [
+        15.4,
+        11.6
+      ],
+      [
+        15.38,
+        14.1
+      ],
+      [
+        15.33,
+        15.1
+      ],
+      [
+        15.25,
+        16
+      ],
+      [
+        15.05,
+        17.18
+      ],
+      [
+        14.77,
+        17.82
+      ],
+      [
+        14.29,
+        18.31
+      ],
+      [
+        13.5,
+        18.5
+      ],
+      [
+        12.67,
+        18.55
+      ],
+      [
+        11.5,
+        18.41
+      ],
+      [
+        0,
+        18.22
+      ]
+    ],
+    "doors": []
+  },
+  "items": [
+    {
+      "id": "col_1c",
+      "catalogKey": "column_square",
+      "name": "Cột K1-C (Trục 1-C)",
+      "x": 0.18,
+      "y": 2.75,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.4,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_2c",
+      "catalogKey": "column_square",
+      "name": "Cột K2-C (Trục 2-C)",
+      "x": 4.61,
+      "y": 2.67,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.5,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_3c",
+      "catalogKey": "column_square",
+      "name": "Cột K3-C (Trục 3-C)",
+      "x": 9.115,
+      "y": 2.86,
+      "rot": 0,
+      "w": 0.45,
+      "d": 0.68,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_4c",
+      "catalogKey": "column_square",
+      "name": "Cột K4-C (Trục 4-C)",
+      "x": 13.53,
+      "y": 3.42,
+      "rot": 0,
+      "w": 0.94,
+      "d": 0.68,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_2b",
+      "catalogKey": "column_square",
+      "name": "Cột K2-B (đầu hành lang phòng riêng)",
+      "x": 4.63,
+      "y": 11.25,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.6,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_3b",
+      "catalogKey": "column_square",
+      "name": "Cột K3-B (giữa 2 cửa phòng riêng)",
+      "x": 8.91,
+      "y": 11.155,
+      "rot": 0,
+      "w": 0.44,
+      "d": 0.47,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_4b",
+      "catalogKey": "column_square",
+      "name": "Cột K4-B (trụ sau tủ trang trí)",
+      "x": 13.55,
+      "y": 11.3,
+      "rot": 0,
+      "w": 0.51,
+      "d": 1.07,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_5b",
+      "catalogKey": "column_square",
+      "name": "Cột K5-B (Trục 5-B)",
+      "x": 17.93,
+      "y": 10.96,
+      "rot": 0,
+      "w": 0.59,
+      "d": 0.75,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_2a",
+      "catalogKey": "column_square",
+      "name": "Cột K2-A (cạnh WC)",
+      "x": 4.05,
+      "y": 16.68,
+      "rot": 0,
+      "w": 0.56,
+      "d": 0.63,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_3a",
+      "catalogKey": "column_square",
+      "name": "Cột phòng riêng 22m2",
+      "x": 7.755,
+      "y": 16.545,
+      "rot": 0,
+      "w": 0.57,
+      "d": 0.63,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_4a",
+      "catalogKey": "column_square",
+      "name": "Cột dãy bàn Đông Nam",
+      "x": 13.58,
+      "y": 14.36,
+      "rot": 0,
+      "w": 0.66,
+      "d": 0.6,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_receptionist",
+      "catalogKey": "reception_cashier",
+      "name": "Bàn lễ tân bán nguyệt 480×1080",
+      "x": 4.99,
+      "y": 6.72,
+      "rot": 0,
+      "w": 1.08,
+      "d": 0.48,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.3
+      },
+      "style": "half_round"
+    },
+    {
+      "id": "it_planter_vip_1",
+      "catalogKey": "planter_divider",
+      "name": "Chậu cây trang trí WC 1",
+      "x": 3.97,
+      "y": 17.42,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.9,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_planter_vip_2",
+      "catalogKey": "planter_divider",
+      "name": "Chậu cây trang trí WC 2",
+      "x": 3.97,
+      "y": 17.85,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.9,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_hall_decor",
+      "catalogKey": "waiter_station",
+      "name": "Bàn decor hành lang (bán nguyệt)",
+      "x": 3.42,
+      "y": 11.55,
+      "rot": 0,
+      "w": 0.98,
+      "d": 0.3,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {},
+      "style": "half_round"
+    },
+    {
+      "id": "it_wc_toilet_vip",
+      "catalogKey": "wc_toilet",
+      "name": "Bồn cầu WC 1",
+      "x": 3.94,
+      "y": 14.84,
+      "rot": 270,
+      "w": 0.43,
+      "d": 0.9,
+      "h": 0.8,
+      "fixed": true,
+      "mep": {
+        "waterSupply": true,
+        "drainage": true
+      }
+    },
+    {
+      "id": "it_wc_lavabo_vip",
+      "catalogKey": "wc_lavabo",
+      "name": "Quầy 2 lavabo WC nam",
+      "x": 4.9,
+      "y": 11.94,
+      "rot": 180,
+      "w": 1.1,
+      "d": 0.52,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "waterSupply": true,
+        "drainage": true
+      }
+    },
+    {
+      "id": "it_wc_toilet_public",
+      "catalogKey": "wc_toilet",
+      "name": "Bồn cầu WC 2 (góc Tây Nam)",
+      "x": 0.82,
+      "y": 17.5,
+      "rot": 270,
+      "w": 0.42,
+      "d": 0.88,
+      "h": 0.8,
+      "fixed": true,
+      "mep": {
+        "waterSupply": true,
+        "drainage": true
+      }
+    },
+    {
+      "id": "it_stairs_exit",
+      "catalogKey": "staircase_fire_exit",
+      "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+      "x": 1.85,
+      "y": 1.52,
+      "rot": 0,
+      "w": 3.4,
+      "d": 2.85,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_door_stairs",
+      "catalogKey": "door_single",
+      "name": "Cửa chống cháy lồng thang 1",
+      "x": 3.98,
+      "y": 2.2,
+      "rot": 180,
+      "w": 0.85,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_elev",
+      "catalogKey": "elevator_door_bank",
+      "name": "Thang máy hàng (giếng 1, cửa mở ra sảnh)",
+      "x": 1.7,
+      "y": 4.25,
+      "rot": 270,
+      "w": 2.1,
+      "d": 2.2,
+      "h": 2.8,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "k_dish_washer",
+      "catalogKey": "dishwasher_hood_type",
+      "name": "Máy rửa chén kiểu chụp (Hood-type)",
+      "x": 9.24,
+      "y": 0.55,
+      "rot": 0,
+      "w": 0.69,
+      "d": 0.68,
+      "h": 1.5,
+      "fixed": true,
+      "mep": {
+        "powerKw": 9.5,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_glass_washer",
+      "catalogKey": "under_counter_washer",
+      "name": "Máy rửa ly âm quầy (Glasses washer)",
+      "x": 9.87,
+      "y": 0.62,
+      "rot": 0,
+      "w": 0.57,
+      "d": 0.6,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 3.2,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_prerinse",
+      "catalogKey": "prerinse_sink",
+      "name": "Chậu tráng sơ chén đĩa (nhánh L bàn chén dơ)",
+      "x": 10.51,
+      "y": 0.5,
+      "rot": 0,
+      "w": 0.5,
+      "d": 0.68,
+      "h": 0.9,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_soiled_table",
+      "catalogKey": "soiled_dish_table",
+      "name": "Bàn gom chén dơ (Soiled dish collecting table)",
+      "x": 11.31,
+      "y": 0.5,
+      "rot": 0,
+      "w": 1.1,
+      "d": 0.68,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_dish_drain",
+      "catalogKey": "floor_drain",
+      "name": "Phễu thu sàn khu rửa chén",
+      "x": 10.4,
+      "y": 1.18,
+      "rot": 0,
+      "w": 0.64,
+      "d": 0.32,
+      "h": 0.1,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_shelf_910",
+      "catalogKey": "vented_shelf_4tier",
+      "name": "Kệ 4 tầng thông gió 910×530×1600",
+      "x": 7.87,
+      "y": 0.33,
+      "rot": 0,
+      "w": 0.91,
+      "d": 0.53,
+      "h": 1.6,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_shelf_1220_a",
+      "catalogKey": "vented_shelf_4tier",
+      "name": "Kệ 4 tầng thông gió 1220×530×1600 (đồ khô) A",
+      "x": 6.63,
+      "y": 0.68,
+      "rot": 90,
+      "w": 1.22,
+      "d": 0.53,
+      "h": 1.6,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_upright_chiller",
+      "catalogKey": "chiller_2_door",
+      "name": "Tủ mát đứng 2 cánh (2 doors upright chiller)",
+      "x": 5.14,
+      "y": 1.14,
+      "rot": 270,
+      "w": 0.68,
+      "d": 0.75,
+      "h": 1.95,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.55,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_shelf_1220_b",
+      "catalogKey": "vented_shelf_4tier",
+      "name": "Kệ 4 tầng thông gió 1220×530×1600 (đồ khô) B",
+      "x": 7.15,
+      "y": 0.68,
+      "rot": 90,
+      "w": 1.22,
+      "d": 0.53,
+      "h": 1.6,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_utensil_sink",
+      "catalogKey": "prep_sink_double",
+      "name": "Bàn 2 hố rửa dụng cụ (Utensil washing)",
+      "x": 12.67,
+      "y": 1.76,
+      "rot": 0,
+      "w": 1.45,
+      "d": 0.68,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_bin_90",
+      "catalogKey": "waste_bin_90l",
+      "name": "Thùng rác 90 lít khu rửa CCDC",
+      "x": 13.45,
+      "y": 1.98,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.8,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_utensil_drain",
+      "catalogKey": "floor_drain",
+      "name": "Phễu thu sàn khu rửa CCDC",
+      "x": 12.56,
+      "y": 2.36,
+      "rot": 0,
+      "w": 0.32,
+      "d": 0.31,
+      "h": 0.1,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_dessert_sink",
+      "catalogKey": "sink_counter_trash",
+      "name": "Đồ ngọt - Quầy chậu kèm ngăn rác",
+      "x": 7.335,
+      "y": 2.84,
+      "rot": 180,
+      "w": 0.49,
+      "d": 0.7,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_dessert_chiller",
+      "catalogKey": "counter_chiller_1door",
+      "name": "Đồ ngọt - Bàn mát 1 cánh",
+      "x": 8.01,
+      "y": 2.84,
+      "rot": 180,
+      "w": 0.86,
+      "d": 0.7,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.3,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_dessert_storage",
+      "catalogKey": "storage_counter",
+      "name": "Đồ ngọt - Quầy tủ chứa đồ",
+      "x": 8.66,
+      "y": 2.84,
+      "rot": 180,
+      "w": 0.44,
+      "d": 0.7,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_cold_sink_n",
+      "catalogKey": "sink_counter_trash",
+      "name": "Đồ nguội - Quầy chậu kèm ngăn rác (phía BOH)",
+      "x": 9.595,
+      "y": 2.88,
+      "rot": 180,
+      "w": 0.49,
+      "d": 0.7,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_cold_chiller_n",
+      "catalogKey": "counter_chiller_1d2dr",
+      "name": "Đồ nguội - Bàn mát 1 cánh 2 ngăn (phía BOH)",
+      "x": 10.505,
+      "y": 2.9,
+      "rot": 180,
+      "w": 1.33,
+      "d": 0.7,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.4,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_combi",
+      "catalogKey": "combi_oven_compact",
+      "name": "Lò Combi nhỏ 6 khay GN 2/3",
+      "x": 7.52,
+      "y": 3.64,
+      "rot": 0,
+      "w": 0.72,
+      "d": 0.58,
+      "h": 1.2,
+      "fixed": true,
+      "mep": {
+        "powerKw": 5.7,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": true,
+        "exhaustM3h": 600
+      }
+    },
+    {
+      "id": "k_counter_freezer",
+      "catalogKey": "counter_freezer_1door",
+      "name": "Bàn đông 1 cánh",
+      "x": 8.41,
+      "y": 3.67,
+      "rot": 0,
+      "w": 0.86,
+      "d": 0.64,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.5,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_handwash_foh",
+      "catalogKey": "hand_wash_sink",
+      "name": "Chậu rửa tay đảo giữa (bếp mở)",
+      "x": 9.065,
+      "y": 3.83,
+      "rot": 0,
+      "w": 0.4,
+      "d": 0.34,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_cold_chiller_s",
+      "catalogKey": "counter_chiller_1d2dr",
+      "name": "Đồ nguội - Bàn mát 1 cánh 2 ngăn (phía bếp mở)",
+      "x": 9.975,
+      "y": 3.685,
+      "rot": 0,
+      "w": 1.33,
+      "d": 0.67,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.4,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_cold_sink_s",
+      "catalogKey": "sink_counter_trash",
+      "name": "Đồ nguội - Quầy chậu kèm ngăn rác (phía bếp mở)",
+      "x": 10.885,
+      "y": 3.685,
+      "rot": 0,
+      "w": 0.49,
+      "d": 0.67,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_neutral_1",
+      "catalogKey": "neutral_table",
+      "name": "Bàn trung gian 1",
+      "x": 7.315,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.39,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_induction_4",
+      "catalogKey": "induction_cooktop_4",
+      "name": "Bếp từ 4 vùng nấu",
+      "x": 7.91,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.8,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 14,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": true,
+        "exhaustM3h": 1200
+      }
+    },
+    {
+      "id": "k_neutral_2",
+      "catalogKey": "neutral_table",
+      "name": "Bàn trung gian 2",
+      "x": 8.515,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.41,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_frytop",
+      "catalogKey": "induction_frytop_oven",
+      "name": "Bếp từ mặt phẳng (Frytop) kèm lò dưới",
+      "x": 9.11,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.78,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 12,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": true,
+        "exhaustM3h": 1200
+      }
+    },
+    {
+      "id": "k_fryer",
+      "catalogKey": "electric_fryer_single",
+      "name": "Bếp chiên nhúng điện",
+      "x": 9.715,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.41,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 9,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": true,
+        "exhaustM3h": 800
+      }
+    },
+    {
+      "id": "k_neutral_3",
+      "catalogKey": "neutral_table",
+      "name": "Bàn trung gian 3",
+      "x": 10.12,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.4,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_wok",
+      "catalogKey": "induction_wok",
+      "name": "Bếp xào từ (Asian wok)",
+      "x": 10.715,
+      "y": 5.27,
+      "rot": 180,
+      "w": 0.79,
+      "d": 0.76,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 8,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": true,
+        "exhaustM3h": 1500
+      }
+    },
+    {
+      "id": "k_lamp_1",
+      "catalogKey": "heating_lamp_ceiling",
+      "name": "Đèn sưởi treo trần 1",
+      "x": 7.32,
+      "y": 5.27,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.15,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.25,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      },
+      "elevation": 1.9
+    },
+    {
+      "id": "k_lamp_2",
+      "catalogKey": "heating_lamp_ceiling",
+      "name": "Đèn sưởi treo trần 2",
+      "x": 8.52,
+      "y": 5.31,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.15,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.25,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      },
+      "elevation": 1.9
+    },
+    {
+      "id": "k_lamp_3",
+      "catalogKey": "heating_lamp_ceiling",
+      "name": "Đèn sưởi treo trần 3",
+      "x": 10.14,
+      "y": 5.36,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.15,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.25,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      },
+      "elevation": 1.9
+    },
+    {
+      "id": "k_hood",
+      "catalogKey": "exhaust_hood",
+      "name": "Tum hút khói line nóng (ước tính - bản vẽ mặt bằng không vẽ tum)",
+      "x": 9.115,
+      "y": 5.22,
+      "rot": 0,
+      "w": 4,
+      "d": 1,
+      "h": 0.5,
+      "fixed": true,
+      "mep": {
+        "powerKw": 1.5,
+        "voltage": 380,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      },
+      "elevation": 2.1
+    },
+    {
+      "id": "k_pass",
+      "catalogKey": "stone_pass_counter",
+      "name": "Quầy đá trước bếp mở",
+      "x": 9.11,
+      "y": 5.85,
+      "rot": 0,
+      "w": 3.98,
+      "d": 0.4,
+      "h": 1.05,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "voltage": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_foh_drain",
+      "catalogKey": "floor_drain",
+      "name": "Phễu thu sàn bếp mở",
+      "x": 10.6,
+      "y": 4.58,
+      "rot": 0,
+      "w": 0.25,
+      "d": 0.25,
+      "h": 0.1,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_bev_chiller",
+      "catalogKey": "counter_chiller_1door",
+      "name": "Đồ uống - Bàn mát 1 cánh (1 door counter chiller)",
+      "x": 5.12,
+      "y": 1.98,
+      "rot": 270,
+      "w": 0.7,
+      "d": 0.68,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0.4,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": false,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_ice",
+      "catalogKey": "ice_maker_bin",
+      "name": "Máy làm đá viên (sảnh)",
+      "x": 5.32,
+      "y": 4.96,
+      "rot": 180,
+      "w": 0.58,
+      "d": 0.84,
+      "h": 1.75,
+      "fixed": true,
+      "mep": {
+        "powerKw": 1.2,
+        "voltage": 220,
+        "gasKw": 0,
+        "waterSupply": true,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "k_ice_drain",
+      "catalogKey": "floor_drain",
+      "name": "Phễu thu sàn máy đá",
+      "x": 5.35,
+      "y": 4.35,
+      "rot": 0,
+      "w": 0.25,
+      "d": 0.25,
+      "h": 0.1,
+      "fixed": true,
+      "mep": {
+        "powerKw": 0,
+        "gasKw": 0,
+        "waterSupply": false,
+        "drainage": true,
+        "exhaustRequired": false,
+        "exhaustM3h": 0
+      }
+    },
+    {
+      "id": "door_boh_lobby",
+      "catalogKey": "door_single",
+      "name": "Cửa lật bếp trong ↔ sảnh (2 chiều)",
+      "x": 6.52,
+      "y": 3.44,
+      "rot": 180,
+      "w": 0.9,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "door_foh_lobby",
+      "catalogKey": "door_single",
+      "name": "Cửa lật bếp mở ↔ sảnh (2 chiều)",
+      "x": 6.43,
+      "y": 5.63,
+      "rot": 180,
+      "w": 0.93,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "door_kitchen_dining",
+      "catalogKey": "door_single",
+      "name": "Cửa lật bếp ↔ khu bàn ăn (2 chiều)",
+      "x": 11.73,
+      "y": 3.37,
+      "rot": 0,
+      "w": 0.9,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "door_lobby_double",
+      "catalogKey": "door_double",
+      "name": "Cửa lùa gỗ sảnh thang ↔ lối sau bếp mở",
+      "x": 5.86,
+      "y": 6.34,
+      "rot": 270,
+      "w": 1.04,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {},
+      "style": "sliding"
+    },
+    {
+      "id": "col_hall_n1",
+      "catalogKey": "column_square",
+      "name": "Cột sảnh ăn Bắc (trục 5)",
+      "x": 18.07,
+      "y": 3.42,
+      "rot": 0,
+      "w": 0.6,
+      "d": 0.72,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_hall_n2",
+      "catalogKey": "column_square",
+      "name": "Cột sảnh ăn Đông Bắc",
+      "x": 20.63,
+      "y": 3.54,
+      "rot": 0,
+      "w": 0.62,
+      "d": 0.62,
+      "h": 3.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "col_p23",
+      "catalogKey": "column_square",
+      "name": "Cột phòng riêng 23m2",
+      "x": 11.24,
+      "y": 16.51,
+      "rot": 0,
+      "w": 0.54,
+      "d": 0.64,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "col_p23_pier",
+      "catalogKey": "column_square",
+      "name": "Trụ tường cửa phòng riêng 23m2",
+      "x": 11.05,
+      "y": 11.3,
+      "rot": 0,
+      "w": 0.55,
+      "d": 1.2,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "col_p22_door",
+      "catalogKey": "column_square",
+      "name": "Trụ tường cạnh cửa phòng riêng 22m2",
+      "x": 7.65,
+      "y": 11.79,
+      "rot": 0,
+      "w": 0.6,
+      "d": 0.4,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "cab_wall_1",
+      "catalogKey": "credenza_sideboard",
+      "name": "Tủ âm tường hành lang (cạnh phòng 22m2)",
+      "x": 5.27,
+      "y": 11.05,
+      "rot": 180,
+      "w": 0.75,
+      "d": 0.53,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {},
+      "style": "built_in"
+    },
+    {
+      "id": "it_elev_2",
+      "catalogKey": "elevator_door_bank",
+      "name": "Thang máy khách (giếng 2)",
+      "x": 1.45,
+      "y": 6.74,
+      "rot": 270,
+      "w": 2.1,
+      "d": 2,
+      "h": 2.8,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "it_elev_3",
+      "catalogKey": "elevator_door_bank",
+      "name": "Thang máy khách (giếng 3)",
+      "x": 1.42,
+      "y": 8.98,
+      "rot": 270,
+      "w": 1.9,
+      "d": 2,
+      "h": 2.8,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "it_stairs_2",
+      "catalogKey": "staircase_fire_exit",
+      "name": "Cầu thang bộ 2 (phía Tây Nam)",
+      "x": 1.08,
+      "y": 14.8,
+      "rot": 90,
+      "w": 3.5,
+      "d": 1.7,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "col_1a",
+      "catalogKey": "column_square",
+      "name": "Cột góc Tây Nam",
+      "x": 0.2,
+      "y": 16.8,
+      "rot": 0,
+      "w": 0.42,
+      "d": 0.45,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "col_wc_pier",
+      "catalogKey": "column_square",
+      "name": "Trụ tường cạnh bàn decor",
+      "x": 4.14,
+      "y": 12.1,
+      "rot": 0,
+      "w": 0.38,
+      "d": 0.4,
+      "h": 3.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "it_wc_lavabo_2",
+      "catalogKey": "wc_lavabo",
+      "name": "Lavabo WC nữ 01",
+      "x": 3.47,
+      "y": 15.69,
+      "rot": 270,
+      "w": 0.5,
+      "d": 0.45,
+      "h": 0.85,
+      "fixed": true,
+      "mep": {
+        "waterSupply": true,
+        "drainage": true
+      }
+    },
+    {
+      "id": "it_planter_decor",
+      "catalogKey": "planter_divider",
+      "name": "Chậu cây cạnh bàn decor",
+      "x": 3.74,
+      "y": 11.85,
+      "rot": 0,
+      "w": 0.3,
+      "d": 0.3,
+      "h": 0.9,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "cab_tt_west",
+      "catalogKey": "credenza_sideboard",
+      "name": "Tủ trang trí âm tường hành lang Tây",
+      "x": 1.87,
+      "y": 12.55,
+      "rot": 90,
+      "w": 0.8,
+      "d": 0.25,
+      "h": 1.2,
+      "fixed": true,
+      "mep": {},
+      "style": "built_in"
+    },
+    {
+      "id": "door_wc_vest",
+      "catalogKey": "door_single",
+      "name": "Cửa vào tiền sảnh WC",
+      "x": 3.88,
+      "y": 12.45,
+      "rot": 0,
+      "w": 0.82,
+      "d": 0.15,
+      "h": 2.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "door_wc_2",
+      "catalogKey": "door_single",
+      "name": "Cửa WC 2",
+      "x": 1.7,
+      "y": 16.9,
+      "rot": 0,
+      "w": 0.7,
+      "d": 0.15,
+      "h": 2.2,
+      "mep": {},
+      "fixed": true
+    },
+    {
+      "id": "door_main",
+      "catalogKey": "door_double",
+      "name": "Cửa lùa gỗ chính sảnh thang → khu bàn ăn",
+      "x": 5.82,
+      "y": 7.98,
+      "rot": 270,
+      "w": 2.1,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {},
+      "style": "sliding"
+    },
+    {
+      "id": "door_tech",
+      "catalogKey": "door_single",
+      "name": "Cửa trục kỹ thuật chính",
+      "x": 1.4,
+      "y": 10.6,
+      "rot": 0,
+      "w": 0.86,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "door_stair2",
+      "catalogKey": "door_single",
+      "name": "Cửa thang bộ 2",
+      "x": 2.02,
+      "y": 15.9,
+      "rot": 270,
+      "w": 0.88,
+      "d": 0.15,
+      "h": 2.2,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_02",
+      "catalogKey": "partition_wall",
+      "name": "Tường phòng rác / thang máy hàng",
+      "x": 1.75,
+      "y": 3.06,
+      "rot": 0,
+      "w": 3,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_03",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông phòng rác",
+      "x": 3.25,
+      "y": 2.585,
+      "rot": 90,
+      "w": 0.83,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_04",
+      "catalogKey": "partition_wall",
+      "name": "Tường giếng thang 1 / 2",
+      "x": 1.75,
+      "y": 5.6,
+      "rot": 0,
+      "w": 2.9,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_05",
+      "catalogKey": "partition_wall",
+      "name": "Tường giếng thang 2 / 3",
+      "x": 1.55,
+      "y": 7.88,
+      "rot": 0,
+      "w": 2.5,
+      "d": 0.13,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_06",
+      "catalogKey": "partition_wall",
+      "name": "Tường giếng thang 3 / trục kỹ thuật",
+      "x": 1.55,
+      "y": 10.05,
+      "rot": 0,
+      "w": 2.6,
+      "d": 0.17,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_07",
+      "catalogKey": "partition_wall",
+      "name": "Tường tây giếng thang",
+      "x": 0.32,
+      "y": 6.55,
+      "rot": 90,
+      "w": 6.82,
+      "d": 0.13,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_08",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông giếng thang 1 (bắc)",
+      "x": 3.15,
+      "y": 3.47,
+      "rot": 90,
+      "w": 0.66,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_09",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông giếng thang 1 (nam)",
+      "x": 3.15,
+      "y": 5.035,
+      "rot": 90,
+      "w": 0.97,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_10",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông giếng thang 2",
+      "x": 2.85,
+      "y": 5.99,
+      "rot": 90,
+      "w": 0.62,
+      "d": 0.13,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_11",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông giếng thang 2/3",
+      "x": 2.85,
+      "y": 7.925,
+      "rot": 90,
+      "w": 1.35,
+      "d": 0.13,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_12",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông giếng thang 3",
+      "x": 2.85,
+      "y": 9.755,
+      "rot": 90,
+      "w": 0.41,
+      "d": 0.13,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_13",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam trục kỹ thuật",
+      "x": 0.61,
+      "y": 10.6,
+      "rot": 0,
+      "w": 0.72,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_14",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam trục kỹ thuật (đông)",
+      "x": 1.915,
+      "y": 10.6,
+      "rot": 0,
+      "w": 0.17,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_15",
+      "catalogKey": "partition_wall",
+      "name": "Tường tây khu rửa chén",
+      "x": 4.65,
+      "y": 1.19,
+      "rot": 90,
+      "w": 2.38,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_16",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam khu rửa chén",
+      "x": 5.385,
+      "y": 3.38,
+      "rot": 0,
+      "w": 1.33,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_17",
+      "catalogKey": "partition_wall",
+      "name": "Hốc máy đá - tây",
+      "x": 4.78,
+      "y": 5.115,
+      "rot": 90,
+      "w": 1.13,
+      "d": 0.08,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_18",
+      "catalogKey": "partition_wall",
+      "name": "Hốc máy đá - nam",
+      "x": 5.26,
+      "y": 5.72,
+      "rot": 0,
+      "w": 1.04,
+      "d": 0.08,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_19",
+      "catalogKey": "partition_wall",
+      "name": "Hốc máy đá - đông",
+      "x": 5.78,
+      "y": 5.115,
+      "rot": 90,
+      "w": 1.13,
+      "d": 0.08,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_20",
+      "catalogKey": "partition_wall",
+      "name": "Tường bếp mở / sảnh",
+      "x": 6.98,
+      "y": 4.57,
+      "rot": 90,
+      "w": 2.02,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_21",
+      "catalogKey": "partition_wall",
+      "name": "Vách bếp trong / bếp mở (tây)",
+      "x": 7.935,
+      "y": 3.3,
+      "rot": 0,
+      "w": 1.87,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_22",
+      "catalogKey": "partition_wall",
+      "name": "Vách bếp trong / bếp mở (đông)",
+      "x": 10.315,
+      "y": 3.3,
+      "rot": 0,
+      "w": 1.91,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_23",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông bếp trong",
+      "x": 12.04,
+      "y": 0.635,
+      "rot": 90,
+      "w": 1.27,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_24",
+      "catalogKey": "partition_wall",
+      "name": "Tường bắc khu đồ uống",
+      "x": 12.97,
+      "y": 1.33,
+      "rot": 0,
+      "w": 1.86,
+      "d": 0.12,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_25",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông khu đồ uống",
+      "x": 13.94,
+      "y": 2.25,
+      "rot": 90,
+      "w": 1.6,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_26",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam khu đồ uống",
+      "x": 12.625,
+      "y": 3.48,
+      "rot": 0,
+      "w": 0.85,
+      "d": 0.08,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_27",
+      "catalogKey": "partition_wall",
+      "name": "Vách gỗ CNC hoạ tiết bông hoa sự sống, phủ kính",
+      "x": 5.75,
+      "y": 9.875,
+      "rot": 90,
+      "w": 1.45,
+      "d": 0.15,
+      "h": 3,
+      "fixed": true,
+      "mep": {},
+      "style": "screen"
+    },
+    {
+      "id": "w_29",
+      "catalogKey": "partition_wall",
+      "name": "Tường tây phòng riêng 22m2",
+      "x": 5.27,
+      "y": 13.625,
+      "rot": 90,
+      "w": 3.45,
+      "d": 0.12,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_33",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam khu WC",
+      "x": 4.105,
+      "y": 15.4,
+      "rot": 0,
+      "w": 2.21,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_34",
+      "catalogKey": "partition_wall",
+      "name": "Tường tây khu WC",
+      "x": 3.42,
+      "y": 14.3,
+      "rot": 90,
+      "w": 2.1,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_35",
+      "catalogKey": "partition_wall",
+      "name": "Vách WC 1 (bắc)",
+      "x": 3.91,
+      "y": 13.65,
+      "rot": 0,
+      "w": 0.88,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_36",
+      "catalogKey": "partition_wall",
+      "name": "Vách WC 1 (nam)",
+      "x": 3.945,
+      "y": 14.3,
+      "rot": 0,
+      "w": 0.95,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_37",
+      "catalogKey": "partition_wall",
+      "name": "Tường tiền sảnh WC",
+      "x": 3.65,
+      "y": 12.1,
+      "rot": 0,
+      "w": 0.54,
+      "d": 0.12,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_38",
+      "catalogKey": "partition_wall",
+      "name": "Tường tây tiền sảnh WC",
+      "x": 3.42,
+      "y": 12.355,
+      "rot": 90,
+      "w": 0.39,
+      "d": 0.08,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_39",
+      "catalogKey": "partition_wall",
+      "name": "Tường lavabo / quầy tủ 22m2",
+      "x": 4.38,
+      "y": 16.7,
+      "rot": 90,
+      "w": 2.5,
+      "d": 0.06,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_40",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông thang bộ 2 (bắc)",
+      "x": 2.02,
+      "y": 14.225,
+      "rot": 90,
+      "w": 2.45,
+      "d": 0.12,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_41",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông thang bộ 2 (nam)",
+      "x": 2.02,
+      "y": 16.475,
+      "rot": 90,
+      "w": 0.25,
+      "d": 0.12,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_42",
+      "catalogKey": "partition_wall",
+      "name": "Tường nam thang bộ 2",
+      "x": 1.195,
+      "y": 16.62,
+      "rot": 0,
+      "w": 1.55,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "w_43",
+      "catalogKey": "partition_wall",
+      "name": "Tường đông WC 2",
+      "x": 2.05,
+      "y": 17.725,
+      "rot": 90,
+      "w": 0.55,
+      "d": 0.1,
+      "h": 3,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "k_upright_freezer",
+      "catalogKey": "freezer_2_door",
+      "name": "Tủ đông đứng 2 cánh (2 doors upright freezer)",
+      "x": 5.17,
+      "y": 0.46,
+      "w": 0.68,
+      "d": 0.7,
+      "h": 1.95,
+      "rot": 270,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "k_bev_counter",
+      "catalogKey": "storage_counter",
+      "name": "Đồ uống - Quầy 900 đặt máy pha cà phê",
+      "x": 5.44,
+      "y": 3.06,
+      "w": 0.9,
+      "d": 0.55,
+      "h": 0.85,
+      "rot": 180,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "k_coffee",
+      "catalogKey": "coffee_machine",
+      "name": "Máy pha cà phê (coffee machine)",
+      "x": 5.22,
+      "y": 3.07,
+      "w": 0.45,
+      "d": 0.45,
+      "h": 0.45,
+      "rot": 180,
+      "fixed": false,
+      "mep": {},
+      "elevation": 0.85
+    },
+    {
+      "id": "k_grinder",
+      "catalogKey": "coffee_grinder",
+      "name": "Máy xay cà phê (coffee grinder)",
+      "x": 5.68,
+      "y": 3.09,
+      "w": 0.2,
+      "d": 0.3,
+      "h": 0.45,
+      "rot": 180,
+      "fixed": false,
+      "mep": {},
+      "elevation": 0.85
+    },
+    {
+      "id": "k_clean_landing",
+      "catalogKey": "clean_landing_table",
+      "name": "Bàn hạ chén sạch (clean dish landing table)",
+      "x": 8.63,
+      "y": 0.47,
+      "w": 0.58,
+      "d": 0.72,
+      "h": 0.85,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "k_shelf_utensil",
+      "catalogKey": "vented_shelf_4tier",
+      "name": "Kệ 4 tầng thông gió cho dụng cụ (for utensils)",
+      "x": 12.74,
+      "y": 3.23,
+      "w": 0.62,
+      "d": 0.4,
+      "h": 1.6,
+      "rot": 180,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "w_44",
+      "catalogKey": "partition_wall",
+      "name": "Tường phòng kỹ thuật phía bắc khu rửa CCDC",
+      "x": 13.05,
+      "y": 0.65,
+      "w": 1.27,
+      "d": 0.1,
+      "h": 3,
+      "rot": 90,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_lobby_console",
+      "catalogKey": "waiter_station",
+      "name": "Bàn trang trí đặt bình hoa sen (sảnh thang)",
+      "x": 3.1,
+      "y": 7.85,
+      "w": 1.1,
+      "d": 0.32,
+      "h": 0.85,
+      "rot": 270,
+      "fixed": false,
+      "mep": {},
+      "style": "half_round"
+    },
+    {
+      "id": "it_bar_counter",
+      "catalogKey": "bar_counter",
+      "name": "Quầy pha chế kiêm đón khách (mặt đá, tủ mát âm)",
+      "x": 7.99,
+      "y": 10.16,
+      "w": 2.35,
+      "d": 0.89,
+      "h": 1.05,
+      "rot": 180,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_bar_stool_1",
+      "catalogKey": "bar_stool",
+      "name": "Ghế bar 1",
+      "x": 7.33,
+      "y": 9.53,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_bar_stool_2",
+      "catalogKey": "bar_stool",
+      "name": "Ghế bar 2",
+      "x": 8.07,
+      "y": 9.53,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_bar_stool_3",
+      "catalogKey": "bar_stool",
+      "name": "Ghế bar 3",
+      "x": 8.78,
+      "y": 9.53,
+      "w": 0.42,
+      "d": 0.42,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "w_bar_back",
+      "catalogKey": "partition_wall",
+      "name": "Tường sau quầy pha chế (treo khung tranh lớn)",
+      "x": 7.22,
+      "y": 11.53,
+      "w": 3.03,
+      "d": 0.12,
+      "h": 3,
+      "rot": 0,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "it_display_island",
+      "catalogKey": "display_island",
+      "name": "Bàn kết hợp tủ thoáng phía trên trưng bày sản phẩm đặc trưng",
+      "x": 12.36,
+      "y": 11.35,
+      "w": 3.41,
+      "d": 1.38,
+      "h": 1.0,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_decor_ne",
+      "catalogKey": "waiter_station",
+      "name": "Bàn decor bán nguyệt góc Đông Bắc",
+      "x": 21.8,
+      "y": 2.6,
+      "w": 1.1,
+      "d": 0.42,
+      "h": 0.85,
+      "rot": 90,
+      "fixed": false,
+      "mep": {},
+      "style": "half_round"
+    },
+    {
+      "id": "w_ne_screen",
+      "catalogKey": "partition_wall",
+      "name": "Vách ngăn băng ghế Bắc / bàn góc",
+      "x": 17.9,
+      "y": 2.4,
+      "w": 1.4,
+      "d": 0.12,
+      "h": 3,
+      "rot": 90,
+      "fixed": true,
+      "mep": {}
+    },
+    {
+      "id": "tb_comm_1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn dài ghép 800 - số 1",
+      "x": 10.9,
+      "y": 8.13,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_comm_2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn dài ghép 800 - số 2",
+      "x": 11.7,
+      "y": 8.16,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_comm_3",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn dài ghép 800 - số 3",
+      "x": 12.5,
+      "y": 8.23,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_comm_4",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn dài ghép 800 - số 4",
+      "x": 13.3,
+      "y": 8.29,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_comm_5",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn dài ghép 800 - số 5",
+      "x": 14.1,
+      "y": 8.34,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_diag_n",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 đặt xéo (4 ghế) - Bắc",
+      "x": 17.34,
+      "y": 5.76,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 45,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": 0,
+          "y": -0.68
+        },
+        {
+          "x": 0,
+          "y": 0.68
+        },
+        {
+          "x": -0.68,
+          "y": 0
+        },
+        {
+          "x": 0.68,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "tb_diag_s",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 đặt xéo (4 ghế) - giữa",
+      "x": 16.93,
+      "y": 8.56,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 45,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": 0,
+          "y": -0.68
+        },
+        {
+          "x": 0,
+          "y": 0.68
+        },
+        {
+          "x": -0.68,
+          "y": 0
+        },
+        {
+          "x": 0.68,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "tb_e1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 dãy kính Đông 01",
+      "x": 20.27,
+      "y": 5.43,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_e2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 dãy kính Đông 02",
+      "x": 20.11,
+      "y": 7.78,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_e3",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 dãy kính Đông 03",
+      "x": 19.97,
+      "y": 10.18,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_mid_s",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 cạnh cột trang trí",
+      "x": 16.49,
+      "y": 10.8,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 90,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_ne_corner",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 góc Đông Bắc (1 ghế)",
+      "x": 19.18,
+      "y": 2.57,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": 0.68,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "it_banquette_n",
+      "catalogKey": "sofa_banquette",
+      "name": "Băng ghế sofa dọc kính Bắc",
+      "x": 16.02,
+      "y": 1.92,
+      "w": 3.72,
+      "d": 0.72,
+      "h": 0.85,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_banq_1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 1200×800 băng ghế Bắc 01",
+      "x": 14.88,
+      "y": 2.74,
+      "w": 1.2,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.37,
+          "y": 0.72
+        },
+        {
+          "x": 0.37,
+          "y": 0.72
+        }
+      ]
+    },
+    {
+      "id": "tb_banq_2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 1200×800 băng ghế Bắc 02",
+      "x": 17.08,
+      "y": 2.85,
+      "w": 1.2,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.37,
+          "y": 0.72
+        },
+        {
+          "x": 0.37,
+          "y": 0.72
+        }
+      ]
+    },
+    {
+      "id": "it_banquette_w",
+      "catalogKey": "sofa_banquette",
+      "name": "Băng ghế sofa tường sau quầy pha chế",
+      "x": 7.35,
+      "y": 12.22,
+      "w": 3.4,
+      "d": 0.5,
+      "h": 0.85,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_sofa_w1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 1200×800 băng ghế Tây 01",
+      "x": 6.27,
+      "y": 12.9,
+      "w": 1.2,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.37,
+          "y": 0.72
+        },
+        {
+          "x": 0.37,
+          "y": 0.72
+        }
+      ]
+    },
+    {
+      "id": "tb_sofa_w2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 1200×800 băng ghế Tây 02",
+      "x": 8.45,
+      "y": 12.92,
+      "w": 1.2,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": -0.66,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.37,
+          "y": 0.72
+        },
+        {
+          "x": 0.37,
+          "y": 0.72
+        }
+      ]
+    },
+    {
+      "id": "tb_sw_1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 khu Tây Nam 01",
+      "x": 5.95,
+      "y": 16.47,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_sw_2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn 800 khu Tây Nam 02",
+      "x": 8.5,
+      "y": 16.56,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_lounge_sofa",
+      "catalogKey": "sofa_lounge",
+      "name": "Sofa lounge dài đặt xéo",
+      "x": 12.02,
+      "y": 15.07,
+      "w": 3.1,
+      "d": 0.85,
+      "h": 0.8,
+      "rot": 135,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "tb_lounge_1",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn sofa lounge 01",
+      "x": 12.18,
+      "y": 13.99,
+      "w": 1.05,
+      "d": 0.85,
+      "h": 0.75,
+      "rot": 315,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": 0.78,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": 0.78,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.32,
+          "y": -0.78
+        },
+        {
+          "x": 0.32,
+          "y": -0.78
+        }
+      ],
+      "style": "coffee"
+    },
+    {
+      "id": "tb_lounge_2",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn sofa lounge 02",
+      "x": 10.89,
+      "y": 15.11,
+      "w": 1.05,
+      "d": 0.85,
+      "h": 0.75,
+      "rot": 315,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": -0.3,
+          "y": 0.78,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.3,
+          "y": 0.78,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.32,
+          "y": -0.78
+        },
+        {
+          "x": 0.32,
+          "y": -0.78
+        }
+      ],
+      "style": "coffee"
+    },
+    {
+      "id": "tb_round",
+      "catalogKey": "dining_table_2",
+      "name": "Bàn tròn D1200×750 trong ghế cong",
+      "x": 13.41,
+      "y": 16.42,
+      "w": 1.2,
+      "d": 1.2,
+      "h": 0.75,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "seats": [
+        {
+          "x": 0.84,
+          "y": -0.32
+        },
+        {
+          "x": 0.67,
+          "y": 0.66
+        },
+        {
+          "x": -0.39,
+          "y": 0.88
+        },
+        {
+          "x": -0.98,
+          "y": 0.17,
+          "kind": "sofa"
+        },
+        {
+          "x": -0.71,
+          "y": -0.71,
+          "kind": "sofa"
+        },
+        {
+          "x": 0.26,
+          "y": -0.97,
+          "kind": "sofa"
+        }
+      ],
+      "style": "round"
+    },
+    {
+      "id": "it_booth_curved",
+      "catalogKey": "curved_booth",
+      "name": "Ghế sofa cong ôm bàn tròn",
+      "x": 13.41,
+      "y": 16.42,
+      "w": 2.9,
+      "d": 2.9,
+      "h": 0.85,
+      "rot": 0,
+      "fixed": false,
+      "mep": {},
+      "params": {
+        "arc": [
+          150,
+          305
+        ],
+        "radius": 1.37,
+        "depth": 0.6
+      }
+    },
+    {
+      "id": "it_wc_lavabo_3",
+      "catalogKey": "wc_lavabo",
+      "name": "Lavabo WC nữ 02",
+      "x": 3.47,
+      "y": 16.49,
+      "w": 0.5,
+      "d": 0.45,
+      "h": 0.85,
+      "rot": 270,
+      "fixed": false,
+      "mep": {}
+    },
+    {
+      "id": "it_wc_toilet_women",
+      "catalogKey": "wc_toilet",
+      "name": "Bồn cầu WC nữ",
+      "x": 4.99,
+      "y": 17.43,
+      "w": 0.42,
+      "d": 0.8,
+      "h": 0.8,
+      "rot": 90,
+      "fixed": false,
+      "mep": {}
+    }
+  ],
+  "flows": [
+    {
+      "id": "fl_goods_in",
+      "type": "raw_food",
+      "name": "Nhận hàng: thang hàng → sảnh → cửa bếp trong → tủ mát/đông đứng",
+      "color": "#C2410C",
+      "width": 0.8,
+      "points": [
+        [
+          1.67,
+          4.2
+        ],
+        [
+          6.66,
+          4.26
+        ],
+        [
+          6.66,
+          1.63
+        ],
+        [
+          5.62,
+          1.63
+        ],
+        [
+          5.62,
+          1.14
+        ]
+      ]
+    },
+    {
+      "id": "fl_soiled_back",
+      "type": "waste",
+      "name": "Thu hồi chén dơ: khu bàn ăn → cửa bếp Đông → bàn gom chén dơ",
+      "color": "#7E22CE",
+      "width": 0.8,
+      "points": [
+        [
+          11.67,
+          6.5
+        ],
+        [
+          11.67,
+          2.12
+        ],
+        [
+          11.31,
+          2.12
+        ],
+        [
+          11.31,
+          1.0
+        ]
+      ]
+    },
+    {
+      "id": "fl_cold_out",
+      "type": "cooked_food",
+      "name": "Ra món đồ ngọt & đồ nguội → cửa bếp → khu bàn ăn",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          8.6,
+          2.5
+        ],
+        [
+          8.6,
+          2.12
+        ],
+        [
+          11.67,
+          2.12
+        ],
+        [
+          11.67,
+          6.5
+        ],
+        [
+          12.4,
+          6.5
+        ]
+      ]
+    },
+    {
+      "id": "fl_cold_branch",
+      "type": "cooked_food",
+      "name": "Ra món trạm đồ nguội (nhánh)",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          10.22,
+          2.6
+        ],
+        [
+          10.22,
+          2.12
+        ]
+      ]
+    },
+    {
+      "id": "fl_bev_out",
+      "type": "cooked_food",
+      "name": "Ra đồ uống: khu đồ uống → cửa bếp mở → trục ra món",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          5.62,
+          2.6
+        ],
+        [
+          6.33,
+          2.95
+        ],
+        [
+          6.3,
+          5.63
+        ],
+        [
+          7.29,
+          6.45
+        ]
+      ]
+    },
+    {
+      "id": "fl_hot_out",
+      "type": "cooked_food",
+      "name": "Ra món line nóng qua quầy đá → khu bàn ăn",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          7.29,
+          6.05
+        ],
+        [
+          7.29,
+          6.45
+        ],
+        [
+          11.67,
+          6.5
+        ]
+      ]
+    },
+    {
+      "id": "fl_hot_drop_2",
+      "type": "cooked_food",
+      "name": "Ra món line nóng (điểm nhận 2)",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          8.49,
+          6.05
+        ],
+        [
+          8.49,
+          6.46
+        ]
+      ]
+    },
+    {
+      "id": "fl_hot_drop_3",
+      "type": "cooked_food",
+      "name": "Ra món line nóng (điểm nhận 3)",
+      "color": "#047857",
+      "width": 0.9,
+      "points": [
+        [
+          10.08,
+          6.08
+        ],
+        [
+          10.08,
+          6.48
+        ]
+      ]
+    }
+  ],
+  "templateRev": 1,
+  "vaultId": "floor3_restaurant"
+}

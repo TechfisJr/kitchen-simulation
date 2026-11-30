@@ -8,7 +8,7 @@ import {useGame,type CameraMode} from '../game/store';
 import {useContent,resolveObject,objectPosition} from '../content/store';
 import {selectObject,selectionAllowed} from '../content/selection';
 import {useSimulation,body} from '../interaction/engine';
-import {plan,zones,zoneAt,validatePlan} from '../data/layout';
+import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,type PlanVersion} from '../data/layout';
 import {eventLog} from '../game/registry';
 
 /* =====================================================================
@@ -18,7 +18,7 @@ import {eventLog} from '../game/registry';
  * Guide and help live in ONE menu (?) instead of scattered buttons.
  * ===================================================================== */
 
-type Popover=null|'help'|'settings'|'notify'|'search';
+type Popover=null|'help'|'settings'|'notify'|'search'|'version';
 interface ShellState{popover:Popover;overlay:null|'guide'|'plan'|'events';rail:null|'space'|'people'|'assets'|'tasks';railHidden:boolean;
  setPopover:(p:Popover)=>void;setOverlay:(o:ShellState['overlay'])=>void;setRail:(r:ShellState['rail'])=>void;toggleRailHidden:()=>void}
 export const useShell=create<ShellState>((set,get)=>({popover:null,overlay:null,rail:null,railHidden:false,
@@ -55,7 +55,7 @@ export function TopBar(){
    </div>
    <button className={'solo '+(popover==='settings'?'on':'')} onClick={()=>setPopover('settings')} title="Cài đặt" aria-label="Cài đặt"><Icon name="settings"/></button>
   </div>
-  {popover==='help'&&<HelpMenu/>}{popover==='settings'&&<SettingsMenu/>}{popover==='notify'&&<NotifyMenu/>}{popover==='search'&&<SearchPalette/>}
+  {popover==='version'&&<VersionMenu/>}{popover==='help'&&<HelpMenu/>}{popover==='settings'&&<SettingsMenu/>}{popover==='notify'&&<NotifyMenu/>}{popover==='search'&&<SearchPalette/>}
   <Overlays/>
  </>;
 }
@@ -128,7 +128,7 @@ const validation=validatePlan();
 function Overlays(){
  const {overlay,setOverlay}=useShell();const showPlan=useGame(s=>s.showPlan),setPlan=useGame(s=>s.setPlan);
  return <>
-  {showPlan&&<div className="plan-overlay"><div><strong>Bản vẽ gốc · tầng 3 · trang 2</strong><button onClick={()=>setPlan(false)} aria-label="Đóng">×</button></div><img src="/refs/solavita-page-2.png" alt="Bản vẽ CAD tầng 3 SOLAVITA"/><small>{validation.sourceCount} mục JSON + {validation.pdfAddedCount} mục từ PDF · {validation.sliceCount} đối tượng trên toàn tầng</small></div>}
+  {showPlan&&<div className="plan-overlay"><div><strong>{VERSION.reference.title}</strong><button onClick={()=>setPlan(false)} aria-label="Đóng">×</button></div><img src={VERSION.reference.url} alt={VERSION.reference.title}/><small>{validation.sourceCount} mục JSON + {validation.pdfAddedCount} mục từ PDF · {validation.sliceCount} đối tượng trên toàn tầng</small></div>}
   {overlay==='guide'&&<div className="guide-overlay" role="dialog" aria-label="Điều khiển và phím tắt"><button className="close" onClick={()=>setOverlay(null)} aria-label="Đóng">×</button>
    <h2>Điều khiển & phím tắt</h2>
    <div className="guide-grid">
@@ -143,11 +143,28 @@ function Overlays(){
  </>;
 }
 
+
+/* ---------- drawing revisions ---------- */
+type Raw={items:{catalogKey:string;seats?:unknown[]}[]};
+function stats(v:PlanVersion){const items=(v.data as Raw).items;const tables=items.filter(i=>i.catalogKey==='dining_table_2');
+ return {tables:tables.length,seats:tables.reduce((n,t)=>n+(t.seats?.length||2),0),items:items.length};}
+function VersionMenu(){
+ return <Popover className="menu version-menu"><header>Phiên bản bản vẽ · tầng 3</header>
+  {VERSIONS.map(v=>{const s=stats(v),on=v.id===VERSION.id;return <div key={v.id} className={'version-card'+(on?' on':'')}>
+   <div className="version-top"><b>{v.short}</b><small>{v.date.split('-').reverse().join('/')}</small>{on&&<span className="pill">Đang dùng</span>}</div>
+   <small className="version-src">{v.source}</small>
+   <div className="version-stats"><span><b>{s.seats}</b> chỗ · {s.tables} bàn</span><span>Bản vẽ ghi {v.drawingCapacity}</span><span>{s.items} vật thể</span></div>
+   <ul>{v.summary.map((t,i)=><li key={i}>{t}</li>)}</ul>
+   {!on&&<button className="primary" onClick={()=>setPlanVersion(v.id)}>Mở {v.short} (tải lại trang)</button>}
+  </div>;})}
+  <p className="empty">Mỗi phiên bản có bố trí, phương án dời thiết bị và kết quả ca riêng. Chạy cùng kịch bản trên từng bản rồi dùng “So sánh” trong Vận hành ca.</p>
+ </Popover>;
+}
 /* ---------- breadcrumb ---------- */
 export function Breadcrumb(){
  const zone=useGame(s=>zoneAt(...s.chefs.find(c=>c.id===s.activeChef)!.position));
  const chef=useGame(s=>s.chefs.find(c=>c.id===s.activeChef)!.name),switchChef=useGame(s=>s.switchChef);
- return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><span>Tầng 3</span><i/><button onClick={switchChef} title="Đổi đầu bếp (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
+ return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><span>Tầng 3</span><button className="version-chip" onClick={()=>useShell.getState().setPopover('version')} title="Đổi phiên bản bản vẽ"><Icon name="layers" size={14}/>{VERSION.short}<Icon name="chevronDown" size={13}/></button><i/><button onClick={switchChef} title="Đổi đầu bếp (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
 }
 
 /* ---------- left rail (explore) ---------- */

@@ -1,4 +1,5 @@
-import source from './floor3.json';
+import {VERSION,VERSIONS,PLAN_VERSION_KEY,type PlanVersion} from './versions';
+export {VERSION,VERSIONS,type PlanVersion};
 
 export interface PlanItem {
   id: string; catalogKey: string; name: string;
@@ -6,6 +7,10 @@ export interface PlanItem {
   fixed: boolean; elevation?: number;
   /** Rendering variant within a catalog type: 'half_round' console, 'built_in' wall cabinet, 'movable' partition. */
   style?: string;
+  /** Explicit seats around a table, in table-local metres (x along w, y towards the front). kind 'sofa' = no loose chair. */
+  seats?: {x:number;y:number;kind?:string}[];
+  /** Shape parameters for special furniture (e.g. curved booth arc). */
+  params?: Record<string, unknown>;
   mep: Record<string, unknown>;
 }
 export interface FloorPlan {
@@ -15,7 +20,7 @@ export interface FloorPlan {
   flows: { id: string; type: string; name: string; points: [number, number][] }[];
 }
 
-const original = source as unknown as FloorPlan;
+const original = VERSION.data as unknown as FloorPlan;
 
 /**
  * Space expansion ("giãn không gian").
@@ -34,25 +39,33 @@ const writeStore=(key:string,value:string|null)=>{try{if(value===null)localStora
 export type SpaceMode='drawing'|'expanded';
 export const SPACE_MODE_KEY='solavita.space.mode';
 // True drawing dimensions by default; the widened aisles are an opt-in presentation mode.
-export const SPACE_MODE:SpaceMode=readStore(SPACE_MODE_KEY)==='expanded'?'expanded':'drawing';
-const STRIPS={x:[{at:14.3,add:.5}],y:[{at:2.36,add:.35},{at:4.33,add:.6}]};
-export const EXPANSION:{x:{at:number;add:number}[];y:{at:number;add:number}[]}=SPACE_MODE==='expanded'?STRIPS:{x:[],y:[]};
+// Widened aisles exist only for revisions whose strips were checked against their drawing.
+export const EXPANSION_AVAILABLE=!!VERSION.strips;
+export const SPACE_MODE:SpaceMode=EXPANSION_AVAILABLE&&readStore(SPACE_MODE_KEY)==='expanded'?'expanded':'drawing';
+export const EXPANSION:{x:{at:number;add:number}[];y:{at:number;add:number}[]}=SPACE_MODE==='expanded'&&VERSION.strips?VERSION.strips:{x:[],y:[]};
 
 /* ---------- Layout variants ----------
  * A variant moves/rotates equipment. Moves are stored in drawing coordinates so a variant
  * works in both space modes. Navigation is built once at load, so switching reloads the page. */
 export interface LayoutMove{x:number;y:number;rot:number}
-export interface LayoutVariant{id:string;name:string;moves:Record<string,LayoutMove>;created:string}
+export interface LayoutVariant{id:string;name:string;moves:Record<string,LayoutMove>;created:string;
+ /** Drawing revision the moves apply to (variants made before revisions existed belong to v10.14). */
+ version?:string}
 export const VARIANTS_KEY='solavita.layout.variants',ACTIVE_VARIANT_KEY='solavita.layout.active';
-export function loadVariants():LayoutVariant[]{try{const list=JSON.parse(readStore(VARIANTS_KEY)||'[]');return Array.isArray(list)?list.filter(v=>v&&typeof v.id==='string'&&v.moves&&typeof v.moves==='object'):[];}catch{return [];}}
-export function saveVariants(list:LayoutVariant[]){writeStore(VARIANTS_KEY,JSON.stringify(list));}
+function loadAllVariants():LayoutVariant[]{try{const list=JSON.parse(readStore(VARIANTS_KEY)||'[]');return Array.isArray(list)?list.filter(v=>v&&typeof v.id==='string'&&v.moves&&typeof v.moves==='object'):[];}catch{return [];}}
+/** Variants of the revision in use. */
+export function loadVariants():LayoutVariant[]{return loadAllVariants().filter(v=>(v.version||'v10.14')===VERSION.id);}
+/** Saves this revision's variants, keeping other revisions' variants untouched. */
+export function saveVariants(list:LayoutVariant[]){writeStore(VARIANTS_KEY,JSON.stringify([...loadAllVariants().filter(v=>(v.version||'v10.14')!==VERSION.id),...list.map(v=>({...v,version:VERSION.id}))]));}
 export const ACTIVE_VARIANT:LayoutVariant|null=loadVariants().find(v=>v.id===readStore(ACTIVE_VARIANT_KEY))||null;
 function hash(text:string){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 /** Identifies the geometry in use; persisted world state is keyed by it so positions never go stale. */
-export const LAYOUT_SIGNATURE=`${SPACE_MODE}:${ACTIVE_VARIANT?ACTIVE_VARIANT.id+'-'+hash(JSON.stringify(ACTIVE_VARIANT.moves)):'base'}`;
-export const LAYOUT_LABEL=`${ACTIVE_VARIANT?ACTIVE_VARIANT.name:'Bản vẽ gốc'} · ${SPACE_MODE==='drawing'?'kích thước bản vẽ':'đã giãn lối đi'}`;
+export const LAYOUT_SIGNATURE=`${VERSION.id}:${SPACE_MODE}:${ACTIVE_VARIANT?ACTIVE_VARIANT.id+'-'+hash(JSON.stringify(ACTIVE_VARIANT.moves)):'base'}`;
+export const LAYOUT_LABEL=`${VERSION.short} · ${ACTIVE_VARIANT?ACTIVE_VARIANT.name:'bố trí gốc'} · ${SPACE_MODE==='drawing'?'kích thước bản vẽ':'đã giãn lối đi'}`;
 export function setSpaceMode(mode:SpaceMode){writeStore(SPACE_MODE_KEY,mode);location.reload();}
 export function activateVariant(id:string|null){writeStore(ACTIVE_VARIANT_KEY,id);location.reload();}
+/** Switch drawing revision. Layout variants belong to one revision, so the active one is cleared. */
+export function setPlanVersion(id:string){if(id===VERSION.id)return;writeStore(PLAN_VERSION_KEY,id);writeStore(ACTIVE_VARIANT_KEY,null);location.reload();}
 const shift=(bands:readonly {at:number;add:number}[],v:number)=>{let r=v;for(const b of bands)if(v>b.at)r+=b.add;return r;};
 export const wx=(x:number)=>shift(EXPANSION.x,x);
 export const wy=(y:number)=>shift(EXPANSION.y,y);
@@ -77,9 +90,8 @@ function expandItem(it:PlanItem):PlanItem{
   return out;
 }
 
-// Page 2 marks a central flower table with diameter 0.95 m; absent in the input JSON.
-// Centre is calibrated approximately from the drawing. Height is a presentation assumption.
-export const pdfAdditions:PlanItem[]=[{id:'pdf_flower_table',catalogKey:'round_decor_table',name:'Bàn hoa trang trí Ø0.95 m · PDF trang 2',x:8.6,y:8.05,w:.95,d:.95,h:.8,rot:0,fixed:true,mep:{source:'PDF page 2',positionAccuracy:'approximate',heightAssumed:true}}];
+// Items read from the PDF that are not in the JSON (per revision, see versions.ts).
+export const pdfAdditions:PlanItem[]=VERSION.extras;
 const walls=original.room.walls.map(([x,y])=>expand(x,y));
 const moved=(it:PlanItem):PlanItem=>{const m=ACTIVE_VARIANT?.moves[it.id];return m?{...it,x:m.x,y:m.y,rot:m.rot}:it;};
 /** Unmodified drawing items (drawing coordinates), used by the layout editor. */
@@ -92,33 +104,24 @@ export const plan:FloorPlan={
 };
 export const SLICE = { minX: 0, maxX: plan.room.width, minY: 0, maxY: plan.room.depth } as const;
 const zone=(id:string,name:string,point:[number,number],view:[number,number])=>({id,name,point:expand(...point),view:expand(...view)});
-export const zones = [
-  zone('restaurant','Nhà hàng',[18.4,7.3],[16.7,6.8]),
-  zone('lobby','Sảnh đón khách',[4.2,7.8],[3.7,7.2]),
-  zone('open-kitchen','Bếp mở',[9.1,4.45],[9.3,4.4]),
-  zone('back-kitchen','Bếp trong',[8.6,1.75],[8.5,1.6]),
-  zone('beverage','Quầy đồ uống',[12.5,2.65],[12.7,2.5]),
-  zone('vip22','Phòng riêng 22 m²',[5.6,13],[6.6,14.7]),
-  zone('vip23','Phòng riêng 23 m²',[10.9,14.1],[9.8,14.8]),
-  zone('south','Nhà hàng phía Nam',[12.2,14.4],[13.4,14.5]),
-  zone('washroom','Khu vệ sinh',[4.6,12.9],[3.7,14.3]),
-];
-/** Zone name at a world point (thresholds are expressed in drawing coordinates). */
+export const zones = VERSION.zones.map(z=>zone(z.id,z.name,z.point,z.view));
+/** Zone name at a world point (thresholds are expressed in drawing coordinates, per revision). */
 export function zoneAt(wxPos:number,wyPos:number):string {
   const [x,y]=contract(wxPos,wyPos);
-  if(x<5.8)return y>11?'Khu vệ sinh & thang bộ':'Sảnh đón khách';
-  if(y<3.4&&x<12)return 'Bếp trong';
-  if(y<5.9&&x<11.8)return 'Bếp mở';
-  if(y<3.5&&x<14)return 'Quầy đồ uống';
-  if(y>11.5&&x<8.2)return 'Phòng riêng 22 m²';
-  if(y>11.5&&x<11.6)return 'Phòng riêng 23 m²';
-  return 'Nhà hàng';
+  return VERSION.zoneAt(x,y);
 }
 export function localPoint(it:PlanItem,x:number,z:number):[number,number]{
   const a=it.rot*Math.PI/180;return [it.x+x*Math.cos(a)-z*Math.sin(a),it.y+x*Math.sin(a)+z*Math.cos(a)];
 }
+/** Every seat around a table (world points). Default: one chair on each long side. */
 export function chairPositions(it:PlanItem):[number,number][]{
+  if(it.seats?.length)return it.seats.map(p=>localPoint(it,p.x,p.y));
   return [-1,1].map(side=>localPoint(it,0,side*(it.d/2+.28)));
+}
+/** Seats that get a loose, movable chair (sofa and booth places do not). */
+export function looseChairs(it:PlanItem):{point:[number,number];n:number}[]{
+  const kinds=it.seats?.length?it.seats.map(p=>p.kind||'chair'):['chair','chair'];
+  return chairPositions(it).map((point,n)=>({point,n})).filter(c=>kinds[c.n]==='chair');
 }
 
 /** CAD x/y maps to Three x/z. Heights use Three y. Positive CAD rotation maps to -Y. */

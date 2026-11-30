@@ -1,0 +1,71 @@
+  7.72   0.53  910x530x1600
+  6.81   0.96  1220x530x1600
+  7.33   0.98  1220x530x1600
+  8.97   1.50  BOH Kitchen
+  8.97   1.72  B ế p trong
+  8.96   1.92  26.10 sqm
+ 13.44   2.03  ( 90 Liters )
+ 13.44   2.11  BIN
+ 11.55   2.35  905
+ 21.79   2.53  Bàn decor
+ 13.08   2.54  Utensil washing station
+  5.43   2.57  Beverage prep. station
+ 19.13   2.57  Bàn 800
+ 13.08   2.67  Khu r ử a CCDC
+  5.43   2.72  Khu làm  đồ  u ố ng
+  8.24   2.79  Dessert prep. station
+ 10.53   2.87  Cold dishes prep. station
+  8.23   2.94  Khu làm  đồ  tráng mi ệ ng
+ 10.53   3.02  Khu làm  đồ  ngu ộ i
+  8.97   4.23  FOH Kitchen
+  8.96   4.46  B ế p m ở
+  8.96   4.67  9.20 sqm
+ 20.23   5.41  Bàn 800
+ 17.32   5.85  Bàn 800
+  5.93   6.32  Vách g ỗ  CNC h ọ a ti ế t bông
+  6.04   6.32  hoa s ự  s ố ng - l ớ p kính ph ủ
+  5.03   6.65  Receptionist
+  5.69   6.74  C ử a lùa g ỗ
+  5.01   6.81  480*1080
+ 20.09   7.80  Bàn 800
+  8.34   7.85  Bàn hoa 0.6m -  đ èn
+  3.31   7.89  Bàn TT  đặ t bình hoa sen
+  8.51   8.01  chùm phía trên
+  5.09   8.03  S Ả NH THANG
+ 10.89   8.14  Bàn 800
+ 11.69   8.18  Bàn 800
+ 12.49   8.24  Bàn 800
+ 13.29   8.28  Bàn 800
+ 14.09   8.33  Bàn 800
+ 16.96   8.58  Bàn 800
+  5.61   9.43  C ử a lùa g ỗ
+  5.82   9.61  Vách g ỗ  CNC h ọ a ti ế t bông
+  5.92   9.62  hoa s ự  s ố ng - l ớ p kính ph ủ
+ 19.95  10.20  Bàn 800
+  6.34  10.32  L Ố I  Đ I 1.08m
+  0.99  10.40  TR Ụ C KT CHÍNH
+ 16.49  10.77  Bàn 800
+ 11.97  10.83  C ộ t trang trí ( hình
+ 18.75  10.91  C ộ t trang trí ( hình
+  5.13  10.94  T ủ  tt âm t ườ ng
+  7.39  10.94  KHU PHA CH Ế  KIÊM  Đ ÓN KHÁCH
+ 11.78  10.95  minh h ọ a)
+ 12.81  10.97  C ộ t trang trí ( hình
+ 18.56  11.03  minh h ọ a)
+ 12.62  11.09  minh h ọ a)
+ 12.31  11.23  BÀN K Ế T H Ợ P T Ủ
+  6.84  11.30  KHUNG TRANH L Ớ N
+ 12.40  11.42  THOÁNG PHÍA TRÊN
+ 12.24  11.60  TRANG TRÍ S Ả N
+  2.52  11.75  L Ố I  Đ I 1.25m
+ 12.35  11.79  PH Ẩ M  ĐẶ C TR Ư NG
+  1.81  12.57  T ủ  tt âm t ườ ng
+  3.49  12.87  MEN
+  2.57  14.64  WOMEN
+ 13.45  16.29  Bàn
+ 13.44  16.47  D1200*750
+  5.93  16.48  Bàn 800
+  8.47  16.56  Bàn 800
+  0.88  17.47  B ệ t
+ 19.94  18.32  T Ầ NG NHÀ HÀNG  KHÁCH
+ 20.73  18.88  MẶT BẰNG TẦNG

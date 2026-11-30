@@ -1,4 +1,5 @@
-import {plan,contract,chairPositions,type PlanItem} from '../data/layout';
+import {plan,contract,chairPositions,zoneAt,type PlanItem} from '../data/layout';
+import {isPrivateZone} from '../data/versions';
 import {approachCandidates,isWalkable,type Point} from '../game/navigation';
 
 /* =====================================================================
@@ -131,7 +132,9 @@ export function passPickups():Record<string,Point>{
 
 /* ---------- Dining ---------- */
 export interface Seat{point:Point;yaw:number;approach:Point}
-export interface TableGeo{id:string;name:string;center:Point;seats:Seat[];service:Point;zone:string}
+export interface TableGeo{id:string;name:string;center:Point;seats:Seat[];service:Point;zone:string;
+ /** Private-room tables are booked, not used for walk-in guests. */
+ private:boolean}
 export function buildTables():TableGeo[]{
  const out:TableGeo[]=[];
  for(const t of plan.items.filter(i=>i.catalogKey==='dining_table_2')){
@@ -146,8 +149,8 @@ export function buildTables():TableGeo[]{
   const list=approachCandidates(t);if(!seats.length||!list.length)continue;
   // Server stands at a table end, away from the chairs when possible.
   const service=[...list].sort((a,b)=>Math.min(...seats.map(s=>Math.hypot(b[0]-s.point[0],b[1]-s.point[1])))-Math.min(...seats.map(s=>Math.hypot(a[0]-s.point[0],a[1]-s.point[1]))))[0];
-  const [sx,sy]=contract(t.x,t.y);
-  out.push({id:t.id,name:t.name,center:[t.x,t.y],seats,service,zone:sy>11.4&&sx<8.2?'Phòng riêng 22 m²':sy>11.4&&sx<11.6?'Phòng riêng 23 m²':'Nhà hàng'});
+  
+  const zone=zoneAt(t.x,t.y);out.push({id:t.id,name:t.name,center:[t.x,t.y],seats,service,zone,private:isPrivateZone(zone)});
  }
  return out;
 }

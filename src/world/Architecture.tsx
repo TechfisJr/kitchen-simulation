@@ -2,7 +2,7 @@ import {useContent} from '../content/store';
 import {selectObject} from '../content/selection';
 import {useMemo} from 'react';
 import * as T from 'three';
-import {plan,expand} from '../data/layout';
+import {plan,expand,VERSION} from '../data/layout';
 import {useGame} from '../game/store';
 import {useShift} from '../service/sim';
 import {useLayoutEditor} from '../ui/LayoutEditor';
@@ -46,16 +46,8 @@ function floorTexture(kind:FloorKind){
 const ROUGH:Record<FloorKind,number>={kitchen:.82,oak:.62,terrazzo:.42,walnut:.55,wc:.35};
 
 /** Zones in drawing coordinates [x0,y0,x1,y1]; expanded with the same strips as the plan. */
-const ZONES:{kind:FloorKind;rect:[number,number,number,number]}[]=[
- {kind:'terrazzo',rect:[3.2,2.2,6.98,10.2]},            // Sảnh đón khách
- {kind:'kitchen',rect:[4.7,0,12.05,3.33]},              // BOH · bếp trong + khu rửa
- {kind:'kitchen',rect:[6.98,3.33,11.3,6.07]},           // FOH · bếp mở tới quầy pass
- {kind:'kitchen',rect:[12.05,1.3,13.95,3.5]},           // Quầy đồ uống
- {kind:'kitchen',rect:[4.75,3.33,5.8,5.6]},             // Hốc máy đá
- {kind:'walnut',rect:[5.35,11.4,8.05,18.1]},            // Phòng riêng 22 m²
- {kind:'walnut',rect:[8.3,11.4,11.5,18.4]},             // Phòng riêng 23 m²
- {kind:'wc',rect:[.3,10.2,5.3,18.2]},                   // WC & thang bộ
-];
+// Floor finishes per drawing revision (see src/data/versions.ts).
+const ZONES:{kind:FloorKind;rect:[number,number,number,number]}[]=VERSION.floors;
 function rectShape([x0,y0,x1,y1]:[number,number,number,number]){
  const [a,b]=expand(x0,y0),[c,d]=expand(x1,y1);const s=new T.Shape();s.moveTo(a,-b);s.lineTo(c,-b);s.lineTo(c,-d);s.lineTo(a,-d);s.closePath();return s;
 }

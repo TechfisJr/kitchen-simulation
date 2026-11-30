@@ -1,7 +1,7 @@
 import {useEffect,useState,useRef} from 'react';
 import {useShift,getWorld,summarize,quietUntil,QUIET_SPEED,stationIssues,insights,hotspots,evaluateSeeds,DEFAULT_CONFIG,type RunRecord,type Summary,type IncidentType,type World} from '../service/sim';
 import {STATION_DEFS} from '../service/model';
-import {SPACE_MODE,setSpaceMode,LAYOUT_LABEL,LAYOUT_SIGNATURE,loadVariants,activateVariant,ACTIVE_VARIANT} from '../data/layout';
+import {SPACE_MODE,setSpaceMode,LAYOUT_LABEL,LAYOUT_SIGNATURE,loadVariants,activateVariant,ACTIVE_VARIANT,VERSION,VERSIONS,setPlanVersion,EXPANSION_AVAILABLE} from '../data/layout';
 import {useGame} from '../game/store';
 import {useLayoutEditor} from './LayoutEditor';
 
@@ -23,10 +23,11 @@ function ShiftSetup(){
   <section className="shift-section">
    <h3>Bố trí đang dùng</h3>
    <p className="layout-label">{LAYOUT_LABEL}</p>
-   <div className="seg" role="group" aria-label="Kích thước không gian">
+   <label>Phiên bản bản vẽ<select value={VERSION.id} onChange={e=>setPlanVersion(e.target.value)}>{VERSIONS.map(v=><option key={v.id} value={v.id}>{v.short} · {v.date.split('-').reverse().slice(0,2).join('/')} · {v.drawingCapacity}</option>)}</select></label>
+   {EXPANSION_AVAILABLE?<div className="seg" role="group" aria-label="Kích thước không gian">
     <button className={SPACE_MODE==='drawing'?'on':''} onClick={()=>SPACE_MODE!=='drawing'&&setSpaceMode('drawing')} title="Kích thước thật theo bản vẽ — dùng để đo và ra quyết định">Theo bản vẽ</button>
     <button className={SPACE_MODE==='expanded'?'on':''} onClick={()=>SPACE_MODE!=='expanded'&&setSpaceMode('expanded')} title="Lối đi được giãn rộng — dùng để trình bày">Đã giãn lối đi</button>
-   </div>
+   </div>:<p className="hint">{VERSION.short} chạy theo đúng kích thước bản vẽ (chưa có phương án giãn lối đi cho bản này).</p>}
    {SPACE_MODE==='expanded'&&<p className="hint warn">Lối đi đang rộng hơn bản vẽ. Hãy chuyển "Theo bản vẽ" khi cần số đo để ra quyết định.</p>}
    <label>Phương án bố trí<select value={ACTIVE_VARIANT?.id||''} onChange={e=>activateVariant(e.target.value||null)}><option value="">Bản vẽ gốc</option>{variants.map(v=><option key={v.id} value={v.id}>{v.name} · {Object.keys(v.moves).length} thiết bị dời</option>)}</select></label>
    <button className="ghost-btn" onClick={()=>edit()}>✎ Chỉnh bố trí thiết bị…</button>

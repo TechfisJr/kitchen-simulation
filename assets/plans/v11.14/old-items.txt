@@ -1,0 +1,173 @@
+col_1c                 column_square            0.18   2.75  0.42   0.4  3.2    0  Cột K1-C (Trục 1-C)
+col_2c                 column_square            4.61   2.67   0.5   0.5  3.2    0  Cột K2-C (Trục 2-C)
+col_3c                 column_square           9.115   2.86  0.45  0.68  3.2    0  Cột K3-C (Trục 3-C)
+col_4c                 column_square           13.53   3.42  0.94  0.68  3.2    0  Cột K4-C (Trục 4-C)
+col_2b                 column_square            4.63  11.25   0.5   0.6  3.2    0  Cột K2-B (đầu hành lang phòng riên
+col_3b                 column_square            8.91 11.155  0.44  0.47  3.2    0  Cột K3-B (giữa 2 cửa phòng riêng)
+col_4b                 column_square           13.55   11.3  0.51  1.07  3.2    0  Cột K4-B (trụ sau tủ trang trí)
+col_5b                 column_square           17.93  10.96  0.59  0.75  3.2    0  Cột K5-B (Trục 5-B)
+col_2a                 column_square            4.05  16.68  0.56  0.63  3.2    0  Cột K2-A (cạnh WC)
+col_3a                 column_square           7.755 16.545  0.57  0.63  3.2    0  Cột phòng riêng 22m2
+col_4a                 column_square           13.58  14.36  0.66   0.6  3.2    0  Cột dãy bàn Đông Nam
+it_receptionist        reception_cashier        5.13   6.66   0.8   0.5 0.85    0  Bục lễ tân (Receptionist)
+it_vip22_credenza      credenza_sideboard       4.72  16.62   2.2   0.6 0.85   90  Quầy tủ dài phòng riêng 22m2 (2200
+it_planter_vip_1       planter_divider          3.97  17.42   0.3   0.3  0.9    0  Chậu cây trang trí WC 1
+it_planter_vip_2       planter_divider          3.97  17.85   0.3   0.3  0.9    0  Chậu cây trang trí WC 2
+it_hall_decor          waiter_station           3.42  11.55  0.98   0.3 0.85    0 half_round Bàn decor hành lang (bán nguyệt)
+it_wc_toilet_vip       wc_toilet                3.94  14.84  0.43   0.9  0.8  270  Bồn cầu WC 1
+it_wc_lavabo_vip       wc_lavabo                4.73  11.93  0.72  0.55 0.85    0  Lavabo hành lang phòng riêng
+it_wc_toilet_public    wc_toilet                0.82   17.5  0.42  0.88  0.8  270  Bồn cầu WC 2 (góc Tây Nam)
+it_stairs_exit         staircase_fire_exit      1.85   1.05   3.4   1.9  3.2    0  Cầu thang bộ thoát hiểm 1 (20 bậc)
+it_door_stairs         door_single              3.98    2.2  0.85  0.15  2.2  180  Cửa chống cháy lồng thang 1
+it_door_garbage        door_single              2.86   2.45  0.52  0.15  2.2    0  Cửa phòng lưu trữ rác tạm (2.60 m2
+it_elev                elevator_door_bank        1.7   4.25   2.1   2.2  2.8  270  Thang máy hàng (giếng 1, cửa mở ra
+k_dish_washer          dishwasher_hood_type    5.175   0.46  0.69  0.68  1.5    0  Máy rửa chén kiểu chụp (Hood-type)
+k_glass_washer         under_counter_washer    6.055   0.52  0.57   0.6 0.85    0  Máy rửa ly âm quầy (Glasses washer
+k_prerinse             prerinse_sink           5.125  1.395  0.71  0.71  0.9  270  Chậu tráng sơ chén đĩa (nhánh L bà
+k_soiled_table         soiled_dish_table        5.48   2.03  1.12  0.56 0.85    0  Bàn gom chén dơ (Soiled dish colle
+k_dish_drain           floor_drain              5.75  1.455   0.3   0.3  0.1    0  Phễu thu sàn khu rửa chén
+k_handwash_dish        hand_wash_sink            5.2   3.13   0.4  0.36 0.85    0  Chậu rửa tay cửa khu rửa
+k_shelf_910            vented_shelf_4tier      7.055   0.32  0.91  0.53  1.6    0  Kệ 4 tầng thông gió 910×530×1600
+k_shelf_1220_a         vented_shelf_4tier      7.775   0.65  1.22  0.53  1.6   90  Kệ 4 tầng thông gió 1220×530×1600 
+k_upright_chiller      chiller_2_door           8.77   0.52   1.4   0.8 1.95    0  Tủ mát đứng 2 cánh (2 doors uprigh
+k_shelf_1220_b         vented_shelf_4tier      9.765  0.745  1.22  0.53  1.6   90  Kệ 4 tầng thông gió 1220×530×1600 
+k_utensil_sink         prep_sink_double        11.12  0.495  1.72  0.69 0.85    0  Bàn 2 hố rửa dụng cụ (Utensil wash
+k_bin_90               waste_bin_90l           11.64   1.06  0.42  0.42  0.8    0  Thùng rác 90 lít khu rửa CCDC
+k_utensil_drain        floor_drain             10.89   1.11   0.3   0.3  0.1    0  Phễu thu sàn khu rửa CCDC
+k_dessert_sink         sink_counter_trash      7.335   2.84  0.49   0.7 0.85  180  Đồ ngọt - Quầy chậu kèm ngăn rác
+k_dessert_chiller      counter_chiller_1door    8.01   2.84  0.86   0.7 0.85  180  Đồ ngọt - Bàn mát 1 cánh
+k_dessert_storage      storage_counter          8.66   2.84  0.44   0.7 0.85  180  Đồ ngọt - Quầy tủ chứa đồ
+k_cold_sink_n          sink_counter_trash      9.595   2.88  0.49   0.7 0.85  180  Đồ nguội - Quầy chậu kèm ngăn rác 
+k_cold_chiller_n       counter_chiller_1d2dr  10.505    2.9  1.33   0.7 0.85  180  Đồ nguội - Bàn mát 1 cánh 2 ngăn (
+k_combi                combi_oven_compact       7.52   3.64  0.72  0.58  1.2    0  Lò Combi nhỏ 6 khay GN 2/3
+k_counter_freezer      counter_freezer_1door    8.41   3.67  0.86  0.64 0.85    0  Bàn đông 1 cánh
+k_handwash_foh         hand_wash_sink          9.065   3.83   0.4  0.34 0.85    0  Chậu rửa tay đảo giữa (bếp mở)
+k_cold_chiller_s       counter_chiller_1d2dr   9.975  3.685  1.33  0.67 0.85    0  Đồ nguội - Bàn mát 1 cánh 2 ngăn (
+k_cold_sink_s          sink_counter_trash     10.885  3.685  0.49  0.67 0.85    0  Đồ nguội - Quầy chậu kèm ngăn rác 
+k_neutral_1            neutral_table           7.315   5.27  0.39  0.76 0.85  180  Bàn trung gian 1
+k_induction_4          induction_cooktop_4      7.91   5.27   0.8  0.76 0.85  180  Bếp từ 4 vùng nấu
+k_neutral_2            neutral_table           8.515   5.27  0.41  0.76 0.85  180  Bàn trung gian 2
+k_frytop               induction_frytop_oven    9.11   5.27  0.78  0.76 0.85  180  Bếp từ mặt phẳng (Frytop) kèm lò d
+k_fryer                electric_fryer_single   9.715   5.27  0.41  0.76 0.85  180  Bếp chiên nhúng điện
+k_neutral_3            neutral_table           10.12   5.27   0.4  0.76 0.85  180  Bàn trung gian 3
+k_wok                  induction_wok          10.715   5.27  0.79  0.76 0.85  180  Bếp xào từ (Asian wok)
+k_lamp_1               heating_lamp_ceiling     7.32   5.27   0.3   0.3 0.15    0  Đèn sưởi treo trần 1
+k_lamp_2               heating_lamp_ceiling     8.52   5.31   0.3   0.3 0.15    0  Đèn sưởi treo trần 2
+k_lamp_3               heating_lamp_ceiling    10.14   5.36   0.3   0.3 0.15    0  Đèn sưởi treo trần 3
+k_hood                 exhaust_hood            9.115   5.22     4     1  0.5    0  Tum hút khói line nóng (ước tính -
+k_pass                 stone_pass_counter       9.11   5.85  3.98   0.4 1.05    0  Quầy đá trước bếp mở
+k_foh_drain            floor_drain              10.6   4.58  0.25  0.25  0.1    0  Phễu thu sàn bếp mở
+k_bev_chiller          counter_chiller_1d2dr   12.61   1.76  1.36  0.68 0.85    0  Đồ uống - Bàn mát 1 cánh 2 ngăn
+k_bev_sink             sink_counter_trash      13.58   2.83   0.5   0.6 0.85   90  Đồ uống - Quầy chậu kèm ngăn rác
+k_bev_handwash         hand_wash_sink          12.86   3.29   0.4   0.3 0.85  180  Chậu rửa tay khu đồ uống
+k_ice                  ice_maker_bin            5.32   4.96  0.58  0.84 1.75  180  Máy làm đá viên (sảnh)
+k_ice_drain            floor_drain              5.35   4.35  0.25  0.25  0.1    0  Phễu thu sàn máy đá
+door_boh_lobby         door_single              6.52   3.44   0.9  0.15  2.2  180  Cửa lật bếp trong ↔ sảnh (2 chiều)
+door_foh_lobby         door_single              6.43   5.63  0.93  0.15  2.2  180  Cửa lật bếp mở ↔ sảnh (2 chiều)
+door_kitchen_dining    door_single             11.73   3.37   0.9  0.15  2.2    0  Cửa lật bếp ↔ khu bàn ăn (2 chiều)
+door_lobby_double      door_double              5.86   6.34  1.04  0.15  2.2  270  Cửa 2 cánh sảnh ↔ lối sau bếp mở
+tb_diag_1              dining_table_2         15.684  2.925   0.9   0.9 0.75   45  Bàn chéo 900×900 cửa kính Bắc 01
+tb_diag_2              dining_table_2         19.396    2.9   0.9   0.9 0.75   45  Bàn chéo 900×900 cửa kính Bắc 02
+tb_pw1_a               dining_table_2          12.51  6.005   0.8   0.8 0.75   90  Cặp bàn Tây 1 - bàn A
+tb_pw1_b               dining_table_2         12.475   6.81   0.8   0.8 0.75   90  Cặp bàn Tây 1 - bàn B
+tb_pw2_a               dining_table_2         12.455    8.5   0.8   0.8 0.75   90  Cặp bàn Tây 2 - bàn A
+tb_pw2_b               dining_table_2         12.415   9.31   0.8   0.8 0.75   90  Cặp bàn Tây 2 - bàn B
+tb_pm1_a               dining_table_2         15.105   5.28   0.8   0.8 0.75   90  Cặp bàn Giữa 1 - bàn A
+tb_pm1_b               dining_table_2           15.1  6.085   0.8   0.8 0.75   90  Cặp bàn Giữa 1 - bàn B
+tb_pm2_a               dining_table_2          15.04   7.74   0.8   0.8 0.75   90  Cặp bàn Giữa 2 - bàn A
+tb_pm2_b               dining_table_2          15.03  8.545   0.8   0.8 0.75   90  Cặp bàn Giữa 2 - bàn B
+tb_c1                  dining_table_2          17.55   4.74   0.8   0.8 0.75   90  Bàn 800×800 dãy giữa 01
+tb_c2                  dining_table_2           17.5   6.43   0.8   0.8 0.75   90  Bàn 800×800 dãy giữa 02
+tb_c3                  dining_table_2          17.43   8.12   0.8   0.8 0.75   90  Bàn 800×800 dãy giữa 03
+tb_c4                  dining_table_2           17.4   9.81   0.8   0.8 0.75   90  Bàn 800×800 dãy giữa 04
+tb_e1                  dining_table_2          19.56  4.805   0.8   0.8 0.75   90  Bàn 800×800 dãy kính Đông 01
+tb_e2                  dining_table_2           19.5  6.495   0.8   0.8 0.75   90  Bàn 800×800 dãy kính Đông 02
+tb_e3                  dining_table_2          19.44  8.185   0.8   0.8 0.75   90  Bàn 800×800 dãy kính Đông 03
+tb_e4                  dining_table_2          19.39   9.87   0.8   0.8 0.75   90  Bàn 800×800 dãy kính Đông 04
+tb_side                waiter_station          15.03  10.07  1.26  0.62  0.9   90  Bàn phụ phục vụ sảnh (bo tròn)
+col_hall_n1            column_square           18.07   3.42   0.6  0.72  3.2    0  Cột sảnh ăn Bắc (trục 5)
+col_hall_n2            column_square           20.63   3.54  0.62  0.62  3.2    0  Cột sảnh ăn Đông Bắc
+col_p23                column_square           11.24  16.51  0.54  0.64  3.2    0  Cột phòng riêng 23m2
+col_p23_pier           column_square           11.05   11.3  0.55   1.2  3.2    0  Trụ tường cửa phòng riêng 23m2
+col_p22_door           column_square            7.65  11.79   0.6   0.4  3.2    0  Trụ tường cạnh cửa phòng riêng 22m
+tb_p22_1               dining_table_2          6.555 13.485   0.8   0.9 0.75   90  Phòng riêng 22m2 - bàn 800×900 số 
+tb_p22_2               dining_table_2           6.53 14.285   0.8   0.9 0.75   90  Phòng riêng 22m2 - bàn 800×900 số 
+tb_p22_3               dining_table_2          6.485 15.095   0.8   0.9 0.75   90  Phòng riêng 22m2 - bàn 800×900 số 
+tb_p22_4               dining_table_2          6.465  15.92   0.8   0.9 0.75   90  Phòng riêng 22m2 - bàn 800×900 số 
+tb_p23_1               dining_table_2           9.56  12.67   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_p23_2               dining_table_2           9.54 13.475   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_p23_3               dining_table_2          9.495 14.285   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_p23_4               dining_table_2           9.47  15.53   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_p23_5               dining_table_2          9.445  16.33   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_p23_6               dining_table_2           9.41 17.135   0.8   0.9 0.75   90  Phòng riêng 23m2 - bàn 800×900 số 
+tb_se_1                dining_table_2          13.64   12.8   0.8   0.8 0.75   90  Cặp bàn Đông Nam 1 - bàn A
+tb_se_2                dining_table_2         13.605 13.605   0.8   0.8 0.75   90  Cặp bàn Đông Nam 1 - bàn B
+tb_se_3                dining_table_2         13.565  15.11   0.8   0.8 0.75   90  Cặp bàn Đông Nam 2 - bàn A
+tb_se_4                dining_table_2          13.54 15.915   0.8   0.8 0.75   90  Cặp bàn Đông Nam 2 - bàn B
+tb_se_5                dining_table_2         13.495 17.385   0.8   0.8 0.75   90  Bàn 800×800 góc Đông Nam
+wall_p22_p23           partition_wall           8.18  15.12  4.95   0.1  2.8   90 movable Vách di động ngăn 2 phòng riêng
+cab_wall_1             credenza_sideboard       5.27  11.05  0.75  0.53  2.2  180 built_in Tủ âm tường hành lang (cạnh phòng 
+cab_wall_2             credenza_sideboard       8.73  10.76  0.74   0.3  2.2  180 built_in Tủ âm tường hành lang (giữa 2 phòn
+cab_tt_1               credenza_sideboard       8.52  11.26  0.36  0.32  1.2   90  Tủ trang trí (giữa 2 phòng)
+cab_tt_2               credenza_sideboard      11.52 11.245  1.13  0.38  1.2  270  Tủ trang trí cạnh cửa phòng 23m2
+cab_tt_3               credenza_sideboard       13.9 11.095  0.65  0.17  1.2  270  Tủ trang trí cột K4-B
+door_p22               door_double              6.62   11.4  1.52  0.15  2.2  180  Cửa 2 cánh vào phòng riêng 22m2
+door_p23               door_double              9.95  11.48  1.54  0.15  2.2  180  Cửa 2 cánh vào phòng riêng 23m2
+door_p23_e1            door_double              11.5   13.1     1  0.15  2.2  270  Cửa 2 cánh phòng 23m2 ra sảnh Đông
+door_p23_e2            door_double              11.5  17.26  0.84  0.15  2.2  270  Cửa 2 cánh phòng 23m2 ra sảnh Đông
+it_elev_2              elevator_door_bank       1.45   6.74   2.1     2  2.8  270  Thang máy khách (giếng 2)
+it_elev_3              elevator_door_bank       1.42   8.98   1.9     2  2.8  270  Thang máy khách (giếng 3)
+it_stairs_2            staircase_fire_exit      1.08   14.8   3.5   1.7  3.2   90  Cầu thang bộ 2 (phía Tây Nam)
+col_1a                 column_square             0.2   16.8  0.42  0.45  3.2    0  Cột góc Tây Nam
+col_wc_pier            column_square            4.14   12.1  0.38   0.4  3.2    0  Trụ tường cạnh bàn decor
+it_wc_lavabo_2         wc_lavabo                4.05   15.9   0.6  0.55 0.85   90  Lavabo khu WC 1
+it_planter_decor       planter_divider          3.74  11.85   0.3   0.3  0.9    0  Chậu cây cạnh bàn decor
+cab_tt_west            credenza_sideboard       1.87  12.55   0.8  0.25  1.2   90 built_in Tủ trang trí âm tường hành lang Tâ
+door_wc_vest           door_single              3.88  12.45  0.82  0.15  2.2    0  Cửa vào tiền sảnh WC
+door_wc_2              door_single               1.7   16.9   0.7  0.15  2.2    0  Cửa WC 2
+door_main              door_double              5.82   7.98   2.1  0.15  2.2  270  Cửa chính 2 cánh sảnh → khu bàn ăn
+door_tech              door_single               1.4   10.6  0.86  0.15  2.2    0  Cửa trục kỹ thuật chính
+door_stair2            door_single              2.02   15.9  0.88  0.15  2.2  270  Cửa thang bộ 2
+w_01                   partition_wall          1.775   2.12  3.05   0.1    3    0  Tường thang bộ 1 / phòng rác
+w_02                   partition_wall           1.75   3.06     3  0.15    3    0  Tường phòng rác / thang máy hàng
+w_03                   partition_wall           3.25  2.585  0.83   0.1    3   90  Tường đông phòng rác
+w_04                   partition_wall           1.75    5.6   2.9  0.15    3    0  Tường giếng thang 1 / 2
+w_05                   partition_wall           1.55   7.88   2.5  0.13    3    0  Tường giếng thang 2 / 3
+w_06                   partition_wall           1.55  10.05   2.6  0.17    3    0  Tường giếng thang 3 / trục kỹ thuậ
+w_07                   partition_wall           0.32   6.55  6.82  0.13    3   90  Tường tây giếng thang
+w_08                   partition_wall           3.15   3.47  0.66  0.15    3   90  Tường đông giếng thang 1 (bắc)
+w_09                   partition_wall           3.15  5.035  0.97  0.15    3   90  Tường đông giếng thang 1 (nam)
+w_10                   partition_wall           2.85   5.99  0.62  0.13    3   90  Tường đông giếng thang 2
+w_11                   partition_wall           2.85  7.925  1.35  0.13    3   90  Tường đông giếng thang 2/3
+w_12                   partition_wall           2.85  9.755  0.41  0.13    3   90  Tường đông giếng thang 3
+w_13                   partition_wall           0.61   10.6  0.72   0.1    3    0  Tường nam trục kỹ thuật
+w_14                   partition_wall          1.915   10.6  0.17   0.1    3    0  Tường nam trục kỹ thuật (đông)
+w_15                   partition_wall           4.65   1.19  2.38  0.15    3   90  Tường tây khu rửa chén
+w_16                   partition_wall          5.385   3.38  1.33   0.1    3    0  Tường nam khu rửa chén
+w_17                   partition_wall           4.78  5.115  1.13  0.08    3   90  Hốc máy đá - tây
+w_18                   partition_wall           5.26   5.72  1.04  0.08    3    0  Hốc máy đá - nam
+w_19                   partition_wall           5.78  5.115  1.13  0.08    3   90  Hốc máy đá - đông
+w_20                   partition_wall           6.98   4.57  2.02   0.1    3   90  Tường bếp mở / sảnh
+w_21                   partition_wall          7.935    3.3  1.87   0.1    3    0  Vách bếp trong / bếp mở (tây)
+w_22                   partition_wall         10.315    3.3  1.91   0.1    3    0  Vách bếp trong / bếp mở (đông)
+w_23                   partition_wall          12.04  0.635  1.27   0.1    3   90  Tường đông bếp trong
+w_24                   partition_wall          12.97   1.33  1.86  0.12    3    0  Tường bắc khu đồ uống
+w_25                   partition_wall          13.94   2.25   1.6   0.1    3   90  Tường đông khu đồ uống
+w_26                   partition_wall         12.625   3.48  0.85  0.08    3    0  Tường nam khu đồ uống
+w_27                   partition_wall           5.75  9.875  1.45  0.15    3   90  Tường sảnh / hành lang
+w_28                   partition_wall           7.48 11.065  1.03  0.12    3   90  Trụ tường giữa 2 cửa phòng riêng
+w_29                   partition_wall           5.27 13.625  3.45  0.12    3   90  Tường tây phòng riêng 22m2
+w_30                   partition_wall           11.6  12.24  0.68   0.1    3   90  Tường đông phòng riêng 23m2 (bắc)
+w_31                   partition_wall           11.6   14.9  2.56   0.1    3   90  Tường đông phòng riêng 23m2 (giữa)
+w_32                   partition_wall           11.6     18   0.6   0.1    3   90  Tường đông phòng riêng 23m2 (nam)
+w_33                   partition_wall          4.105   15.4  2.21   0.1    3    0  Tường nam khu WC
+w_34                   partition_wall           3.42   14.3   2.1   0.1    3   90  Tường tây khu WC
+w_35                   partition_wall           3.91  13.65  0.88   0.1    3    0  Vách WC 1 (bắc)
+w_36                   partition_wall          3.945   14.3  0.95   0.1    3    0  Vách WC 1 (nam)
+w_37                   partition_wall           3.65   12.1  0.54  0.12    3    0  Tường tiền sảnh WC
+w_38                   partition_wall           3.42 12.355  0.39  0.08    3   90  Tường tây tiền sảnh WC
+w_39                   partition_wall           4.38   16.7   2.5  0.06    3   90  Tường lavabo / quầy tủ 22m2
+w_40                   partition_wall           2.02 14.225  2.45  0.12    3   90  Tường đông thang bộ 2 (bắc)
+w_41                   partition_wall           2.02 16.475  0.25  0.12    3   90  Tường đông thang bộ 2 (nam)
+w_42                   partition_wall          1.195  16.62  1.55   0.1    3    0  Tường nam thang bộ 2
+w_43                   partition_wall           2.05 17.725  0.55   0.1    3   90  Tường đông WC 2

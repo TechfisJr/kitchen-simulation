@@ -17,11 +17,11 @@ import {resolveHit,selectObject} from '../content/selection';
  * ===================================================================== */
 
 type Entry={file:string;catalogKey:string;w:number;d:number;h:number};
-const MODELS=manifest as Record<string,Entry>;
+/** id -> one entry per size the item has across drawing revisions. */
+const MODELS=manifest as unknown as Record<string,Entry[]>;
 /** A model applies only while the item still has the size it was built for. */
 export function modelFor(it:PlanItem):Entry|null{
- const m=MODELS[it.id];if(!m)return null;
- return Math.abs(m.w-it.w)<.006&&Math.abs(m.d-it.d)<.006&&Math.abs(m.h-it.h)<.006?m:null;
+ return (MODELS[it.id]||[]).find(m=>m.catalogKey===it.catalogKey&&Math.abs(m.w-it.w)<.006&&Math.abs(m.d-it.d)<.006&&Math.abs(m.h-it.h)<.006)||null;
 }
 export const modelledIds=new Set(plan.items.filter(it=>modelFor(it)).map(it=>it.id));
 const OVERHEAD=new Set(['exhaust_hood']);
@@ -80,4 +80,4 @@ export function EquipmentModels(){
    {selected===it.id&&(it.elevation||0)<1.25&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]} raycast={()=>null}><ringGeometry args={[Math.max(it.w,it.d)*.56,Math.max(it.w,it.d)*.58,40]}/><meshBasicMaterial color={'#f2c67c'} transparent opacity={.9} side={T.DoubleSide}/></mesh>}
   </group>;})}</>;
 }
-for(const e of Object.values(MODELS))useGLTF.preload(e.file);
+for(const it of plan.items){const e=modelFor(it);if(e)useGLTF.preload(e.file);}

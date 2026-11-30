@@ -54,7 +54,8 @@ let staticCache:{stations:Record<string,StationGeo>;pickups:Record<string,Point>
 function statics(){return staticCache||=( {stations:buildStations(),pickups:passPickups(),tables:buildTables(),entrance:entrancePoint(),handoff:coldHandoff()});}
 
 /** Stations with no reachable working position in the current layout (shown as layout warnings). */
-export function stationIssues(){const s=statics();return STATION_DEFS.filter(d=>!s.stations[d.id]).map(d=>d.name);}
+/** Stations present in this drawing revision that have no reachable working position (absent ones are simply not used). */
+export function stationIssues(){const s=statics();return STATION_DEFS.filter(d=>!s.stations[d.id]&&floorPlan.items.some(i=>i.id===d.id)).map(d=>d.name);}
 const dist=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function feed(w:World,text:string,kind:FeedItem['kind']='info'){w.feed.push({t:w.t,text,kind});if(w.feed.length>80)w.feed.shift();}
 const uid=(w:World,p:string)=>p+'-'+(++w.seq);
@@ -282,7 +283,7 @@ function leave(w:World,g:Group){
 }
 /* ---------- guests ---------- */
 function freeTable(w:World,size:number):TableGeo|null{
- const free=w.tables.filter(t=>!w.tableBusy[t.id]&&!w.tableDirty[t.id]&&t.seats.length>=size&&t.zone==='Nhà hàng');
+ const free=w.tables.filter(t=>!w.tableBusy[t.id]&&!w.tableDirty[t.id]&&t.seats.length>=size&&!t.private);
  if(!free.length)return null;return free[Math.floor(w.rng()*free.length)];
 }
 function seatGroup(w:World,g:Group,t:TableGeo){

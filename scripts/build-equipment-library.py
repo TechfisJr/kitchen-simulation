@@ -1,7 +1,7 @@
 """SOLAVITA kitchen equipment library — Blender 5.x, no external assets.
 
-Builds one GLB per kitchen item in src/data/floor3.json at its exact drawing size
-(w × d × h), so details are never stretched. Run:
+Builds one GLB per kitchen item of every drawing revision (src/data/floor3*.json) at its
+exact drawing size (w × d × h), so details are never stretched. Run:
 
   "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup \
       --python scripts/build-equipment-library.py
@@ -13,15 +13,15 @@ Conventions (match src/world/EquipmentModels.tsx):
 - Moving parts are children of empties named hinge_L / hinge_R (vertical hinge on
   the left / right edge), hinge_B (bottom hinge, drop-down door), hinge_T (top hinge,
   flip-up lid) or drawer (slides out along +z). The app animates them from `open`.
-Outputs: public/assets/equipment/<id>.glb, reports/equipment-previews/<id>.png,
-src/data/equipment-models.json (manifest).
+Outputs: public/assets/equipment/<id>-<w>x<d>x<h>.glb (mm), reports/equipment-previews/<same>.png,
+src/data/equipment-models.json (manifest: id -> list of sizes).
 """
 import bpy, bmesh, json, math, sys, traceback
 from pathlib import Path
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = json.loads((ROOT / 'src/data/floor3.json').read_text(encoding='utf-8'))
+PLANS = [json.loads(p.read_text(encoding='utf-8')) for p in sorted((ROOT / 'src/data').glob('floor3*.json'))]
 OUT = ROOT / 'public/assets/equipment'; OUT.mkdir(parents=True, exist_ok=True)
 PREV = ROOT / 'reports/equipment-previews'; PREV.mkdir(parents=True, exist_ok=True)
 MANIFEST = ROOT / 'src/data/equipment-models.json'
@@ -481,6 +481,38 @@ def waste_bin_90l(W, D, H):
     box((.16, .025, .06), (0, .03, D / 2 + .03), 'dark', bevel=.008, name='pedal')
     box((W * .6, .02, .012), (0, H - .09, D / 2 + .004), 'dark', bevel=.004, name='rim')
 
+def freezer_2_door(W, D, H):
+    chiller_2_door(W, D, H)
+    zf = D / 2 - .01
+    display(W / 2 - .18, H - .1, zf + .016, 'led_b', w=.12)
+    box((.12, .03, .004), (-W / 2 + .14, H - .1, zf + .016), 'led_b', bevel=0, name='label')
+
+def clean_landing_table(W, D, H):
+    # Landing table beside the dishwasher: open frame, raised rim, rack rails, splash.
+    open_frame(W, D, H - .04); worktop(W, D, H, splash=True)
+    for s in (-1, 1): box((.02, .05, D - .06), (s * (W / 2 - .03), H + .025, 0), 'polish', bevel=.003, name='rim')
+    for i in range(5): box((.012, .012, D - .12), (-W / 2 + .1 + i * (W - .2) / 4, H + .006, 0), 'steel2', bevel=0, name='rail')
+    box((W - .08, .05, D - .14), (0, H + .04, .02), 'plastic', bevel=.006, name='rack')
+
+def coffee_machine(W, D, H):
+    # Two-group espresso machine: body, cup warmer, group heads with portafilters, drip tray, steam wands.
+    box((W, H * .78, D * .8), (0, H * .39 + .02, -D * .08), 'polish', bevel=.02, name='body')
+    box((W - .02, .02, D * .7), (0, H * .8, -D * .08), 'grill', bevel=.004, name='cup_warmer')
+    box((W - .04, .03, D * .3), (0, .03, D * .3), 'grill', bevel=.004, name='drip_tray')
+    for x in (-W * .22, W * .22):
+        cyl(.04, .05, (x, H * .5, D * .28), 'polish', seg=20, name='group')
+        cyl(.012, .14, (x, H * .44, D * .38), 'black', axis='z', seg=10, name='portafilter')
+        cyl(.012, .006, (x, H * .66, D * .33), 'led_o', axis='z', seg=10, name='lamp')
+    for x in (-W * .46, W * .46): cyl(.006, .16, (x, H * .42, D * .3), 'polish', seg=8, name='steam_wand')
+    box((W * .5, .05, .01), (0, H * .7, D * .32), 'black', bevel=.002, name='panel')
+    for i in range(4): cyl(.03, .05, (-W * .3 + i * W * .2, H + .025, -D * .1), 'white', seg=16, name='cup')
+
+def coffee_grinder(W, D, H):
+    box((W, H * .55, D * .8), (0, H * .275, -D * .05), 'black', bevel=.015, name='body')
+    cyl(W * .45, H * .45, (0, H * .55 + H * .225, -D * .05), 'glass', r2=W * .3, seg=20, name='hopper')
+    box((W * .5, .02, D * .3), (0, .06, D * .32), 'polish', bevel=.004, name='fork')
+    box((W * .3, .06, .02), (0, H * .35, D * .36), 'polish', bevel=.004, name='spout')
+
 def ice_maker_bin(W, D, H):
     legs(W, D, h=.12)
     split = 1.0
@@ -501,7 +533,8 @@ GEN = {k: v for k, v in globals().items() if callable(v) and k in {
     'sink_counter_trash', 'hand_wash_sink', 'prep_sink_double', 'prerinse_sink', 'soiled_dish_table',
     'dishwasher_hood_type', 'under_counter_washer', 'combi_oven_compact', 'chiller_2_door', 'vented_shelf_4tier',
     'induction_cooktop_4', 'induction_frytop_oven', 'electric_fryer_single', 'induction_wok', 'exhaust_hood',
-    'stone_pass_counter', 'waste_bin_90l', 'ice_maker_bin'}}
+    'stone_pass_counter', 'waste_bin_90l', 'ice_maker_bin', 'freezer_2_door', 'clean_landing_table',
+    'coffee_machine', 'coffee_grinder'}}
 
 # ---------------------------------------------------------------- preview + export
 def preview(path, W, D, H):
@@ -525,22 +558,30 @@ def build(item):
     bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear()
     W, D, H = item['w'], item['d'], item['h']
     GEN[item['catalogKey']](W, D, H)
-    glb = OUT / f"{item['id']}.glb"
+    glb = OUT / f"{stem(item)}.glb"
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format='GLB', export_apply=True, export_yup=True,
                               use_selection=False, export_cameras=False, export_lights=False)
-    try: preview(PREV / f"{item['id']}.png", W, D, H)
+    try: preview(PREV / f"{stem(item)}.png", W, D, H)
     except Exception as e: print('preview failed', item['id'], e)
     return glb
 
+def stem(it):
+    return f"{it['id']}-{round(it['w'] * 1000)}x{round(it['d'] * 1000)}x{round(it['h'] * 1000)}"
+
 def main():
-    manifest = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.exists() and ONLY else {}
-    done = 0
-    for it in PLAN['items']:
-        if it['catalogKey'] not in GEN or (ONLY and it['id'] not in ONLY): continue
+    old = json.loads(MANIFEST.read_text(encoding='utf-8')) if MANIFEST.exists() and ONLY else {}
+    manifest = {k: v for k, v in old.items() if isinstance(v, list)}
+    done = 0; seen = set()
+    for it in (i for plan in PLANS for i in plan['items']):
+        key = (it['id'], it['catalogKey'], it['w'], it['d'], it['h'])
+        if it['catalogKey'] not in GEN or key in seen or (ONLY and it['id'] not in ONLY): continue
+        seen.add(key)
         try:
             glb = build(it)
-            manifest[it['id']] = {'file': f"/assets/equipment/{glb.name}", 'catalogKey': it['catalogKey'], 'w': it['w'], 'd': it['d'], 'h': it['h']}
-            done += 1; print('built', it['id'], glb.stat().st_size, 'bytes')
+            entry = {'file': f"/assets/equipment/{glb.name}", 'catalogKey': it['catalogKey'], 'w': it['w'], 'd': it['d'], 'h': it['h']}
+            sizes = [e for e in manifest.get(it['id'], []) if e['file'] != entry['file']]
+            manifest[it['id']] = sizes + [entry]
+            done += 1; print('built', stem(it), glb.stat().st_size, 'bytes')
         except Exception:
             print('FAILED', it['id']); traceback.print_exc()
     MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
