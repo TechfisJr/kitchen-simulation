@@ -15,6 +15,7 @@ import { useGame } from '../game/store';
 import {useWallMode} from './realView';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
+import * as flora from './florals';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
 const palette:Record<string,T.MeshStandardMaterial>={};
@@ -42,7 +43,20 @@ function themed(color:string):T.MeshStandardMaterial|null{
  }
  return null;
 }
-function mat(color:string){return palette[color] ||= themed(color) || new T.MeshStandardMaterial({color,roughness:color==='#b8c4c1'?.28:.63,metalness:color==='#b8c4c1'?.72:color==='#b99a58'?.6:0});}
+/** Prefixed colours: "ds:" double-sided (petals, leaves), "gl:" glazed ceramic. */
+function special(color:string):T.MeshStandardMaterial|null{
+ if(color.startsWith('ds:'))return new T.MeshStandardMaterial({color:color.slice(3),side:T.DoubleSide,roughness:.62});
+ if(color.startsWith('gl:'))return new T.MeshStandardMaterial({color:color.slice(3),roughness:.14,metalness:.05});
+ return null;
+}
+/** Realistic themes: flower palette per theme (Indochine cobalt & blush, Zen black glaze & white). */
+function floralPalette(vase:string):flora.FloralPalette{
+ const zen=PALETTE?.column==='shoji';
+ return zen?{vase,vaseAccent:'#8a6f45',bloom:['#f4f1e8','#dfe6cf','#e9e4d6'],blossom:'#f4f1ea',leaf:'#56693f',leafDark:'#34432f',stem:'#2b2622'}
+  :{vase,vaseAccent:'#b08d57',bloom:['#f3e6d0','#e8b8b0','#f8f4ec'],blossom:'#f2c4cc',leaf:'#5f7d4a',leafDark:'#3f5a35',stem:'#4a3626'};
+}
+const FLORAL_VASE=()=>PALETTE?.column==='shoji'?{bold:'gl:#1b1a18',soft:'gl:#2a2724',stone:'gl:#2a2724'}:{bold:'gl:#2d4260',soft:'gl:#efe9dc',stone:'gl:#d9d1bf'};
+function mat(color:string){return palette[color] ||= special(color) || themed(color) || new T.MeshStandardMaterial({color,roughness:color==='#b8c4c1'?.28:.63,metalness:color==='#b8c4c1'?.72:color==='#b99a58'?.6:0});}
 class Builder{
  parts=new Map<string,T.BufferGeometry[]>();
  add(g:T.BufferGeometry,p:number[],color:string,r:number[]=[0,0,0]){if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(1,1,1)));if(!this.parts.has(color))this.parts.set(color,[]);this.parts.get(color)!.push(g);}
@@ -83,7 +97,7 @@ function builtInCabinet(b:Builder,w:number,d:number,h:number){
   b.box([cx+(i%2?-1:1)*(leaf/2-.06),Math.min(1.05,h*.55),d/2+.012],[.014,Math.min(.5,h*.3),.018],gold);}
  if(h>1.6)b.box([0,h-.02,0],[w,.04,d],'#d8cfbc');
 }
-function halfRoundConsole(b:Builder,w:number,d:number,h:number){
+function halfRoundConsole(b:Builder,w:number,d:number,h:number,vase=true){
  // Demilune console: half-disc top against the wall, fluted apron, two tapered legs, vase with branches.
  const r=w/2,top=new T.CylinderGeometry(r,r,.045,32,1,false,-Math.PI/2,Math.PI);top.scale(1,1,d/r);
  b.add2(top,[0,h-.0225,-d/2+.001],cream);
@@ -91,6 +105,7 @@ function halfRoundConsole(b:Builder,w:number,d:number,h:number){
  b.box([0,h-.11,-d/2+.01],[w*.92,.12,.02],oak);
  for(const side of [-1,1])b.box([side*r*.55,(h-.17)/2,-d/2+d*.45],[.04,h-.17,.04],gold);
  b.box([0,.18,-d/2+d*.3],[r*1.15,.025,d*.35],gold);
+ if(!vase)return;
  b.cyl([r*.25,h+.13,-d*.05],.05,.07,.22,'#d9cfb6');for(let i=0;i<5;i++){const a=i*1.3;b.box([r*.25+Math.sin(a)*.06,h+.42,-d*.05+Math.cos(a)*.05],[.008,.42,.008],oak,[Math.cos(a)*.25,0,Math.sin(a)*.25]);b.ball([r*.25+Math.sin(a)*.12,h+.62,-d*.05+Math.cos(a)*.1],[.04,.03,.04],'#e8d7c0');}
 }
 const fabric='#3d6253',fabric2='#2f5145',linen='#d8cbb2',linen2='#c3b294',stone='#e2dccf';
@@ -212,8 +227,9 @@ function build(it:PlanItem,models:Models){
  }else if(k==='round_decor_table'){
   b.cyl([0,h-.035,0],w/2,w/2,.07,cream);b.cyl([0,h/2,0],.23,.3,h-.08,dark);b.cyl([0,.035,0],.32,.32,.04,gold);
   for(let i=0;i<20;i++){const a=i*Math.PI/10;b.box([Math.cos(a)*.26,h/2,Math.sin(a)*.26],[.018,h*.85,.018],gold);}
-  plant(b,0,h,0,.7);
-  for(let i=0;i<9;i++){const a=i*2.4;b.ball([Math.cos(a)*.17,h+.5+(i%3)*.08,Math.sin(a)*.17],[.065,.065,.065],i%3?'#f1debd':'#bf886e');}
+  if(REALISTIC)flora.grandBouquet(b,0,h,0,floralPalette(FLORAL_VASE().stone));
+  else{plant(b,0,h,0,.7);
+  for(let i=0;i<9;i++){const a=i*2.4;b.ball([Math.cos(a)*.17,h+.5+(i%3)*.08,Math.sin(a)*.17],[.065,.065,.065],i%3?'#f1debd':'#bf886e');}}
  }else if(k==='dining_table_2'&&!it.style){
   b.box([0,h-.035,0],[w,.07,d],cream);b.box([0,h-.09,0],[w*.93,.045,d*.93],oak);
   b.cyl([0,h/2-.04,0],.045,.065,h-.13,dark);b.box([0,.035,0],[w*.6,.045,d*.6],dark);
@@ -225,7 +241,11 @@ function build(it:PlanItem,models:Models){
    b.cyl([w*.29,h+.085,side*d*.12],.033,.026,.14,'#aabbb5');
   }
   b.cyl([0,h+.06,0],.042,.034,.11,gold);b.ball([0,h+.14,0],[.055,.065,.055],'#edf0d4');
- }else if(it.style==='half_round'){halfRoundConsole(b,w,d,h);
+ }else if(it.style==='half_round'){halfRoundConsole(b,w,d,h,!REALISTIC);
+  if(REALISTIC){const v=FLORAL_VASE();
+   // The drawing names the lobby console "Bàn TT đặt bình hoa sen": a lotus vase; the other consoles carry orchids.
+   if(it.id==='it_lobby_console')flora.lotusVase(b,w*.12,h,-d*.08,floralPalette(v.bold));
+   else flora.orchidPot(b,k==='reception_cashier'?w*.3:w*.15,h,-d*.1,floralPalette(v.soft),k==='reception_cashier'?.8:1);}
   if(k==='reception_cashier'){b.box([0,h+.045,-d*.15],[.28,.035,.2],dark);b.box([0,h+.22,-d*.2],[.34,.27,.035],dark);b.box([0,h+.22,-d*.2+.022],[.29,.21,.006],'#67877e');}
  }else if(k==='sofa_banquette'){sofaRun(b,w,d,h,fabric,fabric2,false);
  }else if(k==='sofa_lounge'){sofaRun(b,w,d,h,linen,linen2,true);
@@ -241,8 +261,9 @@ function build(it:PlanItem,models:Models){
   b.box([0,h*.46,-d*.45],[w*.96,h*.88,.04],oak);for(const x of [-w*.46,w*.46])b.box([x,h*.46,0],[.04,h*.88,d*.94],oak);b.box([0,h*.2,0],[w*.92,.03,d*.9],oak);b.box([0,h-.025,0],[w,.05,d],cream);
   for(const x of [-w*.4,w*.4])b.box([x,.07,0],[.035,.14,d*.65],dark);
   if(k==='reception_cashier'){b.box([0,h+.045,0],[.28,.035,.2],dark);b.box([0,h+.22,-.05],[.31,.27,.035],dark);b.box([0,h+.22,-.028],[.26,.21,.006],'#67877e');}
+  else if(REALISTIC)flora.orchidPot(b,w*.27,h+.01,0,floralPalette(FLORAL_VASE().soft),.8);
   else plant(b,w*.27,h+.01,0,.45);
- }else if(k==='planter_divider'){plant(b,0,0,0,.9);}
+ }else if(k==='planter_divider'){if(REALISTIC)flora.plantedUrn(b,0,0,0,floralPalette(FLORAL_VASE().stone),h);else plant(b,0,0,0,.9);}
  else if(k==='vented_shelf_4tier'){
   for(const x of [-w*.46,w*.46])for(const z of [-d*.44,d*.44])b.box([x,h/2,z],[.026,h,.026],steel);
   for(let level=0;level<4;level++){const y=.13+level*(h-.2)/3;b.box([0,y,0],[w,.025,d],steel);for(let n=0;n<3;n++)b.cyl([-w*.25+n*w*.25,y+.035,0],.10,.10,.035,cream);}
