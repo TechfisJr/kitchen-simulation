@@ -7,6 +7,7 @@ import manifest from '../data/equipment-models.json';
 import {plan,toWorld,toWorldRotation,type PlanItem} from '../data/layout';
 import {entities} from '../game/registry';
 import {useGame} from '../game/store';
+import {useWallMode} from './realView';
 import {resolveHit,selectObject} from '../content/selection';
 
 /* =====================================================================
@@ -70,7 +71,7 @@ function Model({it,entry}:{it:PlanItem;entry:Entry}){
 }
 
 export function EquipmentModels(){
- const mode=useGame(s=>s.camera),selected=useGame(s=>s.selected);const cut=mode==='isometric'||mode==='top';
+ const selected=useGame(s=>s.selected);const cut=useWallMode()!=='full';
  const items=useMemo(()=>plan.items.filter(it=>modelledIds.has(it.id)),[]);
  const click=(e:ThreeEvent<MouseEvent>,id:string)=>{e.stopPropagation();if(e.delta>5)return;const hit=resolveHit(e.object,e.faceIndex);selectObject(id,hit?.component);};
  return <>{items.map(it=>{

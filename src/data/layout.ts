@@ -1,5 +1,7 @@
 import {VERSION,VERSIONS,PLAN_VERSION_KEY,type PlanVersion} from './versions';
 export {VERSION,VERSIONS,type PlanVersion};
+import {REALISTIC} from './themes';
+import {realisticItems} from './realistic';
 
 export interface PlanItem {
   id: string; catalogKey: string; name: string;
@@ -20,7 +22,9 @@ export interface FloorPlan {
   flows: { id: string; type: string; name: string; points: [number, number][] }[];
 }
 
-const original = VERSION.data as unknown as FloorPlan;
+const source = VERSION.data as unknown as FloorPlan;
+// Realistic themes use the drawing-corrected floor (realistic.ts); the original theme uses the JSON as is.
+const original:FloorPlan = REALISTIC ? {...source,items:realisticItems(source.items)} : source;
 
 /**
  * Space expansion ("giãn không gian").
@@ -60,8 +64,8 @@ export function saveVariants(list:LayoutVariant[]){writeStore(VARIANTS_KEY,JSON.
 export const ACTIVE_VARIANT:LayoutVariant|null=loadVariants().find(v=>v.id===readStore(ACTIVE_VARIANT_KEY))||null;
 function hash(text:string){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 /** Identifies the geometry in use; persisted world state is keyed by it so positions never go stale. */
-export const LAYOUT_SIGNATURE=`${VERSION.id}:${SPACE_MODE}:${ACTIVE_VARIANT?ACTIVE_VARIANT.id+'-'+hash(JSON.stringify(ACTIVE_VARIANT.moves)):'base'}`;
-export const LAYOUT_LABEL=`${VERSION.short} · ${ACTIVE_VARIANT?ACTIVE_VARIANT.name:'bố trí gốc'} · ${SPACE_MODE==='drawing'?'kích thước bản vẽ':'đã giãn lối đi'}`;
+export const LAYOUT_SIGNATURE=`${VERSION.id}:${SPACE_MODE}:${ACTIVE_VARIANT?ACTIVE_VARIANT.id+'-'+hash(JSON.stringify(ACTIVE_VARIANT.moves)):'base'}${REALISTIC?':real':''}`;
+export const LAYOUT_LABEL=`${VERSION.short}${REALISTIC?' · bản thực tế':''} · ${ACTIVE_VARIANT?ACTIVE_VARIANT.name:'bố trí gốc'} · ${SPACE_MODE==='drawing'?'kích thước bản vẽ':'đã giãn lối đi'}`;
 export function setSpaceMode(mode:SpaceMode){writeStore(SPACE_MODE_KEY,mode);location.reload();}
 export function activateVariant(id:string|null){writeStore(ACTIVE_VARIANT_KEY,id);location.reload();}
 /** Switch drawing revision. Layout variants belong to one revision, so the active one is cleared. */

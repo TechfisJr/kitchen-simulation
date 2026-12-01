@@ -12,7 +12,7 @@ export function StaticBatch({children,version}:{children:ReactNode;version:strin
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial))return;
    let p:T.Object3D|null=o,id='',skip=false;while(p&&p!==parent){if(p.userData.batchSkip||!p.visible)skip=true;if(p.userData.entityId)id=p.userData.entityId;else if(p.name&&!id)id=p.name;p=p.parent;}if(skip)return;
    const cell=o.getWorldPosition(new T.Vector3());
-   const m=o.material,key=[Math.floor(cell.x/6),Math.floor(cell.z/6),m.color.getHex(),m.metalness,m.roughness,m.map?.uuid||'',m.transparent,m.opacity,m.side].join('|');
+   const m=o.material,key=[Math.floor(cell.x/6),Math.floor(cell.z/6),m.color.getHex(),m.metalness,m.roughness,m.map?.uuid||'',m.transparent,m.opacity,m.side,m.emissive.getHex(),m.emissiveIntensity,m.emissiveMap?.uuid||'',m.alphaTest].join('|');
    if(!bins.has(key))bins.set(key,{material:m,geometries:[],ranges:[],faces:0});const bin=bins.get(key)!;
    const geo=o.geometry.clone();geo.applyMatrix4(inverse.clone().multiply(o.matrixWorld));
    // Normalize indexed/non-indexed attributes before merging.

@@ -10,6 +10,8 @@ import {selectObject,selectionAllowed} from '../content/selection';
 import {useSimulation,body} from '../interaction/engine';
 import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,type PlanVersion} from '../data/layout';
 import {eventLog} from '../game/registry';
+import {THEMES,THEME,REALISTIC,REALISTIC_AVAILABLE,REALISTIC_VERSION,setTheme} from '../data/themes';
+import {useRealView} from '../world/realView';
 
 /* =====================================================================
  * App shell, modelled on the SOLAVITA HUD mock-up:
@@ -48,6 +50,7 @@ export function TopBar(){
   <div className="brand"><BrandMark/><div><strong>SOLAVITA</strong><small>RESTAURANT EXPLORATION · FLOOR 03</small></div></div>
   <nav className="workspace-tabs" aria-label="Chế độ làm việc">{VIEWS.map(([k,label,icon])=><button key={k} className={view===k?'on':''} onClick={()=>setView(k)}><Icon name={icon}/>{label}</button>)}</nav>
   <div className="top-tools">
+   <div className="theme-switch" role="radiogroup" aria-label="Phiên bản hiển thị">{THEMES.map(t=>{const off=t.realistic&&!REALISTIC_AVAILABLE;return <button key={t.id} role="radio" aria-checked={THEME.id===t.id} className={THEME.id===t.id?'on':''} disabled={off} onClick={()=>setTheme(t.id)} title={off?`Bản thực tế chỉ có cho bản vẽ ${REALISTIC_VERSION.replace('v','')}`:`${t.label} · ${t.description}${THEME.id===t.id?'':' (tải lại trang)'}`}>{t.short}</button>;})}</div>
    <div className="tool-group">
     <button className={popover==='search'?'on':''} onClick={()=>setPopover('search')} title="Tìm khu vực, thiết bị (Ctrl+K)" aria-label="Tìm kiếm"><Icon name="search"/></button>
     <button className={popover==='help'?'on':''} onClick={()=>setPopover('help')} title="Hướng dẫn & trợ giúp" aria-label="Hướng dẫn và trợ giúp"><Icon name="help"/></button>
@@ -241,8 +244,17 @@ export function CameraDock(){
  return <div className="camera-dock" role="toolbar" aria-label="Góc nhìn">
   {CAMS.map(c=><button key={c.id} className={camera===c.id?'on':''} onClick={()=>setCamera(c.id)} title={`${c.label} (${c.key})`} aria-label={c.label}><Icon name={c.icon}/></button>)}
   <i/>
+  {REALISTIC&&<RealViewButtons camera={camera}/>}
   <button onClick={()=>setQuality(quality==='high'?'low':'high')} className={quality==='high'?'warm':''} title={quality==='high'?'Đổ bóng động: bật':'Đổ bóng động: tắt (mượt hơn)'} aria-label="Bật/tắt đổ bóng động"><Icon name="sun"/></button>
  </div>;
+}
+
+/** Realistic floor: cutaway 1.05 m ↔ full 3.20 m walls, open ↔ closed lit ceiling (overview only). */
+function RealViewButtons({camera}:{camera:CameraMode}){
+ const full=useRealView(s=>s.full),ceiling=useRealView(s=>s.ceiling),setFull=useRealView(s=>s.setFull),setCeiling=useRealView(s=>s.setCeiling);
+ if(camera!=='isometric')return null;
+ return <><button className={'label'+(full?' on':'')} onClick={()=>setFull(!full)} title={full?'Tầng thực tế: tường kịch trần 3.20 m · bấm để về tường cắt 1.05 m':'Tường cắt 1.05 m · bấm để xem tầng thực tế 3.20 m'} aria-pressed={full}>{full?'3.20 m':'1.05 m'}</button>
+  {full&&<button className={'label'+(ceiling?' on':'')} onClick={()=>setCeiling(!ceiling)} title={ceiling?'Đóng trần có đèn · bấm để mở trần':'Mở trần · bấm để đóng trần có đèn'} aria-pressed={ceiling}>{ceiling?'Đóng trần':'Mở trần'}</button>}<i/></>;
 }
 
 /* ---------- zoom controls under the minimap ---------- */

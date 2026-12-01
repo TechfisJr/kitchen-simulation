@@ -253,3 +253,12 @@
 .version-card ul{margin:4px 0 10px;padding-left:18px;display:grid;gap:3px}
 .version-card li{font-size:12px;line-height:1.45;color:#cfdacd}
 .version-card .primary{border:0;background:var(--gold);color:var(--gold-ink);font-weight:800;border-radius:10px;padding:9px 14px;cursor:pointer}
+
+/* Display theme switch (SOLAVITA Gốc / bản thực tế) */
+.theme-switch{display:flex;gap:2px;padding:4px;background:var(--hud-bg);border:1px solid var(--hud-line);border-radius:999px;box-shadow:var(--hud-shadow);backdrop-filter:blur(16px)}
+.theme-switch button{height:42px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#e8eee4;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.theme-switch button:hover:not(:disabled){background:#ffffff14}
+.theme-switch button.on{background:#e6c27f2e;color:var(--gold)}
+.theme-switch button:disabled{opacity:.35;cursor:not-allowed}
+.camera-dock button.label{width:auto;padding:0 11px;font:600 12px/1 inherit;font-family:inherit;white-space:nowrap}
+.camera-dock button.label.on{background:#e6c27f2e;color:var(--gold)}

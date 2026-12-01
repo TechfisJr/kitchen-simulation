@@ -1,0 +1,100 @@
+import {VERSION} from './versions';
+
+/* =====================================================================
+ * Display themes.
+ *  - 'original'  : SOLAVITA Gốc — the existing presentation, untouched (default).
+ *  - 'indochine' : Bản thực tế · Warm Indochine Heritage (Theme 02, primary).
+ *  - 'zen'       : Bản thực tế · Dark Oriental Zen (Theme 01, evening / executive night).
+ * The two realistic themes share one corrected floor (see realistic.ts) and differ only
+ * in finishes and lighting. The plan is patched at load, so switching reloads the page
+ * (navigation grids and the registry are built once at start-up).
+ * Realistic themes exist only for the drawing revision they were checked against.
+ * ===================================================================== */
+
+export type ThemeId='original'|'indochine'|'zen';
+export interface Theme{id:ThemeId;short:string;label:string;realistic:boolean;description:string}
+
+export const THEMES:Theme[]=[
+ {id:'original',short:'Gốc',label:'SOLAVITA Gốc',realistic:false,description:'Bản hiện tại, giữ nguyên hoàn toàn'},
+ {id:'indochine',short:'Indochine',label:'Bản thực tế · Warm Indochine Heritage',realistic:true,description:'Gỗ óc chó ấm, đá kem, hoa lá Đông Dương · ban ngày'},
+ {id:'zen',short:'Dark Zen',label:'Bản thực tế · Dark Oriental Zen',realistic:true,description:'Gỗ than chì, thủy mặc, đá đen vân vàng · ca tối 2700K'},
+];
+
+export const THEME_KEY='solavita.theme';
+/** Drawing revision the realistic floor corrections were checked against. */
+export const REALISTIC_VERSION='v11.14';
+export const REALISTIC_AVAILABLE=VERSION.id===REALISTIC_VERSION;
+
+const read=()=>{try{return localStorage.getItem(THEME_KEY);}catch{return null;}};
+const chosen=THEMES.find(t=>t.id===read());
+/** Theme in use. Falls back to the original whenever the realistic floor is not available. */
+export const THEME:Theme=chosen&&(!chosen.realistic||REALISTIC_AVAILABLE)?chosen:THEMES[0];
+/** True for the realistic floor (either realistic theme). */
+export const REALISTIC=THEME.realistic;
+
+/* ---------- Finishes & light per realistic theme ----------
+ * HEX values follow THEMES_MASTER_GUIDE.md and each THEME_DESCRIPTION.md
+ * (assets/sample_assets/…/01_Theme_Dark_Oriental_Zen, 02_Theme_Warm_Indochine_Heritage). */
+export interface Palette{
+ /** Joinery wood (panels, column wainscot, bar slats, cabinets) and its shadow tone. */
+ wood:string;woodDark:string;
+ /** Timber floor of the dining room / lounge. */
+ floor:string;floorLounge:string;
+ /** Lobby & corridor stone floor: base, vein. */
+ lobby:[string,string];
+ /** Front-of-house wall paint, grasscloth inset, ceiling, crown cornice. */
+ wall:string;grasscloth:string;ceiling:string;cornice:string;
+ /** Counter / table stone: base, vein. */
+ stone:[string,string];
+ /** Washroom stone (walls & floor field): base, vein; floor border stone. */
+ wcStone:[string,string];wcBorder:[string,string];
+ /** Upholstery: banquette, seat cushions, lounge linen. */
+ fabric:string;fabricAlt:string;linen:string;
+ /** Accent ceramic (cobalt / black glaze), brass, warm lamp light. */
+ accent:string;brass:string;lamp:string;
+ /** Rug field & border. */
+ rug:[string,string];
+ /** Decorative column treatment. */
+ column:'chinoiserie'|'shoji';
+ /** Large painting on the wall behind the bar. */
+ painting:'teal-botanical'|'ink-pine';
+ /** Ceiling over the round table & flower table. */
+ ceilingFeature:'flat'|'stepped-circle';
+ /** Washroom mirror. */
+ mirror:'quatrefoil'|'led-bars';
+ /** GLB tints (multiplied into the Blender materials). */
+ tint:{walnut:string;leather:string;stone:string;brass:string};
+ light:{sky:string;ground:string;hemi:number;ambient:number;key:string;keyIntensity:number;fill:string;fillIntensity:number;exposure:number;env:number;background:string};
+}
+export const PALETTES:Record<Exclude<ThemeId,'original'>,Palette>={
+ indochine:{
+  wood:'#5c4330',woodDark:'#33251a',floor:'#5b4330',floorLounge:'#4a3526',lobby:['#d9d1bf','#ab9c83'],
+  wall:'#e8dfcd',grasscloth:'#bbbbac',ceiling:'#e6dfd0',cornice:'#5c4330',
+  stone:['#ddd5c3','#ab9c83'],wcStone:['#d9d1bf','#b4a58a'],wcBorder:['#301c0d','#83643b'],
+  fabric:'#3f5e5d',fabricAlt:'#cbbd9f',linen:'#d6cfc0',
+  accent:'#2d4260',brass:'#b08d57',lamp:'#ffd9a0',rug:['#2d4260','#e9e1cf'],
+  column:'chinoiserie',painting:'teal-botanical',ceilingFeature:'flat',mirror:'quatrefoil',
+  tint:{walnut:'#f2dccb',leather:'#fff6e8',stone:'#ffffff',brass:'#fff1d8'},
+  light:{sky:'#fff3e0',ground:'#7a6650',hemi:1.05,ambient:.2,key:'#ffe9c8',keyIntensity:2.5,fill:'#e8eeff',fillIntensity:.4,exposure:1.1,env:.6,
+   background:'radial-gradient(120% 90% at 50% 38%,#5a5246 0%,#3a342c 48%,#1d1a16 100%)'},
+ },
+ zen:{
+  wood:'#36322b',woodDark:'#1d1815',floor:'#43382e',floorLounge:'#33261d',lobby:['#2a2520','#8c7350'],
+  wall:'#4a463d',grasscloth:'#6b665a',ceiling:'#d1cec8',cornice:'#282722',
+  stone:['#595347','#8f7d5f'],wcStone:['#16130f','#9a7a4a'],wcBorder:['#0f0d0a','#736250'],
+  fabric:'#988d79',fabricAlt:'#786e65',linen:'#85806e',
+  accent:'#1b1a18',brass:'#8a6f45',lamp:'#ffc887',rug:['#d1cec8','#988d79'],
+  column:'shoji',painting:'ink-pine',ceilingFeature:'stepped-circle',mirror:'led-bars',
+  tint:{walnut:'#6e6860',leather:'#b5a68c',stone:'#8f877a',brass:'#c9a978'},
+  light:{sky:'#ffe2b8',ground:'#2a2420',hemi:.55,ambient:.1,key:'#ffcf94',keyIntensity:1.15,fill:'#9fb0d0',fillIntensity:.18,exposure:.98,env:.35,
+   background:'radial-gradient(120% 90% at 50% 38%,#2a2621 0%,#171512 52%,#0a0908 100%)'},
+ },
+};
+/** Palette of the active realistic theme (null for the original). */
+export const PALETTE:Palette|null=THEME.id==='original'?null:PALETTES[THEME.id];
+
+export function setTheme(id:ThemeId){
+ if(id===THEME.id)return;
+ try{localStorage.setItem(THEME_KEY,id);}catch{/* storage unavailable */}
+ location.reload();
+}

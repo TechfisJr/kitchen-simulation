@@ -18,6 +18,7 @@ import { Scene } from '../world/Scene';
 import { registerPlanItems } from '../game/registry';
 import { plan } from '../data/layout';
 import { useGame } from '../game/store';
+import {PALETTE} from '../data/themes';
 
 registerPlanItems(plan.items);
 initSimulation();
@@ -32,7 +33,7 @@ export function App(){
   const {active:loading}=useProgress();
   const view=useView(s=>s.view),editing=useLayoutEditor(s=>s.active),shiftOn=useShift(s=>s.active),placing=useShift(s=>s.placing);
   return <main className={`game-shell view-${view} cam-${camera} ${(camera==='first'||camera==='third'?'immersive ':'')+(selected||editing?'has-selection ':'')+(contentMode==='studio'?'studio-mode ':'')+(placing?'placing ':'')}`}>
-    <div className="viewport">
+    <div className="viewport" style={PALETTE?{background:PALETTE.light.background}:undefined}>
       <Canvas onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?(camera==='first'||camera==='third'?.85:[1,1.4]):.8} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
         <Suspense fallback={null}><Scene /></Suspense>
       </Canvas>

@@ -19,6 +19,10 @@ import {usePrefs,useLook,useZoom,releasePointer} from '../ui/prefs';
 import {resolveObject} from '../content/store';
 import {selectObject} from '../content/selection';
 import {plan,expand} from '../data/layout';
+import {THEME,PALETTE} from '../data/themes';
+import {ThemeDecor} from './ThemeDecor';
+/** Realistic themes: warm fills over the dining room, lounge, sofa and bar (drawing metres). */
+const DINING_FILLS=[expand(17.5,7),expand(16.5,3.5),expand(12.5,15),expand(7.5,14.5),expand(8,10)];
 const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
 import {cameraClear} from '../game/navigation';
 import {Equipment} from './Equipment';
@@ -36,12 +40,15 @@ function Lighting(){
   if(pose!==shadow.current.pose){shadow.current.pose=pose;shadow.current.until=t+.2;}
   if(t<shadow.current.until&&t>=shadow.current.next){gl.shadowMap.needsUpdate=true;shadow.current.next=t+.08;}
  });
- useEffect(()=>{const pmrem=new T.PMREMGenerator(gl),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.55;room.dispose();pmrem.dispose();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;return()=>{scene.environment=null;env.dispose();};},[gl,scene]);
+ useEffect(()=>{const pmrem=new T.PMREMGenerator(gl),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=PALETTE?PALETTE.light.env:.55;room.dispose();pmrem.dispose();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=PALETTE?PALETTE.light.exposure:1.08;return()=>{scene.environment=null;env.dispose();};},[gl,scene]);
  const cx=plan.room.width/2,cz=plan.room.depth/2;
  // Warm key from the south-west façade, cool fill from the opposite side, plus kitchen task lights.
- return <><hemisphereLight args={['#fff6ea','#6f6454',.95]}/><ambientLight intensity={.18}/>
-  <directionalLight position={[cx-9,24,cz+12]} target-position={[cx,0,cz]} intensity={2.4} color="#ffefd6" castShadow={quality==='high'} shadow-mapSize={[2048,2048]} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-camera-far={70} shadow-bias={-.0004} shadow-normalBias={.03} shadow-radius={4}/>
-  <directionalLight position={[cx+14,12,cz-10]} intensity={.45} color="#cfe0ff"/>
+ // Realistic themes: palette light (Indochine warm daylight, Dark Zen 2700K evening) plus warm dining fills.
+ const L=PALETTE?.light;
+ return <><hemisphereLight args={[L?.sky||'#fff6ea',L?.ground||'#6f6454',L?.hemi??.95]}/><ambientLight intensity={L?.ambient??.18}/>
+  {PALETTE&&DINING_FILLS.map((p,i)=><pointLight key={'f'+i} position={[p[0],2.7,p[1]]} intensity={PALETTE!.ceilingFeature==='stepped-circle'?3.2:1.6} distance={7.5} decay={1.6} color={PALETTE!.lamp}/>)}
+  <directionalLight position={[cx-9,24,cz+12]} target-position={[cx,0,cz]} intensity={L?.keyIntensity??2.4} color={L?.key||'#ffefd6'} castShadow={quality==='high'} shadow-mapSize={[2048,2048]} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-camera-far={70} shadow-bias={-.0004} shadow-normalBias={.03} shadow-radius={4}/>
+  <directionalLight position={[cx+14,12,cz-10]} intensity={L?.fillIntensity??.45} color={L?.fill||'#cfe0ff'}/>
   {KITCHEN_LIGHTS.map((p,i)=><pointLight key={i} position={[p[0],2.6,p[1]]} intensity={3.2} distance={5.5} decay={1.6} color="#f4f7ff"/>)}
  </>;
 }
@@ -176,5 +183,5 @@ function CameraRig(){
  },-1);
  return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
 }
-function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={game:useGame,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
-export const Scene=memo(function Scene(){return <><Lighting/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/></>;});
+function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={theme:THEME.id,game:useGame,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
+export const Scene=memo(function Scene(){return <><Lighting/><ThemeDecor/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/></>;});

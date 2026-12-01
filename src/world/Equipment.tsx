@@ -11,10 +11,60 @@ import * as THREE from 'three';
 import { sliceItems, doorSwing, toWorld, toWorldRotation, contract, type PlanItem } from '../data/layout';
 import { entities } from '../game/registry';
 import { useGame } from '../game/store';
+import {REALISTIC,PALETTE} from '../data/themes';
+import * as kit from './themeKit';
+import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
+import {useWallMode} from './realView';
 
 const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
 function Box({at=[0,0,0],size=[1,1,1],color=steel,metalness=.78,roughness=.27,castShadow=true,component}: {component?:string;at?:[number,number,number],size?:[number,number,number],color?:string,metalness?:number,roughness?:number,castShadow?:boolean}) {
   return <mesh userData={{componentId:component}} position={at} castShadow={castShadow} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metalness} roughness={roughness}/></mesh>
+}
+/** Box with a shared theme material and UVs in metres. */
+function MBox({at=[0,0,0],size,material,castShadow=true,rotation=[0,0,0]}:{at?:[number,number,number];size:[number,number,number];material:THREE.Material;castShadow?:boolean;rotation?:[number,number,number]}){
+  const geometry=useMemo(()=>kit.metricBox(...size),[size[0],size[1],size[2]]);
+  return <mesh position={at} rotation={rotation} geometry={geometry} material={material} castShadow={castShadow} receiveShadow/>;
+}
+/** Washroom partitions (stone-clad in the realistic themes). */
+const WC_WALLS=new Set(['w_33','w_34','w_35','w_36','w_37','w_38','w_39','w_43']);
+/** Realistic wall: theme paint (or washroom stone), timber skirting, crown cornice at full height. */
+function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
+  const p=PALETTE!,wc=WC_WALLS.has(it.id);
+  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):kit.paint(p.wall);
+  return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+   {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
+   {/* Washroom: dark stone floor border along the foot of the wall. */}
+   {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
+   {real&&<><MBox at={[0,h-.045,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
+    {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}</>;
+}
+/** Realistic decorative column. Indochine: walnut wainscot, gold-ochre chinoiserie silk, bead mouldings.
+ * Dark Zen: charcoal timber with panel grooves and shoji linen sconces on the two long faces. */
+function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
+  const p=PALETTE!,W=it.w+.03,D=it.d+.03,base=Math.min(h,.95);
+  if(p.column==='chinoiserie')return <>
+   <MBox at={[0,base/2,0]} size={[W+.02,base,D+.02]} material={kit.wood()}/>
+   <MBox at={[0,base,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/>
+   {h>base+.05&&<MBox at={[0,(base+.02+h-(real?.16:0))/2,0]} size={[W,h-(real?.16:0)-base-.02,D]} material={kit.chinoiserie()}/>}
+   {real&&<><MBox at={[0,h-.13,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/><MBox at={[0,h-.055,0]} size={[W+.07,.11,D+.07]} material={kit.wood(p.cornice)} castShadow={false}/></>}</>;
+  const sconce=h>2.3;
+  return <>
+   <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
+   <MBox at={[0,.06,0]} size={[W+.02,.12,D+.02]} material={kit.wood(p.woodDark)} castShadow={false}/>
+   {[-1,1].map(s=><MBox key={s} at={[0,h*.5,s*(D/2+.002)]} size={[.01,h-.3,.006]} material={kit.wood(p.woodDark)} castShadow={false}/>)}
+   {real&&<MBox at={[0,h-.06,0]} size={[W+.06,.12,D+.06]} material={kit.wood(p.cornice)} castShadow={false}/>}
+   {sconce&&[-1,1].map(s=><group key={'s'+s} position={[0,1.75,s*(D/2+.045)]} rotation={[0,s<0?Math.PI:0,0]}>
+    <MBox at={[0,0,-.02]} size={[.2,.66,.05]} material={kit.wood(p.woodDark)} castShadow={false}/>
+    <mesh position={[0,0,.008]} material={kit.shoji()}><planeGeometry args={[.16,.6]}/></mesh></group>)}</>;
+}
+/** Realistic CNC "flower of life" screen laminated in frosted glass, walnut frame. */
+function ScreenReal({it,h}:{it:PlanItem;h:number}){
+  const p=PALETTE!,cnc=useMemo(()=>{const t=kit.cncTexture(p.wood).clone();t.needsUpdate=true;t.repeat.set((it.w-.1)/.36,(h-.12)/.36);
+   return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.55});},[it.w,h,p.wood]);
+  return <>{[-1,1].map(s=><MBox key={'p'+s} at={[s*(it.w/2-.03),h/2,0]} size={[.06,h,it.d]} material={kit.wood()}/>)}
+   <MBox at={[0,h-.03,0]} size={[it.w,.06,it.d]} material={kit.wood()}/><MBox at={[0,.03,0]} size={[it.w,.06,it.d]} material={kit.wood(p.woodDark)}/>
+   <mesh position={[0,h/2,0]} material={cnc} castShadow><planeGeometry args={[it.w-.1,h-.12]}/></mesh>
+   {[-1,1].map(s=><mesh key={'g'+s} position={[0,h/2,s*(it.d/2-.012)]} material={kit.glass('#eef2ee',.28)}><planeGeometry args={[it.w-.1,h-.12]}/></mesh>)}</>;
 }
 function Cylinder({at=[0,0,0],radius=.1,depth=.04,color=dark,rotation=[0,0,0]}:{at?:[number,number,number],radius?:number,depth?:number,color?:string,rotation?:[number,number,number]}){
   return <mesh position={at} rotation={rotation} castShadow><cylinderGeometry args={[radius,radius,depth,16]}/><meshStandardMaterial color={color} metalness={.58} roughness={.28}/></mesh>
@@ -94,18 +144,34 @@ function Hood({it}:{it:PlanItem}){
   </>
 }
 function PassCounter({it}:{it:PlanItem}){
+  if(PALETTE){
+   // Realistic pass: timber-clad guest face with brass band and LED lip, veined stone top.
+   const p=PALETTE,n=Math.round(it.w/.07);
+   return <><MBox at={[0,(it.h-.05)/2,0]} size={[it.w,it.h-.05,it.d*.9]} material={kit.wood(p.woodDark)}/>
+    {Array.from({length:n},(_,i)=><MBox key={i} at={[-it.w/2+.035+i*(it.w-.07)/(n-1),(it.h-.05)/2,it.d*.45+.012]} size={[.045,it.h-.12,.024]} material={kit.wood()} castShadow={false}/>)}
+    <MBox at={[0,.2,it.d*.45+.03]} size={[it.w,.02,.012]} material={kit.brass()} castShadow={false}/>
+    <MBox at={[0,it.h-.07,it.d*.45+.02]} size={[it.w-.1,.012,.02]} material={kit.glow(p.lamp,2.6)} castShadow={false}/>
+    <MBox at={[0,it.h-.02,.01]} size={[it.w+.04,.045,it.d+.06]} material={kit.stone()}/></>;
+  }
   return <><CounterFrame it={it} solid={false}/><Box at={[0,it.h+.03,0]} size={[it.w,.04,it.d]} color={'#a6aaa2'} metalness={.08}/><Box at={[0,it.h+.06,it.d*.42]} size={[it.w,.035,.035]} color={warm}/></>
 }
 function Drain({it}:{it:PlanItem}){
   return <><Box at={[0,.009,0]} size={[it.w,.016,it.d]} color={steel}/>{[-1,0,1].map(i=><Box key={i} at={[i*it.w*.22,.02,0]} size={[.008,.006,it.d*.75]} color={dark}/>)}</>
 }
 function Wall({it}:{it:PlanItem}){
-  const mode=useGame(s=>s.camera);
+  const wallMode=useWallMode(),mode=wallMode==='plan'?'top':'other';
   // Cutaway height matches the perimeter walls so rooms read clearly in overview.
-  const h=mode==='top'?.18:mode==='isometric'?Math.min(it.h,it.catalogKey==='column_square'?1.25:1.05):it.h;
+  const h=wallMode==='plan'?.18:wallMode==='cut'?Math.min(it.h,it.catalogKey==='column_square'?1.25:1.05):it.h;
+  // Realistic floor at full height: the wall meets the ceiling under a crown cornice instead of a cap.
+  const real=REALISTIC&&wallMode==='full'&&h>=CEILING_HEIGHT-.01;
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
   const column=it.catalogKey==='column_square';
   const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#a9b1ae':'#b7a68a';
+  if(PALETTE){
+   if(column)return <ColumnReal it={it} h={h} real={real}/>;
+   if(it.style==='screen')return <ScreenReal it={it} h={h}/>;
+   if(it.style!=='movable')return <WallReal it={it} h={h} real={real} kitchen={kitchen}/>;
+  }
   if(it.style==='screen'){
    // CNC timber screen ("bông hoa sự sống") laminated in glass: frame, diamond lattice, glass skin.
    const n=Math.max(3,Math.round(it.w/.18)),cell=it.w/n,rows=Math.max(2,Math.round(h/.18));
@@ -126,7 +192,17 @@ function Wall({it}:{it:PlanItem}){
   return <><Box at={[0,h/2,0]} size={[it.w,h,it.d]} color={body} metalness={0} roughness={.85}/>
    {kitchen&&!column&&mode!=='top'&&[-1,1].map(s=><Box key={s} at={[0,Math.min(h,1.5)/2+.12,s*(it.d/2+.004)]} size={[it.w,Math.min(h,1.5)-.12,.008]} color={'#f4f6f3'} metalness={.05} roughness={.25} castShadow={false}/>)}
    {[-1,1].map(s=><Box key={'p'+s} at={[0,.06,s*(it.d/2+.006)]} size={[it.w,.12,.012]} color={kitchen?'#59625f':'#4a4136'} castShadow={false}/>)}
-   <Box at={[0,h+.015,0]} size={[it.w+.01,.03,it.d+.02]} color={cap} metalness={.15} roughness={.5}/></>
+   {real?<><Box at={[0,h-.045,0]} size={[it.w+.01,.09,it.d+.08]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/><Box at={[0,h-.11,0]} size={[it.w+.005,.04,it.d+.05]} color={'#e6dcc8'} metalness={0} roughness={.8} castShadow={false}/></>
+   :<Box at={[0,h+.015,0]} size={[it.w+.01,.03,it.d+.02]} color={cap} metalness={.15} roughness={.5}/>}</>
+}
+/** Realistic floor: wall closing the opening above a door head up to the ceiling. */
+function Lintel({it}:{it:PlanItem}){
+  const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1,h=CEILING_HEIGHT-DOOR_HEAD-.03;
+  if(PALETTE&&!kitchen)return <><MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={kit.paint(PALETTE.wall)}/>
+   <MBox at={[0,DOOR_HEAD+.05,0]} size={[it.w+.11,.04,.19]} material={kit.wood()} castShadow={false}/>
+   <MBox at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} material={kit.wood(PALETTE.cornice)} castShadow={false}/></>;
+  return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>
+   <Box at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/></>;
 }
 function Generic({it}:{it:PlanItem}){
   return <><CounterFrame it={it} solid={!['neutral_table','soiled_dish_table'].includes(it.catalogKey)}/><Box at={[0,it.h*.5,it.d*.49]} size={[it.w*.8,it.h*.53,.017]} color={dark}/></>
@@ -159,7 +235,7 @@ function SlidingLeaf({x,w,h,open,dir,z}:{x:number;w:number;h:number;open:boolean
 }
 function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
- const mode=useGame(s=>s.camera),cut=mode==='top'||mode==='isometric',h=mode==='top'?.16:mode==='isometric'?1.02:2.2;
+ const wallMode=useWallMode(),cut=wallMode!=='full',h=wallMode==='plan'?.16:wallMode==='cut'?1.02:2.2;
  const double=it.catalogKey==='door_double';
  if(it.style==='sliding'){
   // Leaves part from the centre and stack beside the opening; a slim floor track marks it.
@@ -205,20 +281,21 @@ function Appliance({it,open}:{it:PlanItem;open:boolean}){
  </>;
 }
 export function Equipment(){
-  const selected=useGame(s=>s.selected),mode=useGame(s=>s.camera);
+  const selected=useGame(s=>s.selected),mode=useGame(s=>s.camera),wallMode=useWallMode();
   useGame(s=>s.revision);
   const pack=useContent(s=>s.pack);
     const items=useMemo(()=>sliceItems.filter(it=>!furnitureTypes.has(it.catalogKey)&&!modelledIds.has(it.id)&&pack.definitions.find(d=>d.id===it.catalogKey)?.asset.kind!=='glb'),[pack]);
   const handleClick=(event:ThreeEvent<MouseEvent>,id:string)=>{event.stopPropagation();if(event.delta>5)return;const hit=resolveHit(event.object,event.faceIndex);selectObject(id,hit?.component)};
-  return <StaticBatch version={mode+useContent(s=>s.revision)}>{items.map(it=>{
+  return <StaticBatch version={mode+wallMode+useContent(s=>s.revision)}>{items.map(it=>{
     const open=entities.get(it.id)?.state.open||false;
     const isChiller=it.catalogKey.includes('chiller')||it.catalogKey.includes('freezer');
     const isSink=it.catalogKey.includes('sink');
     const isCooking=['induction_cooktop_4','induction_frytop_oven','electric_fryer_single','induction_wok'].includes(it.catalogKey);
     const isWall=['partition_wall','column_square'].includes(it.catalogKey);
-    if(['exhaust_hood','heating_lamp_ceiling'].includes(it.catalogKey)&&(mode==='isometric'||mode==='top'))return null;
+    if(['exhaust_hood','heating_lamp_ceiling'].includes(it.catalogKey)&&wallMode!=='full')return null;
     return <group key={it.id} name={it.id} position={toWorld(it.x,it.y,it.elevation||0)} rotation={[0,toWorldRotation(it.rot),0]} onClick={e=>handleClick(e,it.id)}>
       {it.catalogKey.startsWith('door_')?<PassageDoor it={it} open={open}/>:['combi_oven_compact','dishwasher_hood_type','under_counter_washer','ice_maker_bin'].includes(it.catalogKey)?<Appliance it={it} open={open}/>:isChiller?<Chiller it={it} open={open}/>:isSink?<Sink it={it}/>:isCooking?<Cooktop it={it}/>:it.catalogKey==='exhaust_hood'?<Hood it={it}/>:it.catalogKey==='storage_counter'?<Chiller it={it} open={open}/>:it.catalogKey==='stone_pass_counter'?<PassCounter it={it}/>:it.catalogKey==='floor_drain'?<Drain it={it}/>:isWall?<Wall it={it}/>:<Generic it={it}/>}
+      {REALISTIC&&wallMode==='full'&&it.catalogKey.startsWith('door_')&&<Lintel it={it}/>}
       {selected===it.id&&(it.elevation||0)<1.25&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]}><ringGeometry args={[Math.max(it.w,it.d)*.56,Math.max(it.w,it.d)*.58,40]}/><meshBasicMaterial color={'#f2c67c'} transparent opacity={.9} side={THREE.DoubleSide}/></mesh>}
     </group>
   })}</StaticBatch>
