@@ -35,24 +35,27 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
    {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall. */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
-   {real&&<><MBox at={[0,h-.045,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
+   {real&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
     {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}</>;
 }
 /** Realistic decorative column. Indochine: walnut wainscot, gold-ochre chinoiserie silk, bead mouldings.
  * Dark Zen: charcoal timber with panel grooves and shoji linen sconces on the two long faces. */
 function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   const p=PALETTE!,W=it.w+.03,D=it.d+.03,base=Math.min(h,.95);
+  // Cutaway (1.05 m) views: a clean timber-clad section with a dark cut cap, no wallpaper stub.
+  if(!real&&h<2)return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
+   <MBox at={[0,h-.006,0]} size={[W+.004,.012,D+.004]} material={kit.paint(p.woodDark,.8)} castShadow={false}/></>;
   if(p.column==='chinoiserie')return <>
    <MBox at={[0,base/2,0]} size={[W+.02,base,D+.02]} material={kit.wood()}/>
    <MBox at={[0,base,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/>
    {h>base+.05&&<MBox at={[0,(base+.02+h-(real?.16:0))/2,0]} size={[W,h-(real?.16:0)-base-.02,D]} material={kit.chinoiserie()}/>}
-   {real&&<><MBox at={[0,h-.13,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/><MBox at={[0,h-.055,0]} size={[W+.07,.11,D+.07]} material={kit.wood(p.cornice)} castShadow={false}/></>}</>;
+   {real&&<><MBox at={[0,h-.13,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/><MBox at={[0,h-.052,0]} size={[W+.07,.11,D+.07]} material={kit.paint(p.cornice,.55)} castShadow={false}/></>}</>;
   const sconce=h>2.3;
   return <>
    <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,.06,0]} size={[W+.02,.12,D+.02]} material={kit.wood(p.woodDark)} castShadow={false}/>
    {[-1,1].map(s=><MBox key={s} at={[0,h*.5,s*(D/2+.002)]} size={[.01,h-.3,.006]} material={kit.wood(p.woodDark)} castShadow={false}/>)}
-   {real&&<MBox at={[0,h-.06,0]} size={[W+.06,.12,D+.06]} material={kit.wood(p.cornice)} castShadow={false}/>}
+   {real&&<MBox at={[0,h-.057,0]} size={[W+.06,.12,D+.06]} material={kit.paint(p.cornice,.55)} castShadow={false}/>}
    {sconce&&[-1,1].map(s=><group key={'s'+s} position={[0,1.75,s*(D/2+.045)]} rotation={[0,s<0?Math.PI:0,0]}>
     <MBox at={[0,0,-.02]} size={[.2,.66,.05]} material={kit.wood(p.woodDark)} castShadow={false}/>
     <mesh position={[0,0,.008]} material={kit.shoji()}><planeGeometry args={[.16,.6]}/></mesh></group>)}</>;
@@ -168,7 +171,14 @@ function Wall({it}:{it:PlanItem}){
   const column=it.catalogKey==='column_square';
   const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#a9b1ae':'#b7a68a';
   if(PALETTE){
-   if(column)return <ColumnReal it={it} h={h} real={real}/>;
+   // Columns inside the washrooms take the washroom stone.
+   if(column&&sx<5.35&&sy>11.7)return <><MBox at={[0,h/2,0]} size={[it.w+.02,h,it.d+.02]} material={kit.stone(PALETTE.wcStone[0],PALETTE.wcStone[1],.2,1.2)}/>
+    <MBox at={[0,.06,0]} size={[it.w+.04,.12,it.d+.04]} material={kit.stone(PALETTE.wcBorder[0],PALETTE.wcBorder[1],.2,.6)} castShadow={false}/></>;
+   if(column&&!kitchen)return <ColumnReal it={it} h={h} real={real}/>;
+   // Kitchen columns: washable paint with stainless corner guards, no decorative cladding.
+   if(column)return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={kit.paint('#e4e8e5',.6)}/>
+    {[-1,1].flatMap(sx=>[-1,1].map(sz=><MBox key={sx+'_'+sz} at={[sx*(it.w/2-.012),Math.min(h,1.5)/2,sz*(it.d/2-.012)]} size={[.03,Math.min(h,1.5),.03]} material={kit.paint('#b9c1c0',.25)} castShadow={false}/>))}
+    {real&&<MBox at={[0,h-.037,0]} size={[it.w+.02,.08,it.d+.02]} material={kit.paint('#f3ede0',.8)} castShadow={false}/>}</>;
    if(it.style==='screen')return <ScreenReal it={it} h={h}/>;
    if(it.style!=='movable')return <WallReal it={it} h={h} real={real} kitchen={kitchen}/>;
   }
@@ -192,7 +202,7 @@ function Wall({it}:{it:PlanItem}){
   return <><Box at={[0,h/2,0]} size={[it.w,h,it.d]} color={body} metalness={0} roughness={.85}/>
    {kitchen&&!column&&mode!=='top'&&[-1,1].map(s=><Box key={s} at={[0,Math.min(h,1.5)/2+.12,s*(it.d/2+.004)]} size={[it.w,Math.min(h,1.5)-.12,.008]} color={'#f4f6f3'} metalness={.05} roughness={.25} castShadow={false}/>)}
    {[-1,1].map(s=><Box key={'p'+s} at={[0,.06,s*(it.d/2+.006)]} size={[it.w,.12,.012]} color={kitchen?'#59625f':'#4a4136'} castShadow={false}/>)}
-   {real?<><Box at={[0,h-.045,0]} size={[it.w+.01,.09,it.d+.08]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/><Box at={[0,h-.11,0]} size={[it.w+.005,.04,it.d+.05]} color={'#e6dcc8'} metalness={0} roughness={.8} castShadow={false}/></>
+   {real?<><Box at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/><Box at={[0,h-.11,0]} size={[it.w+.005,.04,it.d+.05]} color={'#e6dcc8'} metalness={0} roughness={.8} castShadow={false}/></>
    :<Box at={[0,h+.015,0]} size={[it.w+.01,.03,it.d+.02]} color={cap} metalness={.15} roughness={.5}/>}</>
 }
 /** Realistic floor: wall closing the opening above a door head up to the ceiling. */
@@ -200,7 +210,7 @@ function Lintel({it}:{it:PlanItem}){
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1,h=CEILING_HEIGHT-DOOR_HEAD-.03;
   if(PALETTE&&!kitchen)return <><MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={kit.paint(PALETTE.wall)}/>
    <MBox at={[0,DOOR_HEAD+.05,0]} size={[it.w+.11,.04,.19]} material={kit.wood()} castShadow={false}/>
-   <MBox at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} material={kit.wood(PALETTE.cornice)} castShadow={false}/></>;
+   <MBox at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} material={kit.paint(PALETTE.cornice,.55)} castShadow={false}/></>;
   return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>
    <Box at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/></>;
 }
@@ -240,13 +250,13 @@ function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  if(it.style==='sliding'){
   // Leaves part from the centre and stack beside the opening; a slim floor track marks it.
   return <>{[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
-   <Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>
+   {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>}
    <Box at={[0,.006,0]} size={[it.w,.012,.05]} color={'#8d969a'} metalness={.5} roughness={.4} castShadow={false}/>
    {double?<><SlidingLeaf x={-it.w/4} w={it.w/2} h={h} open={open} dir={-1} z={.03}/><SlidingLeaf x={it.w/4} w={it.w/2} h={h} open={open} dir={1} z={-.03}/></>:<SlidingLeaf x={0} w={it.w} h={h} open={open} dir={1} z={.03}/>}</>;
  }
  return <>
   {[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
-  <Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>
+  {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>}
   <PassageLeaf x={-it.w/2} w={double?it.w/2:it.w} h={h} side={1} open={open} cut={cut} swing={doorSwing(it)}/>
   {double&&<PassageLeaf x={it.w/2} w={it.w/2} h={h} side={-1} open={open} cut={cut} swing={doorSwing(it)}/>}
  </>;

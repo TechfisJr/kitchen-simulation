@@ -4,7 +4,7 @@ import {REALISTIC} from '../data/themes';
 
 /* =====================================================================
  * Wall height and ceiling for the realistic floor.
- *  - overview: "Tường cắt 1.05 m" (default) or "Tầng thực tế 3.20 m";
+ *  - overview: "Tầng thực tế 3.20 m" (default) or "Tường cắt 1.05 m";
  *    in full height the ceiling can be open (look inside) or closed (lit ceiling).
  *  - first / third person: always full height with the ceiling closed.
  * The original theme keeps its fixed behaviour (cut in overview, full in person views).
@@ -12,7 +12,8 @@ import {REALISTIC} from '../data/themes';
 
 const KEY='solavita.realview';
 type Stored={full:boolean;ceiling:boolean};
-const load=():Stored=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {full:!!v.full,ceiling:!!v.ceiling};}catch{return {full:false,ceiling:false};}};
+// Realistic floor opens at true height (3.20 m walls, ceiling open) unless the user chose otherwise.
+const load=():Stored=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {full:v.full===undefined?true:!!v.full,ceiling:!!v.ceiling};}catch{return {full:true,ceiling:false};}};
 const save=(v:Stored)=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch{/* storage unavailable */}};
 
 export const useRealView=create<Stored&{setFull:(v:boolean)=>void;setCeiling:(v:boolean)=>void}>((set,get)=>({...load(),

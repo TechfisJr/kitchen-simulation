@@ -114,7 +114,7 @@ export function Architecture(){
     <mesh position={[0,h/2,0]} castShadow={!glazed} receiveShadow><boxGeometry args={[length,h,glazed?.06:.18]}/><meshStandardMaterial color={glazed?'#bcd6d4':tone.wall} transparent={glazed} opacity={glazed?.16:1} depthWrite={!glazed} roughness={glazed?.08:.88} metalness={glazed?.2:0}/></mesh>
     {/* Glazing: head frame under the ceiling. Solid walls: two-step crown cornice. */}
     {glazed?<mesh position={[0,h-.05,0]}><boxGeometry args={[length,.1,.1]}/><meshStandardMaterial color="#2f3a37" roughness={.5} metalness={.5}/></mesh>:<>
-     <mesh position={[0,h-.045,0]}><boxGeometry args={[length,.09,.26]}/><meshStandardMaterial color={tone.cornice} roughness={.6}/></mesh>
+     <mesh position={[0,h-.042,0]}><boxGeometry args={[length,.09,.26]}/><meshStandardMaterial color={tone.cornice} roughness={.6}/></mesh>
      <mesh position={[0,h-.11,0]}><boxGeometry args={[length,.04,.23]}/><meshStandardMaterial color={tone.corniceLow} roughness={.6}/></mesh></>}
    </>:<>
    <mesh position={[0,h/2+.12,0]} castShadow={!glazed} receiveShadow><boxGeometry args={[length,h,glazed?.06:.18]}/><meshStandardMaterial color={glazed?'#bcd6d4':tone.wall} transparent={glazed} opacity={glazed?.16:1} depthWrite={!glazed} roughness={glazed?.08:.88} metalness={glazed?.2:0}/></mesh>

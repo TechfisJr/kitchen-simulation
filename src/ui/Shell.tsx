@@ -253,7 +253,7 @@ export function CameraDock(){
 function RealViewButtons({camera}:{camera:CameraMode}){
  const full=useRealView(s=>s.full),ceiling=useRealView(s=>s.ceiling),setFull=useRealView(s=>s.setFull),setCeiling=useRealView(s=>s.setCeiling);
  if(camera!=='isometric')return null;
- return <><button className={'label'+(full?' on':'')} onClick={()=>setFull(!full)} title={full?'Tầng thực tế: tường kịch trần 3.20 m · bấm để về tường cắt 1.05 m':'Tường cắt 1.05 m · bấm để xem tầng thực tế 3.20 m'} aria-pressed={full}>{full?'3.20 m':'1.05 m'}</button>
+ return <><button className={'label'+(full?' on':'')} onClick={()=>setFull(!full)} title={full?'Tầng thực tế: tường kịch trần 3.20 m · bấm để về tường cắt 1.05 m':'Tường cắt 1.05 m · bấm để xem tầng thực tế 3.20 m'} aria-pressed={full}>{full?'Tường 3.20 m':'Tường 1.05 m'}</button>
   {full&&<button className={'label'+(ceiling?' on':'')} onClick={()=>setCeiling(!ceiling)} title={ceiling?'Đóng trần có đèn · bấm để mở trần':'Mở trần · bấm để đóng trần có đèn'} aria-pressed={ceiling}>{ceiling?'Đóng trần':'Mở trần'}</button>}<i/></>;
 }
 

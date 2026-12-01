@@ -252,7 +252,7 @@ function build(it:PlanItem,models:Models){
  }else if(k==='wc_lavabo'){
   b.box([0,.51,0],[w,.64,d],oak);b.box([0,.85,0],[w+.04,.055,d+.025],cream);b.ball([0,.9,0],[w*.35,.065,d*.35],'#f5f0e6');b.ball([0,.93,0],[w*.28,.025,d*.27],'#a1b5ae');b.cyl([0,1,-d*.3],.016,.016,.28,steel);b.box([0,1.13,-d*.2],[.03,.025,.12],steel);b.box([0,1.53,-d*.51],[w,.7,.02],gold);b.box([0,1.53,-d*.49],[w-.04,.66,.012],'#9cafab');
  }else if(k==='elevator_door_bank'){elevator(b,w,d,h);
- }else if(k==='staircase_fire_exit'&&REALISTIC){uStair(b,w,d,h);
+ }else if(k==='staircase_fire_exit'&&REALISTIC){uStair(b,w,d,h,Number(it.params?.landing)||0);
  }else if(k==='staircase_fire_exit'){
   for(let i=0;i<10;i++){const x=-w/2+(i+.5)*w/10;const step=(i+1)*.13;b.box([x,step/2,0],[w/10,step,d*.82],cream);b.box([x,step+.008,d*.36],[w/10,.015,.045],gold);}
   for(const side of [-1,1]){for(let i=0;i<6;i++){const x=-w*.44+i*w*.176;b.box([x,.48+(i+1)*.22,side*d*.43],[.025,.86,.025],dark);}b.box([0,1.21,side*d*.43],[Math.hypot(w,1.3),.045,.045],oak,[0,0,Math.atan2(1.3,w)]);}
@@ -280,8 +280,8 @@ function lavaboReal(b:Builder,w:number,d:number,h:number,kind:'quatrefoil'|'led-
 /** Realistic floor: U-shaped fire stair, 20 risers in two flights of 10 with a half landing.
  * Flight 1 climbs from the +x end along the -z half; the landing spans the -x end; flight 2
  * returns along the +z half up to the next floor at the +x end (as drawn: 1→9, landing, 10→20). */
-function uStair(b:Builder,w:number,d:number,h:number){
- const L=Math.min(1.0,w*.27),run=(w-L)/10,riser=h/20,fw=d/2-.06,stone='#d8d1c2',nose='#8f7a52',rail='#3b3631';
+function uStair(b:Builder,w:number,d:number,h:number,landing=0){
+ const L=landing||Math.min(1.0,w*.27),run=(w-L)/10,riser=h/20,fw=d/2-.06,stone='#d8d1c2',nose='#8f7a52',rail='#3b3631';
  // Rails stop just under the ceiling where flight 2 meets the floor above.
  const rail2=(z:number,x0:number,y0:number,x1:number,y1:number)=>{const top=h-.03;if(y1>top){const t=(top-y0)/(y1-y0);x1=x0+(x1-x0)*t;y1=top;}b.box([(x0+x1)/2,(y0+y1)/2,z],[Math.hypot(x1-x0,y1-y0),.045,.045],rail,[0,0,Math.atan2(y1-y0,x1-x0)]);};
  // Flight 1: treads 1..9 (the 10th riser lands on the half landing).
@@ -291,11 +291,13 @@ function uStair(b:Builder,w:number,d:number,h:number){
  for(let j=1;j<=10;j++){const top=h/2+j*riser,x=-w/2+L+(j-.5)*run;b.box([x,top/2,d/4],[run,top,fw],stone);b.box([x-run/2+.02,top+.006,d/4],[.04,.012,fw],nose);}
  // Balustrades on the open well between the flights, wall rails on the outer sides.
  const f1=[w/2-run,riser,-w/2+L,h/2] as const,f2=[-w/2+L,h/2+riser,w/2,h] as const;
- for(const [z,f] of [[-.035,f1],[.035,f2]] as const){
+ // Balustrades on the open well and on both outer edges (the drawing shows no enclosing walls).
+ for(const [z,f] of [[-.035,f1],[.035,f2],[-d/2+.03,f1],[d/2-.03,f2]] as const){
   const [x0,y0,x1,y1]=f;rail2(z,x0,y0+.9,x1,y1+.9);
   const n=Math.max(2,Math.round(Math.abs(x1-x0)/.45));for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;if(y+.9>h-.03)continue;b.box([x,y+.45,z],[.022,.9,.022],rail);}
  }
- rail2(-d/2+.05,f1[0],f1[1]+.85,f1[2],f1[3]+.85);rail2(d/2-.05,f2[0],f2[1]+.85,f2[2],f2[3]+.85);
+  // Landing guard along the west end.
+ for(let k=0;k<=4;k++)b.box([-w/2+.03,h/2+.45,-d/2+.03+k*(d-.06)/4],[.022,.9,.022],rail);b.box([-w/2+.03,h/2+.9,0],[.045,.045,d-.06],rail);
 }
 /** Realistic themes: multiply the Blender materials by the theme tint, once per load. */
 function tint(root:T.Object3D,t:{walnut:string;leather:string;stone:string;brass:string}){

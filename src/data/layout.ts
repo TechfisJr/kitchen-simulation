@@ -1,7 +1,7 @@
 import {VERSION,VERSIONS,PLAN_VERSION_KEY,type PlanVersion} from './versions';
 export {VERSION,VERSIONS,type PlanVersion};
 import {REALISTIC} from './themes';
-import {realisticItems} from './realistic';
+import {realisticItems,realisticWalls} from './realistic';
 
 export interface PlanItem {
   id: string; catalogKey: string; name: string;
@@ -24,7 +24,7 @@ export interface FloorPlan {
 
 const source = VERSION.data as unknown as FloorPlan;
 // Realistic themes use the drawing-corrected floor (realistic.ts); the original theme uses the JSON as is.
-const original:FloorPlan = REALISTIC ? {...source,items:realisticItems(source.items)} : source;
+const original:FloorPlan = REALISTIC ? {...source,items:realisticItems(source.items),room:{...source.room,walls:realisticWalls(source.room.walls)}} : source;
 
 /**
  * Space expansion ("giãn không gian").
