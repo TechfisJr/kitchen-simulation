@@ -49,7 +49,8 @@ function themed(color:string):T.MeshStandardMaterial|null{
 /** Prefixed colours: "ds:" double-sided (petals, leaves), "gl:" glazed ceramic. */
 function special(color:string):T.MeshStandardMaterial|null{
  if(color.startsWith('ds:'))return new T.MeshStandardMaterial({color:color.slice(3),side:T.DoubleSide,roughness:.62});
- if(color.startsWith('gl:'))return new T.MeshStandardMaterial({color:color.slice(3),roughness:.14,metalness:.05});
+ // Glaze: glossy clear coat over a slightly satin body, like fired porcelain.
+ if(color.startsWith('gl:')){const c=color.slice(3);return new T.MeshPhysicalMaterial({color:c==='accent'?PALETTE?.accent??'#2d4260':c,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.04});}
  return null;
 }
 /** Realistic themes: flower palette per theme (Indochine cobalt & blush, Zen black glaze & white). */
@@ -80,6 +81,25 @@ function plate(b:Builder,x:number,y:number,z:number,r=.13){
 }
 /** Clear tumbler with a thick base. */
 function tumbler(b:Builder,x:number,y:number,z:number,h=.1,r=.032){b.lathe([x,y,z],[[0,0],[r*.92,0],[r,.004],[r*1.06,h],[r*.98,h],[r*.92,.012],[0,.012]],'glass',28);}
+/** Glazed ginger jar with a domed lid and knob (accent glaze). */
+function gingerJar(b:Builder,x:number,y:number,z:number){
+ b.lathe([x,y,z],[[0,0],[.045,0],[.05,.008],[.07,.05],[.078,.1],[.07,.15],[.05,.175],[.04,.18],[0,.18]],'gl:accent',40);
+ b.lathe([x,y+.178,z],[[.044,0],[.046,.01],[.036,.03],[.012,.04],[.014,.05],[0,.055]],'gl:accent',32);
+}
+/** Meiping vase: small mouth, broad shoulder, tapering body. */
+function meiping(b:Builder,x:number,y:number,z:number){
+ b.lathe([x,y,z],[[0,0],[.04,0],[.042,.01],[.05,.08],[.068,.17],[.07,.2],[.05,.235],[.02,.25],[.018,.27],[.024,.275],[0,.275]],'gl:accent',40);
+}
+/** Lacquered tea caddy with a fitted lid and a brass rim. */
+function teaCaddy(b:Builder,x:number,y:number,z:number){
+ b.lathe([x,y,z],[[0,0],[.045,0],[.048,.006],[.048,.15],[0,.15]],'gl:#1d1b19',36);
+ b.cyl([x,y+.152,z],.049,.049,.006,gold);b.lathe([x,y+.155,z],[[.05,0],[.05,.03],[.044,.038],[0,.04]],'gl:#1d1b19',36);
+}
+/** Gift box with a lid overlap and a ribbon band. */
+function giftBox(b:Builder,x:number,y:number,z:number,c:string){
+ b.box([x,y+.055,z],[.13,.11,.09],c);b.box([x,y+.115,z],[.136,.03,.096],c);
+ b.box([x,y+.065,z],[.022,.132,.098],'#2d4260');b.box([x,y+.065,z],[.14,.132,.022],'#2d4260');
+}
 /** Brass table lamp with an opal globe. */
 function tableLamp(b:Builder,x:number,y:number,z:number){
  b.lathe([x,y,z],[[0,0],[.05,0],[.052,.006],[.046,.012],[.02,.03],[.012,.08],[.014,.1],[.03,.11],[0,.11]],gold,32);
@@ -214,9 +234,9 @@ function displayIslandReal(b:Builder,w:number,d:number,h:number){
  b.box([0,h+1.24,d/2-.2],[w-.38,.022,.022],gold);b.box([0,h+1.24,-d/2+.2],[w-.38,.022,.022],gold);
  for(const y of [h+.5,h+1.04]){b.box([0,y,0],[w-.42,.03,d-.42],oak);b.box([0,y+.016,d/2-.21],[w-.42,.006,.012],gold);b.box([0,y-.022,0],[w-.5,.01,.03],'led');
   for(let i=0;i<9;i++){const x=-w/2+.38+i*(w-.76)/8,k=i%3;
-   if(k===0){b.ball([x,y+.13,0],[.07,.1,.07],'accent');b.cyl([x,y+.25,0],.022,.03,.06,'accent');}
-   else if(k===1){b.box([x,y+.075,.05],[.13,.12,.09],i%2?'#b89a6a':'#ebe3d2');b.box([x,y+.08,.096],[.08,.04,.002],'#2d4260');}
-   else{b.cyl([x,y+.1,-.04],.05,.045,.17,'#1d1b19');b.cyl([x,y+.19,-.04],.03,.05,.02,'#1d1b19');}}}
+   if(k===0){if(i%2)gingerJar(b,x,y+.015,0);else meiping(b,x,y+.015,0);}
+   else if(k===1){giftBox(b,x,y+.015,.05,i%2?'#b89a6a':'#ebe3d2');}
+   else{teaCaddy(b,x,y+.015,-.04);}}}
 }
 function displayIsland(b:Builder,w:number,d:number,h:number){
  // Oak base cabinets with a stone top, an open brass frame above with two shelves of signature products.
