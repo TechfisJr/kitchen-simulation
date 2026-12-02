@@ -8,3 +8,6 @@ backups/
 *-profile-*/
 # Blender autosave copies
 *.blend1
+
+# Python bytecode caches
+__pycache__/

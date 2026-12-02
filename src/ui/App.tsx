@@ -19,6 +19,7 @@ import { registerPlanItems } from '../game/registry';
 import { plan } from '../data/layout';
 import { useGame } from '../game/store';
 import {PALETTE} from '../data/themes';
+import {RealismToggle} from './RealismToggle';
 
 registerPlanItems(plan.items);
 initSimulation();
@@ -39,6 +40,7 @@ export function App(){
       </Canvas>
       {loading&&<div className="loading"><div className="loading-mark">S</div><span>Đang mở bếp SOLAVITA…</span></div>}
       <div className="vignette" />
+      <RealismToggle/>
       <header className="top-bar"><TopBar/></header>
       {view==='explore'&&<><Breadcrumb/><LeftRail/><ToolBar/><FirstPersonHUD/></>}
       <div className="map-dock"><Minimap/><ZoomBar/></div>
