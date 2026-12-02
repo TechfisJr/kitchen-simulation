@@ -20,8 +20,12 @@ import {useWallMode} from './realView';
 const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
 const plainMaterials=new Map<string,THREE.MeshStandardMaterial>();
 /** Metal parts get brushed stainless (real grain in metres); others a shared plain finish. */
+/** Realistic themes: door and frame timber tones map onto the theme's veneer (leaf, moulding, frame). */
+const DOOR_TIMBER:Record<string,'leaf'|'moulding'|'frame'>={'#d2b48a':'leaf','#b78a58':'leaf','#c4a57a':'moulding','#8f6a40':'moulding','#826340':'frame','#a3804f':'frame'};
 function finish(color:string,metalness:number,roughness:number){
   if(metalness>.5)return stainless(color,Math.max(.18,roughness));
+  const timber=PALETTE&&DOOR_TIMBER[color];
+  if(timber)return timber==='frame'?kit.wood(PALETTE!.woodDark,.5):kit.wood(timber==='leaf'?PALETTE!.wood:kit.shadeHex(PALETTE!.wood,.82),.45);
   const key=color+metalness+roughness;let m=plainMaterials.get(key);
   if(!m){m=new THREE.MeshStandardMaterial({color,metalness,roughness});plainMaterials.set(key,m);}
   return m;
@@ -156,12 +160,16 @@ function Hood({it}:{it:PlanItem}){
     {[-1,1].map(s=><Box key={s} at={[s*it.w*.43,.21,it.d*.48]} size={[.035,.25,.025]} color={edge}/>)}
   </>
 }
+/** Half-round flute, 45 mm wide, flat side on the carcass; UVs in metres for the veneer. */
+const reeds=new Map<number,THREE.BufferGeometry>();
+function REED(h:number){let g=reeds.get(h);if(!g){g=new THREE.CylinderGeometry(.0225,.0225,h,14,1,false,-Math.PI/2,Math.PI);kit.metricUV(g);reeds.set(h,g);}return g;}
 function PassCounter({it}:{it:PlanItem}){
   if(PALETTE){
    // Realistic pass: timber-clad guest face with brass band and LED lip, veined stone top.
    const p=PALETTE,n=Math.round(it.w/.07);
    return <><MBox at={[0,(it.h-.05)/2,0]} size={[it.w,it.h-.05,it.d*.9]} material={kit.wood(p.woodDark)}/>
-    {Array.from({length:n},(_,i)=><MBox key={i} at={[-it.w/2+.035+i*(it.w-.07)/(n-1),(it.h-.05)/2,it.d*.45+.012]} size={[.045,it.h-.12,.024]} material={kit.wood()} castShadow={false}/>)}
+    {/* Reeded front: half-round timber flutes catch light and shade like the real joinery. */}
+    {Array.from({length:n},(_,i)=><mesh key={i} position={[-it.w/2+.035+i*(it.w-.07)/(n-1),(it.h-.05)/2,it.d*.45]} geometry={REED(it.h-.12)} material={kit.wood()} receiveShadow/>)}
     <MBox at={[0,.2,it.d*.45+.03]} size={[it.w,.02,.012]} material={kit.brass()} castShadow={false}/>
     <MBox at={[0,it.h-.07,it.d*.45+.02]} size={[it.w-.1,.012,.02]} material={kit.glow(p.lamp,2.6)} castShadow={false}/>
     <MBox at={[0,it.h-.02,.01]} size={[it.w+.04,.045,it.d+.06]} material={kit.stone()}/></>;

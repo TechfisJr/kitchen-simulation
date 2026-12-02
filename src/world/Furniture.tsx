@@ -72,6 +72,15 @@ class Builder{
  soft(p:number[],s:number[],c:string,r:number[]=[0,0,0]){this.add(new RoundedBoxGeometry(s[0],s[1],s[2],3,Math.min(.05,s[0]/3,s[1]/3,s[2]/3)),p,c,r);}
  ball(p:number[],s:number[],c:string,r:number[]=[0,0,0]){const g=new T.SphereGeometry(1,12,8);g.scale(s[0],s[1],s[2]);this.add(g,p,c,r);}
  add2(g:T.BufferGeometry,p:number[],c:string,r:number[]=[0,0,0]){this.add(g,p,c,r);}
+ /** Scatter pillow: square face, plump centre thinning to pinched corners and seams. s = [width, height, thickness]. */
+ pillow(p:number[],s:number[],c:string,r:number[]=[0,0,0]){
+  const g=new T.SphereGeometry(1,28,20),a=g.getAttribute('position');
+  for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+   // Push the sphere out to a rounded square in x/y, then thin it toward the edges.
+   const sx=Math.sign(x)*Math.pow(Math.abs(x),.35),sy=Math.sign(y)*Math.pow(Math.abs(y),.35);
+   const edge=Math.max(Math.abs(sx),Math.abs(sy)),puff=1-Math.pow(edge,3)*.85;
+   a.setXYZ(i,sx*s[0]/2,sy*s[1]/2,z*s[2]/2*puff);}
+  g.computeVertexNormals();this.add(g,p,c,r);}
  finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if(m.map||m.normalMap)kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}return group;}
 }
 const oak='#805939',dark='#233b36',cream='#e7dfca',gold='#b99a58',steel='#b8c4c1';
@@ -161,8 +170,13 @@ function sofaRun(b:Builder,w:number,d:number,h:number,c1:string,c2:string,arms:b
  b.box([0,.06,0],[w-.04,.12,d-.04],dark);b.box([0,.2,0],[w,.16,d],c2);
  if(REALISTIC){
   // Soft, crowned cushions and loose scatter pillows.
-  for(let i=0;i<n;i++){const cx=x0+cw*(i+.5);b.soft([cx,seatH-.05,backT/2],[cw-.02,.16,d-backT-.02],c1);b.soft([cx,(seatH+h)/2+.02,-d/2+backT/2+.05],[cw-.03,h-seatH-.02,backT+.02],c1,[-.14,0,0]);
-   if(i%2===0)b.soft([cx+cw*.18,seatH+.16,-d/2+backT+.12],[.4,.36,.13],i%4?'accent':'cushion',[-.3,.15,0]);}
+  // Seat cushions with piped front edges; the back is channel-tufted (vertical flutes ~15 cm).
+  for(let i=0;i<n;i++){const cx=x0+cw*(i+.5);b.soft([cx,seatH-.05,backT/2],[cw-.02,.16,d-backT-.02],c1);
+   b.cyl([cx,seatH+.025,d/2-.012],.006,.006,cw-.06,c2,[0,0,Math.PI/2]);
+   if(i%2===0)b.pillow([cx+cw*.18,seatH+.17,-d/2+backT+.12],[.42,.42,.16],i%4?'accent':'cushion',[-.3,.15,0]);}
+  const flutes=Math.max(2,Math.round((w-(arms?.24:0))/.15)),fw=(w-(arms?.24:0))/flutes,bh=h-seatH-.02;
+  for(let i=0;i<flutes;i++)b.soft([x0+fw*(i+.5),(seatH+h)/2+.02,-d/2+backT/2+.05],[fw-.006,bh,backT+.02],c1,[-.14,0,0]);
+  b.cyl([0,h+.005,-d/2+backT/2+.03],.008,.008,w-(arms?.24:0),c2,[0,0,Math.PI/2]);
   b.box([0,(.28+h)/2,-d/2+.04],[w,h-.28,.08],c2);
   if(arms)for(const s of [-1,1])b.soft([s*(w/2-.06),(.28+h*.8)/2,0],[.12,h*.8-.28,d],c2);
   return;
@@ -179,7 +193,7 @@ function curvedBooth(b:Builder,it:PlanItem){
    const at=(r:number,y:number)=>[Math.cos(t)*r,y,Math.sin(t)*r];
    b.box(at(R-D/2,.16),[len*1.04,.2,D],linen2,[0,phi,0]);b.soft(at(R-D/2-.02,.36),[len*1.08,.14,D-.1],linen,[0,phi,0]);
    b.soft(at(R-.12,.66),[len*1.08,.5,.16],linen,[-.1,phi,0]);b.box(at(R-.02,.48),[len*1.06,.96,.05],oak,[0,phi,0]);
-   if(i%5===2)b.soft(at(R-.26,.6),[.38,.34,.12],i%10===2?'accent':'cushion',[-.25,phi,0]);}
+   if(i%5===2)b.pillow(at(R-.26,.6),[.4,.4,.15],i%10===2?'accent':'cushion',[-.25,phi,0]);}
   return;
  }
  // Arc of seat segments around the table centre; params.arc in drawing degrees (x→y), params.radius = back line.
@@ -192,7 +206,8 @@ function curvedBooth(b:Builder,it:PlanItem){
 /** Realistic bar: veined stone top, walnut slats with brass bands, LED under the lip, real bar ware. */
 function barCounterReal(b:Builder,w:number,d:number,h:number){
  b.box([0,h-.03,.015],[w+.04,.06,d+.03],stone);b.box([0,(h-.06)/2+.06,0],[w-.06,h-.17,d-.12],dark);b.box([0,.05,0],[w-.12,.1,d-.22],dark);
- const n=Math.round((w-.1)/.06);for(let i=0;i<n;i++)b.box([-w/2+.08+i*(w-.16)/(n-1),(h-.06)/2+.05,d/2-.05],[.04,h-.2,.035],oak);
+ // Reeded front: half-round walnut flutes.
+ const n=Math.round((w-.1)/.045);for(let i=0;i<n;i++)b.add2(new T.CylinderGeometry(.021,.021,h-.2,14,1,false,-Math.PI/2,Math.PI),[-w/2+.08+i*(w-.16)/(n-1),(h-.06)/2+.05,d/2-.068],oak);
  for(const y of [.24,h-.2])b.box([0,y,d/2-.025],[w-.1,.025,.012],gold);
  b.box([0,h-.072,d/2-.035],[w-.16,.012,.02],'led');
  b.cyl([0,.22,d/2+.08],.022,.022,w-.2,gold,[0,0,Math.PI/2]);for(const x of [-w*.4,0,w*.4])b.box([x,.16,d/2+.04],[.03,.12,.08],gold);

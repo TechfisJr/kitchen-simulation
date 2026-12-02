@@ -134,6 +134,8 @@ function CameraRig(){
   return()=>{c?.removeEventListener('change',report);window.clearTimeout(t);};
  },[mode,camera,focusVersion]);
  useFrame((_,delta)=>{
+  // Debug: window.__camPose={p:[x,y,z],t:[x,y,z]} pins the camera (render checks from fixed viewpoints).
+  {const pose=(window as any).__camPose;if(pose){camera.position.set(pose.p[0],pose.p[1],pose.p[2]);camera.lookAt(pose.t[0],pose.t[1],pose.t[2]);return;}}
   const dt=Math.min(delta,.05),g=useGame.getState(),k=keys.current;
   // In immersive views, left/right steer the heading instead of strafing.
   const immersive=mode==='first'||mode==='third';
