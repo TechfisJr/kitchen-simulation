@@ -1,0 +1,301 @@
+{
+  "total_files": 55,
+  "unique_images": 52,
+  "duplicates": 3,
+  "themes": {
+    "01_Theme_Dark_Oriental_Zen": {
+      "label": "Dark Oriental Zen (Gỗ than chì · Tranh thủy mặc · Đá cẩm thạch đen vân vàng)",
+      "count": 31,
+      "rooms": {
+        "01_Corner_Suite": 13,
+        "02_King_Deluxe": 10,
+        "03_Twin_Room": 8
+      }
+    },
+    "02_Theme_Warm_Indochine_Heritage": {
+      "label": "Warm Indochine Heritage (Gỗ óc chó ấm · Họa tiết hoa lá & xanh cổ vịt · Đá Travertine kem · Thảm navy)",
+      "count": 21,
+      "rooms": {
+        "01_Corner_Suite": 13,
+        "02_Twin_Room": 8
+      }
+    }
+  },
+  "files": [
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.24.40 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_01.jpeg",
+      "hash": "d18b440063bb2eff"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.25.14 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_02.jpeg",
+      "hash": "24ee2c234d424d27"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.25.41 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_03.jpeg",
+      "hash": "a154cd7a268d5c7e"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.44 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bedroom/dark_suite_bedroom_01.jpeg",
+      "hash": "3d147759f0723098"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.45 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bedroom/dark_suite_bedroom_02.jpeg",
+      "hash": "b50d28b740a7f01c"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.45 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bedroom/dark_suite_bedroom_03.jpeg",
+      "hash": "bc4f1e5774f4465b"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.45 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_01.jpeg",
+      "hash": "cb53b21d25c9a0c6"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.46 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bathroom/dark_suite_bathroom_01.jpeg",
+      "hash": "31b4b95d6a81473b"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.46 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bathroom/dark_suite_bathroom_02.jpeg",
+      "hash": "c1e595e46310a5e1"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.48 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bathroom/dark_suite_bathroom_03.jpeg",
+      "hash": "7cd4d042efc64653"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.49 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_02.jpeg",
+      "hash": "2e52186872d67afc"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.49 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bedroom/dark_suite_bedroom_04.jpeg",
+      "hash": "e3825f8c04e10c50"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.49 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_03.jpeg",
+      "hash": "f49c9ab8c8f9652a"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.50 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_04.jpeg",
+      "hash": "d59b918ccc02df6a"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.50 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_05.jpeg",
+      "hash": "7c2e2af2e57f277b"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.50 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Lounge_Study/dark_suite_lounge_06.jpeg",
+      "hash": "28b766aae79a8863"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.51 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bedroom/dark_twin_bedroom_01.jpeg",
+      "hash": "4e2f48f2ec1da660"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.51 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bedroom/dark_twin_bedroom_02.jpeg",
+      "hash": "9e7067fedd1d31fa"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.51 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bedroom/dark_twin_bedroom_03.jpeg",
+      "hash": "9118ca6832d6e409"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.52 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bathroom/dark_twin_bathroom_01.jpeg",
+      "hash": "42e1b158abeab956"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.52 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bedroom/dark_twin_bedroom_04.jpeg",
+      "hash": "f3e3f6ac9fc1eb17"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.52 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bedroom/dark_twin_bedroom_05.jpeg",
+      "hash": "ce96fd1d94c8416b"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.53 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Bathroom/dark_twin_bathroom_02.jpeg",
+      "hash": "3012c6bf3be8da59"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.53 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_01.jpeg",
+      "hash": "d9007895153160f6"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.53 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/03_Twin_Room/Wardrobe_Entry/dark_twin_wardrobe_01.jpeg",
+      "hash": "2d6e392be67c0804"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.54 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Lounge_Study/dark_king_lounge_01.jpeg",
+      "hash": "2abd6475924317b8"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.54 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_02.jpeg",
+      "hash": "18b919328b12f4e7"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.54 AM (3).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_03.jpeg",
+      "hash": "25ded1a6e7e93afa"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.54 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Wardrobe_Entry/dark_king_entry_01.jpeg",
+      "hash": "c823b921c4d15652"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.55 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_04.jpeg",
+      "hash": "ecc177e71243552a"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.55 AM (2).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_05.jpeg",
+      "hash": "d88d290cbf3c39c5"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.55 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bathroom/dark_king_bathroom_01.jpeg",
+      "hash": "410940a54c22b0cc"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.56 AM (1).jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Wardrobe_Entry/dark_king_wardrobe_01.jpeg",
+      "hash": "dbd0fb5a6d2d3bbf"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.56 AM (2).jpeg",
+      "moved_to": "_duplicates/dup_indochine_suite_lounge_01.jpeg",
+      "hash": "d18b440063bb2eff"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.56 AM.jpeg",
+      "moved_to": "01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Wardrobe_Entry/dark_king_wardrobe_02.jpeg",
+      "hash": "938a0b3abdaf09e9"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.57 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bedroom/indochine_suite_bedroom_01.jpeg",
+      "hash": "84f44c5e9a96f0a2"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.57 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bathroom/indochine_suite_bathroom_01.jpeg",
+      "hash": "489c1f3a102b3c22"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.57 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_04.jpeg",
+      "hash": "d03e301240268596"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.58 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_05.jpeg",
+      "hash": "3f344ebae2f1c657"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.58 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bathroom/indochine_suite_bathroom_02.jpeg",
+      "hash": "c1b28f84c0c5fcb0"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.58 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bedroom/indochine_suite_bedroom_02.jpeg",
+      "hash": "3e32d297f7bac4bf"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.59 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bedroom/indochine_suite_bedroom_03.jpeg",
+      "hash": "6270ce6ce2ef0bcf"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.59 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bathroom/indochine_suite_bathroom_03.jpeg",
+      "hash": "23cbe4d6fa2a284e"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.26.59 AM.jpeg",
+      "moved_to": "_duplicates/dup_indochine_suite_lounge_02.jpeg",
+      "hash": "24ee2c234d424d27"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.00 AM (1).jpeg",
+      "moved_to": "_duplicates/dup_indochine_suite_lounge_03.jpeg",
+      "hash": "a154cd7a268d5c7e"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.00 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Bedroom/indochine_suite_bedroom_04.jpeg",
+      "hash": "2276abc9a8366486"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.00 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/01_Corner_Suite/Lounge_Study/indochine_suite_lounge_06.jpeg",
+      "hash": "5207f44bc75c1ec2"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.01 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bedroom/indochine_twin_bedroom_01.jpeg",
+      "hash": "4a84033ebf8c2bea"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.01 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bathroom/indochine_twin_bathroom_01.jpeg",
+      "hash": "e526090e65152ec4"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.01 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bedroom/indochine_twin_bedroom_02.jpeg",
+      "hash": "009cf85c3cb5965d"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.02 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bedroom/indochine_twin_bedroom_03.jpeg",
+      "hash": "4cd4409d8243c07d"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.02 AM (2).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bathroom/indochine_twin_bathroom_02.jpeg",
+      "hash": "68ee99b3dc94919d"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.02 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bedroom/indochine_twin_bedroom_04.jpeg",
+      "hash": "fae1f626649ae938"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.03 AM (1).jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Bedroom/indochine_twin_bedroom_05.jpeg",
+      "hash": "2261a1e9ac7b6fb7"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-01 at 11.27.03 AM.jpeg",
+      "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Wardrobe_Entry/indochine_twin_wardrobe_01.jpeg",
+      "hash": "ec116ed889fd03b7"
+    }
+  ]
+}

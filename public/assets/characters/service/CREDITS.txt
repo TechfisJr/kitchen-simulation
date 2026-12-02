@@ -1,0 +1,10 @@
+Sources: Grab3D Man and Woman, CC0 1.0
+https://grab3d.com/models/characters/man/
+https://grab3d.com/models/characters/woman/
+Original licenses: assets/source/guests/*-LICENSE.txt.
+Only young adult source models are used for active service staff.
+Ha: woman. Nam: sculpted man. Vy: sculpted woman. Tu: sculpted man.
+Guest: monochrome man. Original Linh/Minh unchanged.
+Uniform accessories conform to the rest body surface and inherit skin weights
+from real body triangles; no invented bone names or rigid floating panels.
+Editable sources: assets/blender/*-refined.blend.

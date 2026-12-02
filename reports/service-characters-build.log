@@ -1,0 +1,316 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+11:09:28 | INFO: Data are loaded, start creating Blender stuff
+11:09:28 | INFO: Blender create Mesh node char1.002
+11:09:29 | INFO: glTF import finished in 0.79s
+C:\ThienDM\kitchen-simulation\scripts\build-service-characters.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True;m.use_backface_culling=not double
+Info: Saved as "guest-refined.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+11:09:30 | INFO: Starting glTF 2.0 export
+11:09:30 | INFO: Extracting primitive: BodyGeometry0
+11:09:31 | INFO: Primitives created: 1
+11:09:32 | INFO: Finished glTF 2.0 export in 1.936950445175171 s
+
+11:09:32 | INFO: Data are loaded, start creating Blender stuff
+11:09:32 | INFO: Blender create Mesh node char1.003
+11:09:32 | INFO: glTF import finished in 0.29s
+11:09:32 | INFO: Starting glTF 2.0 export
+11:09:32 | INFO: Extracting primitive: BodyGeometry0
+11:09:32 | INFO: Primitives created: 1
+11:09:33 | INFO: Finished glTF 2.0 export in 1.0516915321350098 s
+
+11:09:33 | INFO: Data are loaded, start creating Blender stuff
+11:09:33 | INFO: Blender create Mesh node char1.002
+11:09:35 | INFO: glTF import finished in 1.37s
+11:09:38 | INFO: Data are loaded, start creating Blender stuff
+11:09:38 | INFO: Blender create Mesh node woman-base-character
+11:09:42 | INFO: glTF import finished in 3.66s
+head scale 1.011
+donor neck throat 0.02 half width 0.036 column 0.047
+donor clothing faces removed 0
+donor neck throat 0.03 half width 0.055 column 0.07
+server near skin ratio [0.959 1.16  1.172]
+server near vertices pressed under collar 3862
+Info: Saved as "server-refined.blend"
+11:09:50 | INFO: Starting glTF 2.0 export
+11:09:50 | INFO: Extracting primitive: Apron pocket
+11:09:50 | INFO: Primitives created: 1
+11:09:50 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:09:50 | INFO: Extracting primitive: Apron waist ties
+11:09:50 | INFO: Primitives created: 1
+11:09:50 | INFO: Extracting primitive: Apron waistband
+11:09:50 | INFO: Primitives created: 1
+11:09:50 | INFO: Extracting primitive: BodyGeometry0
+11:09:51 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:09:51 | INFO: Primitives created: 4
+11:09:51 | INFO: Extracting primitive: Individual face geometry
+11:09:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:09:52 | INFO: Primitives created: 1
+11:09:52 | INFO: Extracting primitive: Name badge
+11:09:52 | INFO: Primitives created: 1
+11:09:52 | INFO: Extracting primitive: Shirt stand collar
+11:09:52 | INFO: Primitives created: 1
+11:09:52 | INFO: Extracting primitive: Tailored half apron
+11:09:52 | INFO: Primitives created: 1
+11:09:53 | INFO: Finished glTF 2.0 export in 3.5108792781829834 s
+
+11:09:53 | INFO: Data are loaded, start creating Blender stuff
+11:09:53 | INFO: Blender create Mesh node char1.003
+11:09:54 | INFO: glTF import finished in 0.35s
+11:09:54 | INFO: Data are loaded, start creating Blender stuff
+11:09:54 | INFO: Blender create Mesh node char1.002
+11:09:55 | INFO: glTF import finished in 0.81s
+C:\ThienDM\kitchen-simulation\scripts\build-service-characters.py:61: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  imported=set(bpy.data.objects)-old;source=next(m for m in bpy.data.materials if m.use_nodes and any(n.type=='TEX_IMAGE' and n.image for n in m.node_tree.nodes))
+11:09:55 | INFO: Data are loaded, start creating Blender stuff
+11:09:55 | INFO: Blender create Mesh node woman-base-character
+11:09:58 | INFO: glTF import finished in 3.14s
+head scale 1.011
+donor neck throat 0.02 half width 0.036 column 0.047
+donor clothing faces removed 0
+donor neck throat 0.03 half width 0.055 column 0.07
+server far skin ratio [0.951 1.138 1.154]
+server far vertices pressed under collar 711
+11:10:05 | INFO: Starting glTF 2.0 export
+11:10:05 | INFO: Extracting primitive: Apron pocket
+11:10:05 | INFO: Primitives created: 1
+11:10:05 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:10:05 | INFO: Extracting primitive: Apron waist ties
+11:10:05 | INFO: Primitives created: 1
+11:10:05 | INFO: Extracting primitive: Apron waistband
+11:10:05 | INFO: Primitives created: 1
+11:10:05 | INFO: Extracting primitive: BodyGeometry0
+11:10:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:06 | INFO: Primitives created: 4
+11:10:06 | INFO: Extracting primitive: Individual face geometry
+11:10:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:07 | INFO: Primitives created: 1
+11:10:07 | INFO: Extracting primitive: Name badge
+11:10:07 | INFO: Primitives created: 1
+11:10:07 | INFO: Extracting primitive: Shirt stand collar
+11:10:07 | INFO: Primitives created: 1
+11:10:07 | INFO: Extracting primitive: Tailored half apron
+11:10:07 | INFO: Primitives created: 1
+11:10:08 | INFO: Finished glTF 2.0 export in 3.1159870624542236 s
+
+11:10:08 | INFO: Data are loaded, start creating Blender stuff
+11:10:08 | INFO: Blender create Mesh node char1.002
+11:10:09 | INFO: glTF import finished in 0.85s
+11:10:13 | INFO: Data are loaded, start creating Blender stuff
+11:10:13 | INFO: Blender create Mesh node man-base-character
+11:10:15 | INFO: glTF import finished in 2.60s
+head scale 1.0
+donor neck throat 0.052 half width 0.062 column 0.079
+donor clothing faces removed 53
+donor neck throat 0.03 half width 0.055 column 0.07
+server-nam near skin ratio [0.929 1.096 1.094]
+server-nam near vertices pressed under collar 345
+Info: Saved as "server-nam-refined.blend"
+11:10:20 | INFO: Starting glTF 2.0 export
+11:10:20 | INFO: Extracting primitive: Apron pocket
+11:10:20 | INFO: Primitives created: 1
+11:10:20 | INFO: Extracting primitive: Apron waist ties
+11:10:20 | INFO: Primitives created: 1
+11:10:20 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:10:20 | INFO: Extracting primitive: Apron waistband
+11:10:20 | INFO: Primitives created: 1
+11:10:20 | INFO: Extracting primitive: BodyGeometry0
+11:10:21 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:21 | INFO: Primitives created: 4
+11:10:21 | INFO: Extracting primitive: Individual face geometry
+11:10:22 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:22 | INFO: Primitives created: 1
+11:10:22 | INFO: Extracting primitive: Name badge
+11:10:22 | INFO: Primitives created: 1
+11:10:22 | INFO: Extracting primitive: Shirt stand collar
+11:10:22 | INFO: Primitives created: 1
+11:10:22 | INFO: Extracting primitive: Tailored half apron
+11:10:22 | INFO: Primitives created: 1
+11:10:23 | INFO: Finished glTF 2.0 export in 3.595069408416748 s
+
+11:10:24 | INFO: Data are loaded, start creating Blender stuff
+11:10:24 | INFO: Blender create Mesh node char1.003
+11:10:24 | INFO: glTF import finished in 0.24s
+11:10:24 | INFO: Data are loaded, start creating Blender stuff
+11:10:24 | INFO: Blender create Mesh node char1.002
+11:10:25 | INFO: glTF import finished in 1.07s
+11:10:26 | INFO: Data are loaded, start creating Blender stuff
+11:10:26 | INFO: Blender create Mesh node man-base-character
+11:10:29 | INFO: glTF import finished in 2.82s
+head scale 0.999
+donor neck throat 0.052 half width 0.062 column 0.079
+donor clothing faces removed 53
+donor neck throat 0.03 half width 0.055 column 0.07
+server-nam far skin ratio [0.929 1.096 1.103]
+server-nam far vertices pressed under collar 140
+11:10:33 | INFO: Starting glTF 2.0 export
+11:10:33 | INFO: Extracting primitive: Apron pocket
+11:10:33 | INFO: Primitives created: 1
+11:10:33 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:10:33 | INFO: Extracting primitive: Apron waist ties
+11:10:33 | INFO: Primitives created: 1
+11:10:33 | INFO: Extracting primitive: Apron waistband
+11:10:33 | INFO: Primitives created: 1
+11:10:33 | INFO: Extracting primitive: BodyGeometry0
+11:10:34 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:34 | INFO: Primitives created: 4
+11:10:34 | INFO: Extracting primitive: Individual face geometry
+11:10:35 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:10:35 | INFO: Primitives created: 1
+11:10:35 | INFO: Extracting primitive: Name badge
+11:10:35 | INFO: Primitives created: 1
+11:10:35 | INFO: Extracting primitive: Shirt stand collar
+11:10:35 | INFO: Primitives created: 1
+11:10:35 | INFO: Extracting primitive: Tailored half apron
+11:10:35 | INFO: Primitives created: 1
+11:10:38 | INFO: Finished glTF 2.0 export in 5.102505445480347 s
+
+11:10:38 | INFO: Data are loaded, start creating Blender stuff
+11:10:38 | INFO: Blender create Mesh node char1.002
+11:10:40 | INFO: glTF import finished in 1.35s
+11:10:45 | INFO: Data are loaded, start creating Blender stuff
+11:10:45 | INFO: Blender create Mesh node female-athlete
+11:10:49 | INFO: glTF import finished in 4.10s
+head scale 0.988
+donor neck throat 0.035 half width 0.043 column 0.055
+donor clothing faces removed 0
+donor neck throat 0.03 half width 0.055 column 0.07
+server-vy near skin ratio [0.583 0.494 0.289]
+server-vy near vertices pressed under collar 4101
+Info: Saved as "server-vy-refined.blend"
+11:10:59 | INFO: Starting glTF 2.0 export
+11:10:59 | INFO: Extracting primitive: Apron pocket
+11:10:59 | INFO: Primitives created: 1
+11:10:59 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:10:59 | INFO: Extracting primitive: Apron waist ties
+11:10:59 | INFO: Primitives created: 1
+11:10:59 | INFO: Extracting primitive: Apron waistband
+11:10:59 | INFO: Primitives created: 1
+11:10:59 | INFO: Extracting primitive: BodyGeometry0
+11:11:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:02 | INFO: Primitives created: 4
+11:11:03 | INFO: Extracting primitive: Individual face geometry
+11:11:03 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:03 | INFO: Primitives created: 1
+11:11:03 | INFO: Extracting primitive: Name badge
+11:11:03 | INFO: Primitives created: 1
+11:11:03 | INFO: Extracting primitive: Shirt stand collar
+11:11:03 | INFO: Primitives created: 1
+11:11:03 | INFO: Extracting primitive: Tailored half apron
+11:11:03 | INFO: Primitives created: 1
+11:11:05 | INFO: Finished glTF 2.0 export in 5.935763597488403 s
+
+11:11:05 | INFO: Data are loaded, start creating Blender stuff
+11:11:05 | INFO: Blender create Mesh node char1.003
+11:11:05 | INFO: glTF import finished in 0.29s
+11:11:05 | INFO: Data are loaded, start creating Blender stuff
+11:11:05 | INFO: Blender create Mesh node char1.002
+11:11:06 | INFO: glTF import finished in 0.87s
+11:11:07 | INFO: Data are loaded, start creating Blender stuff
+11:11:07 | INFO: Blender create Mesh node female-athlete
+11:11:11 | INFO: glTF import finished in 3.69s
+head scale 0.988
+donor neck throat 0.035 half width 0.043 column 0.055
+donor clothing faces removed 0
+donor neck throat 0.03 half width 0.055 column 0.07
+server-vy far skin ratio [0.578 0.484 0.285]
+server-vy far vertices pressed under collar 759
+11:11:17 | INFO: Starting glTF 2.0 export
+11:11:17 | INFO: Extracting primitive: Apron pocket
+11:11:17 | INFO: Primitives created: 1
+11:11:17 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:11:17 | INFO: Extracting primitive: Apron waist ties
+11:11:17 | INFO: Primitives created: 1
+11:11:17 | INFO: Extracting primitive: Apron waistband
+11:11:17 | INFO: Primitives created: 1
+11:11:17 | INFO: Extracting primitive: BodyGeometry0
+11:11:18 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:18 | INFO: Primitives created: 4
+11:11:18 | INFO: Extracting primitive: Individual face geometry
+11:11:18 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:18 | INFO: Primitives created: 1
+11:11:18 | INFO: Extracting primitive: Name badge
+11:11:18 | INFO: Primitives created: 1
+11:11:18 | INFO: Extracting primitive: Shirt stand collar
+11:11:18 | INFO: Primitives created: 1
+11:11:18 | INFO: Extracting primitive: Tailored half apron
+11:11:18 | INFO: Primitives created: 1
+11:11:21 | INFO: Finished glTF 2.0 export in 3.5493404865264893 s
+
+11:11:21 | INFO: Data are loaded, start creating Blender stuff
+11:11:21 | INFO: Blender create Mesh node char1.002
+11:11:22 | INFO: glTF import finished in 0.77s
+11:11:24 | INFO: Data are loaded, start creating Blender stuff
+11:11:24 | INFO: Blender create Mesh node char1
+11:11:27 | INFO: glTF import finished in 2.85s
+head scale 1.0
+donor neck throat 0.039 half width 0.043 column 0.055
+donor clothing faces removed 321
+donor neck throat 0.03 half width 0.055 column 0.07
+steward near skin ratio [0.87  0.923 0.937]
+steward near vertices pressed under collar 331
+Info: Saved as "steward-refined.blend"
+11:11:33 | INFO: Starting glTF 2.0 export
+11:11:33 | INFO: Extracting primitive: Apron pocket
+11:11:33 | INFO: Primitives created: 1
+11:11:33 | INFO: Extracting primitive: Apron waist ties
+11:11:33 | INFO: Primitives created: 1
+11:11:33 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:11:33 | INFO: Extracting primitive: Apron waistband
+11:11:33 | INFO: Primitives created: 1
+11:11:33 | INFO: Extracting primitive: BodyGeometry0
+11:11:33 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:33 | INFO: Primitives created: 4
+11:11:33 | INFO: Extracting primitive: Individual face geometry
+11:11:34 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:34 | INFO: Primitives created: 1
+11:11:34 | INFO: Extracting primitive: Name badge
+11:11:34 | INFO: Primitives created: 1
+11:11:34 | INFO: Extracting primitive: Shirt stand collar
+11:11:34 | INFO: Primitives created: 1
+11:11:34 | INFO: Extracting primitive: Tailored half apron
+11:11:34 | INFO: Primitives created: 1
+11:11:36 | INFO: Finished glTF 2.0 export in 3.721747636795044 s
+
+11:11:37 | INFO: Data are loaded, start creating Blender stuff
+11:11:37 | INFO: Blender create Mesh node char1.003
+11:11:37 | INFO: glTF import finished in 0.65s
+11:11:37 | INFO: Data are loaded, start creating Blender stuff
+11:11:37 | INFO: Blender create Mesh node char1.002
+11:11:38 | INFO: glTF import finished in 0.86s
+11:11:39 | INFO: Data are loaded, start creating Blender stuff
+11:11:39 | INFO: Blender create Mesh node char1
+11:11:43 | INFO: glTF import finished in 3.57s
+head scale 0.999
+donor neck throat 0.039 half width 0.043 column 0.055
+donor clothing faces removed 321
+donor neck throat 0.03 half width 0.055 column 0.07
+steward far skin ratio [0.87  0.923 0.944]
+steward far vertices pressed under collar 102
+11:11:48 | INFO: Starting glTF 2.0 export
+11:11:48 | INFO: Extracting primitive: Apron pocket
+11:11:48 | INFO: Primitives created: 1
+11:11:48 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+11:11:48 | INFO: Extracting primitive: Apron waist ties
+11:11:48 | INFO: Primitives created: 1
+11:11:48 | INFO: Extracting primitive: Apron waistband
+11:11:48 | INFO: Primitives created: 1
+11:11:48 | INFO: Extracting primitive: BodyGeometry0
+11:11:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:48 | INFO: Primitives created: 4
+11:11:48 | INFO: Extracting primitive: Individual face geometry
+11:11:49 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:11:49 | INFO: Primitives created: 1
+11:11:49 | INFO: Extracting primitive: Name badge
+11:11:49 | INFO: Primitives created: 1
+11:11:49 | INFO: Extracting primitive: Shirt stand collar
+11:11:49 | INFO: Primitives created: 1
+11:11:49 | INFO: Extracting primitive: Tailored half apron
+11:11:49 | INFO: Primitives created: 1
+11:11:51 | INFO: Finished glTF 2.0 export in 2.964200973510742 s
+
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

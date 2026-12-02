@@ -138,7 +138,7 @@ function abortTask(w:World,a:Agent,reason:string){
 }
 function handLeg(w:World,a:Agent):Leg|null{
  if(!a.dirtyHands)return null;
- const sinks=Object.values(w.stations).filter(s=>s.kind==='handwash');sinks.sort((x,y)=>dist(x.point,a.pos)-dist(y.point,a.pos));const s=sinks[0];if(!s)return null;
+ const sinks=Object.values(w.stations).filter(s=>s.kind==='handwash').map(s=>({s,path:route(a.pos,s.point)})).filter(v=>v.path.length).sort((x,y)=>pathLength(a.pos,x.path)-pathLength(a.pos,y.path));const s=sinks[0]?.s;if(!s)return null;
  return {to:s.point,face:s.face,work:10,label:'Rửa tay (vệ sinh ATTP)',lock:s.id,done:()=>{a.dirtyHands=false;w.metrics.handwash++;}};
 }
 const station=(w:World,id:string|undefined)=>id?w.stations[id]:undefined;
@@ -254,7 +254,7 @@ function serverTask(w:World,a:Agent):Task|null{
 function busTask(w:World,a:Agent):Task|null{
  const soiled=w.stations.k_soiled_table;const dirtyTable=Object.entries(w.tableDirty).find(([,n])=>n>0);
  if(dirtyTable&&soiled){const [id,n]=dirtyTable;const table=w.tables.find(t=>t.id===id)!;delete w.tableDirty[id];
-  return task(w,'bus',`Dọn bàn ${tableNo(w,id)} (${n} đĩa)`,[{to:table.service,face:table.center,work:6+2*n,label:'Dọn chén dơ',carry:'dirty'},{to:soiled.point,face:soiled.face,work:4,label:'Bỏ chén vào bàn gom',done:()=>{w.dirtyPlates+=n;a.carry=null;if(!w.config.steward)a.dirtyHands=true;}}],[],{abort:()=>{w.tableDirty[id]=(w.tableDirty[id]||0)+n;}});}
+  return task(w,'bus',`Dọn bàn ${tableNo(w,id)} (${n} đĩa)`,[{to:table.service,face:table.center,work:6+2*n,label:'Dọn chén dơ',carry:'dirty'},{to:soiled.point,face:soiled.face,work:4,label:'Bỏ chén vào bàn gom',done:()=>{w.dirtyPlates+=n;a.carry=null;a.dirtyHands=true;}}],[],{abort:()=>{w.tableDirty[id]=(w.tableDirty[id]||0)+n;}});}
  return null;
 }
 function served(w:World,o:Order){
@@ -335,10 +335,10 @@ export function injectIncident(w:World,inc:ScriptedIncident,scripted=false):Inci
 }
 function syncObstacles(w:World,changed?:Point){setIncidentObstacles(w.incidents.filter(i=>i.type==='spill'&&!i.resolvedAt&&i.at).map(i=>({id:i.id,x:i.at![0],y:i.at![1],w:.7,d:.7,a:0,h:.02})));if(changed)refreshArea(changed[0],changed[1],.5);}
 function cleanupTask(w:World,a:Agent,inc:Incident):Task|null{
- const kitchen=inKitchen(inc.at!);const tools=kitchen?w.stations.k_bin_90:w.stations.k_bev_chiller;if(!tools||!inc.at)return null;
+ const tools=Object.values(w.stations).filter(s=>s.kind==='tools'&&reachable(a.pos,s.point)).sort((x,y)=>pathLength(a.pos,route(a.pos,x.point))-pathLength(a.pos,route(a.pos,y.point)))[0];if(!tools||!inc.at)return null;
  // Stand at the rim of the puddle (the puddle itself is an obstacle).
  let rim:Point|null=null;for(const r of [.65,.8,1])for(let i=0;i<16&&!rim;i++){const a2=i*Math.PI/8,q:Point=[inc.at[0]+Math.cos(a2)*r,inc.at[1]+Math.sin(a2)*r];if(walkable(...q))rim=q;}if(!rim)return null;
- const legs:Leg[]=[{to:tools.point,face:tools.face,work:5,label:'Lấy dụng cụ vệ sinh',carry:'tool'},{to:rim,face:inc.at,work:12,label:'Lau dọn sự cố',carry:'tool',done:()=>{inc.resolvedAt=w.t;inc.handler=a.id;a.carry=null;if(a.kind!=='server')a.dirtyHands=true;syncObstacles(w,inc.at);feed(w,`${a.name} đã dọn xong (${Math.round(w.t-inc.t)} giây)`,'good');}}];
+ const legs:Leg[]=[{to:tools.point,face:tools.face,work:5,label:'Lấy dụng cụ vệ sinh',carry:'tool'},{to:rim,face:inc.at,work:12,label:'Lau dọn sự cố',carry:'tool',done:()=>{inc.resolvedAt=w.t;inc.handler=a.id;a.carry=null;a.dirtyHands=true;syncObstacles(w,inc.at);feed(w,`${a.name} đã dọn xong (${Math.round(w.t-inc.t)} giây)`,'good');}}];
  return task(w,'cleanup','Xử lý: '+inc.label,legs,[],{incident:inc.id,urgent:true,abort:()=>{inc.handler=undefined;}});
 }
 /** Pick who handles an incident and whether they drop their current work (policy A/B/C). */
@@ -373,6 +373,7 @@ export function repair(w:World,id:string){const st=w.stations[id];if(!st||!st.br
 
 /* ---------- agent loop ---------- */
 function nextTask(w:World,a:Agent):Task|null{
+ if(a.dirtyHands&&!a.carry){const hand=handLeg(w,a);if(hand)return task(w,'handwash','Rửa tay trước công việc tiếp theo',[hand]);}
  if(a.next){const t=a.next;a.next=null;return t;}
  const spill=w.incidents.find(i=>i.type==='spill'&&!i.resolvedAt&&!i.handler&&i.at&&(a.kind==='server'?!inKitchen(i.at):inKitchen(i.at)));
  if(spill&&a.kind!=='guest'){const t=cleanupTask(w,a,spill);if(t){spill.handler=a.id;return t;}}
@@ -387,7 +388,10 @@ function tickStaff(w:World,a:Agent,dt:number){
  if(!leg){a.task=null;return;}
  a.busy+=dt;
  if(t.phase==='move'){
-  a.carry=leg.carry??a.carry;a.dest=leg.to;
+  // Reserve the work position BEFORE approaching it, so two staff do not
+  // converge on the same station and depend on collision bypass to take turns.
+  if(leg.lock){const st=w.stations[leg.lock];if(st?.lock&&st.lock!==a.id){a.speed=0;a.status=`${leg.label} · Chờ trạm trống`;return;}if(st)st.lock=a.id;}
+  a.dest=leg.to;
   const r=moveAgent(w,a,dt);a.walk+=dt;a.status=t.label;
   if(r==='unreachable'){abortTask(w,a,'Không tới được vị trí');feed(w,`${a.name}: không tới được vị trí (${leg.label})`,'warn');return;}
   if(r!=='arrived')return;
@@ -399,17 +403,19 @@ function tickStaff(w:World,a:Agent,dt:number){
    // Never wait long on a full appliance: its dishes need plating, possibly by this very chef.
    if(t.kind==='prep'&&t.t>4&&reason.startsWith('Bếp đầy')){abortTask(w,a,'');for(const id of t.orderIds){const o=w.orders.find(o=>o.id===id);if(o)o.blockedBy=undefined;}a.status='Chờ bếp trống, làm việc khác';}
    // Someone took the last portion meanwhile: fetch stock from the walk-in chiller, then carry on.
-   else if(reason==='Hết nguyên liệu'&&leg.lock&&w.stations[leg.lock]){t.legs.splice(t.i,0,...restockLegs(w,a,w.stations[leg.lock]));t.phase='move';t.t=0;a.dest=t.legs[t.i].to;a.best=Infinity;}
+   else if(reason==='Hết nguyên liệu'&&leg.lock&&w.stations[leg.lock]){if(w.stations[leg.lock].lock===a.id)w.stations[leg.lock].lock=null;t.legs.splice(t.i,0,...restockLegs(w,a,w.stations[leg.lock]));t.phase='move';t.t=0;a.dest=t.legs[t.i].to;a.best=Infinity;}
    // No steward: a chef waiting for clean plates goes to wash them instead of waiting forever.
    else if(reason==='Hết đĩa sạch'&&a.kind==='chef'&&!w.config.steward&&t.t>5){abortTask(w,a,'');const wash=washTask(w,a,1);if(wash)assign(a,wash);}
    return;}
   if(leg.lock&&w.stations[leg.lock])w.stations[leg.lock].lock=a.id;t.phase='work';t.t=0;
-  if(leg.face)a.yaw=Math.atan2(leg.face[0]-a.pos[0],leg.face[1]-a.pos[1]);
  }
  if(t.phase==='work'){
-  t.t+=dt;a.status=leg.label;a.carry=leg.carry??a.carry;
+  t.t+=dt;a.status=leg.label;
+  if(leg.face){const target=Math.atan2(leg.face[0]-a.pos[0],leg.face[1]-a.pos[1]),turn=Math.atan2(Math.sin(target-a.yaw),Math.cos(target-a.yaw));a.yaw+=Math.max(-3*dt,Math.min(3*dt,turn));}
   if(t.t<leg.work)return;
   if(leg.lock&&w.stations[leg.lock]?.lock===a.id)w.stations[leg.lock].lock=null;
+  // Acquire the carried object after pickup/preparation has completed.
+  if(leg.carry!==undefined)a.carry=leg.carry;
   leg.done?.();t.i++;t.phase='move';t.t=0;
   if(t.i>=t.legs.length){a.task=null;a.dest=null;if(a.carry!=='tool')a.carry=null;
    // Policy B/C: a deferred incident task starts as soon as the current task finishes.

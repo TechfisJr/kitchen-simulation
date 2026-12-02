@@ -1,0 +1,15 @@
+FLOW LOGIC REVIEW — 2026-12-01
+Scope: current repository revision v11.14 (latest default); exact new drawing confirmation was requested.
+Changed src/service/sim.ts:
+- Reserve exclusive work stations before approaching; wait upstream instead of converging on the same spot.
+- Release reservation before inserting a restock trip.
+- Apply carry state after pickup/preparation finishes, rather than before walking to its source.
+- Ease work-facing yaw at 3 rad/s rather than snapping.
+- Select handwash sink by reachable path length; staff wash after dirty tasks.
+- Cleanup tools come from a reachable tools station, not the drinks station.
+Validation:
+- Existing shiftChecks({quick:true}): 10/10 including deterministic replay and peak shifts with/without steward and incident recovery.
+- Targeted two-chef station test: no early carry, exclusive reservation, waiter stays put, both complete, lock released: 5/5.
+Limitations:
+- Crowd navigation still has a temporary person-collision bypass after persistent congestion. This change reduces station convergence but does not replace that crowd recovery system.
+- No new FPS or whole-floor clearance claim; drawings unchanged.

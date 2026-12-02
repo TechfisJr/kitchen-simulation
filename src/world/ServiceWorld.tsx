@@ -1,5 +1,4 @@
 import {GuestCharacters} from './GuestCharacters';
-import {People} from './People';
 import {useMemo,useRef,useState} from 'react';
 import {useFrame} from '@react-three/fiber';
 import {Html} from '@react-three/drei';
@@ -125,6 +124,6 @@ function heatColor(v:number):[number,number,number]{
 
 export function ServiceWorld(){
  const active=useShift(s=>s.active),draft=useShift(s=>s.draft);
- return <><ShiftClock/>{!active&&draft.map((i,index)=>i.type==='spill'&&i.at?<group key={index} position={[i.at[0],.035,i.at[1]]}><mesh rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[.3,.36,24]}/><meshBasicMaterial color="#f0c96b" transparent opacity={.8} depthWrite={false}/></mesh><Html center position={[0,.25,0]} style={{pointerEvents:'none',whiteSpace:'nowrap',background:'#322a19',color:'#f3d990',padding:'3px 6px',borderRadius:5,fontSize:11}}>Dự kiến · {Math.floor(i.t/60)}:{String(Math.floor(i.t%60)).padStart(2,'0')}</Html></group>:null)}{active&&<><People/><GuestCharacters/><Carried/><TablesAndPass/><Spills/><StationBadges/><HeatMap/></>}</>;
+ return <><ShiftClock/>{!active&&draft.map((i,index)=>i.type==='spill'&&i.at?<group key={index} position={[i.at[0],.035,i.at[1]]}><mesh rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[.3,.36,24]}/><meshBasicMaterial color="#f0c96b" transparent opacity={.8} depthWrite={false}/></mesh><Html center position={[0,.25,0]} style={{pointerEvents:'none',whiteSpace:'nowrap',background:'#322a19',color:'#f3d990',padding:'3px 6px',borderRadius:5,fontSize:11}}>Dự kiến · {Math.floor(i.t/60)}:{String(Math.floor(i.t%60)).padStart(2,'0')}</Html></group>:null)}{active&&<><GuestCharacters/><Carried/><TablesAndPass/><Spills/><StationBadges/><HeatMap/></>}</>;
 }
 

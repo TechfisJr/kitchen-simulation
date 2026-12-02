@@ -1,0 +1,62 @@
+[
+  {
+    "role": "guest",
+    "lod": "near",
+    "bytes": 2581420,
+    "triangles": 42066
+  },
+  {
+    "role": "guest",
+    "lod": "far",
+    "bytes": 627912,
+    "triangles": 6577
+  },
+  {
+    "role": "server",
+    "lod": "near",
+    "bytes": 3175948,
+    "triangles": 41800
+  },
+  {
+    "role": "server",
+    "lod": "far",
+    "bytes": 1598136,
+    "triangles": 11162
+  },
+  {
+    "role": "server-nam",
+    "lod": "near",
+    "bytes": 3369248,
+    "triangles": 48145
+  },
+  {
+    "role": "server-nam",
+    "lod": "far",
+    "bytes": 1585080,
+    "triangles": 11979
+  },
+  {
+    "role": "server-vy",
+    "lod": "near",
+    "bytes": 3166172,
+    "triangles": 41801
+  },
+  {
+    "role": "server-vy",
+    "lod": "far",
+    "bytes": 1550752,
+    "triangles": 11160
+  },
+  {
+    "role": "steward",
+    "lod": "near",
+    "bytes": 3766520,
+    "triangles": 48147
+  },
+  {
+    "role": "steward",
+    "lod": "far",
+    "bytes": 1749496,
+    "triangles": 11979
+  }
+]

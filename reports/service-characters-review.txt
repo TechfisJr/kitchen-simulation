@@ -1,0 +1,44 @@
+Character refresh 2026-12-01
+- Guest: one warm grey monochrome model, replaces four colored variants.
+- Server/steward: detailed rigged models, ivory clothing, dark trousers, distinct aprons.
+- Original chef asset paths and files unchanged.
+- Runtime replaces modular People renderer; carrying arms use IK.
+- Browser gallery inspected standing and walking; idle/walk/run finite transform checks passed for all five models (15/15).
+- Near/far mesh names and bone order match for all three roles.
+- Guest triangles 41986 / 6497; staff 42366 / 6877 near/far.
+- Production TypeScript/Vite build passed; existing bundle size warning remains.
+- Full-shift FPS and carried-object hand alignment have not been measured in this pass.
+- Aprons use rigid hip skinning rather than cloth simulation to limit cost.
+
+Follow-up: distinct staff faces and carry-pose reset
+- Ha uses woman, Nam elderly-man, Vy elderly-woman source; stable assignment by staff ID.
+- Tu retains man source with sculpted head proportions, distinct from neutral guest.
+- Original Linh/Minh unchanged; guest remains a single monochrome type.
+- Restore animation bone quaternions before each mixer update; save pure animation pose before IK.
+- Damp carrying pose in/out rather than snapping; restore avoids constant animation track caching retaining IK.
+- Live scene test sv-1, paused world/speed 0: settle idle, carry food, release. All four arm joint angular errors returned to 0 radians against settled idle baseline.
+- First baseline taken before idle settled was discarded (0.21-0.45 rad); second test explicitly used settled idle.
+- All four staff variants near/far: mesh/material names and joint order matched.
+- Gallery visually inspected seven models standing; build passed.
+- Staff over three servers reuse the three server variants. No full crowd FPS measurement this pass.
+
+Follow-up: young staff / attached uniforms
+- Removed elderly source models from all active staff assets.
+- Nam and Tu use sculpt variants of young man; Ha and Vy use young woman variants.
+- Actual skeleton has Spine/Spine01/Spine02, not Spine2: removed hard-coded missing joint.
+- Badge conforms to shirt surface with transferred body triangle skin weights.
+- Apron fitted per body hip height; waist follows sampled body weights, hanging panel bridges leg gap; pocket follows same panel construction.
+- Browser uniform-skin-check: 4 staff x 2 LOD, four accessories each, zero invalid joint/weight entries; all LOD mesh/material/joint matches passed.
+- Visually inspected standing front and walking oblique; screenshot close-up attempt timed out and was stopped.
+- CPU skinning only, no cloth physics. Extreme poses are not cloth-simulated.
+
+Follow-up: head seam, skin match, waist (Claude)
+- Head scale from overall stature (~1.0), not neck-bone length (was clamped 1.15: big heads, long necks).
+- Meshy neck joint sits near the throat: donor neck column is now centred on the measured neck (throat depth + half width), so the nape is no longer shaved off.
+- Below the jaw only that column survives (chin/beard allowed in front); below the beard line faces not matching the donor's skin colour are dropped (tank-top straps, shirt collar, tie).
+- Closed mandarin collar: radius = fitted neck skin + 5 mm, foot flares at most 3 cm onto the shoulders, rises toward the nape. Body/head vertices poking out of it (jacket ruffles, donor trapezius) are pressed just inside.
+- Body's leftover head/neck polygons become shirt (no T-shirt neckline texture).
+- Hand/neck texture retinted to the donor's sampled neck skin.
+- Apron lower half skinned to each thigh; pocket is apron cloth a shade lighter; apron ties ring the waist and hide the jacket's zigzag hem.
+- glTF textures exported as JPEG q88: near 3.2-3.8 MB, far 1.6-1.8 MB.
+- Verified with Blender renders (front/back/close/run pose) and browser gallery front/back. Known residue: faint streaks on Nam's donor neck texture; jacket torso folds unchanged. No in-restaurant FPS measurement.
