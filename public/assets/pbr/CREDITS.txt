@@ -1,0 +1,15 @@
+PBR textures from Poly Haven (https://polyhaven.com), licensed CC0.
+american_walnut_veneer: Jenelle van Heerden
+ash_veneer: Jenelle van Heerden
+black_oak_veneer: Jenelle van Heerden
+oak_wood_planks: Dimitrios Savva
+anti_skid_tiles: Amal Kumar
+interior_tiles: Charlotte Baglioni
+terrazzo_tiles: Amal Kumar
+velour_velvet: colormass, Rico Cilliers
+rough_linen: colormass, Rico Cilliers
+poly_wool_herringbone: colormass, Rico Cilliers
+marble_01: Rob Tuytel
+beige_wall_001: Dimitrios Savva, Rico Cilliers
+brushed_steel: procedural (this repo)
+leather_white: Rob Tuytel

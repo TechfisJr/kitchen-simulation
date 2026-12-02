@@ -13,12 +13,22 @@ import { entities } from '../game/registry';
 import { useGame } from '../game/store';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
+import {stainless} from './pbr';
 import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
 
 const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
+const plainMaterials=new Map<string,THREE.MeshStandardMaterial>();
+/** Metal parts get brushed stainless (real grain in metres); others a shared plain finish. */
+function finish(color:string,metalness:number,roughness:number){
+  if(metalness>.5)return stainless(color,Math.max(.18,roughness));
+  const key=color+metalness+roughness;let m=plainMaterials.get(key);
+  if(!m){m=new THREE.MeshStandardMaterial({color,metalness,roughness});plainMaterials.set(key,m);}
+  return m;
+}
 function Box({at=[0,0,0],size=[1,1,1],color=steel,metalness=.78,roughness=.27,castShadow=true,component}: {component?:string;at?:[number,number,number],size?:[number,number,number],color?:string,metalness?:number,roughness?:number,castShadow?:boolean}) {
-  return <mesh userData={{componentId:component}} position={at} castShadow={castShadow} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metalness} roughness={roughness}/></mesh>
+  const geometry=useMemo(()=>kit.metricBox(...size),[size[0],size[1],size[2]]);
+  return <mesh userData={{componentId:component}} position={at} castShadow={castShadow} receiveShadow geometry={geometry} material={finish(color,metalness,roughness)}/>
 }
 /** Box with a shared theme material and UVs in metres. */
 function MBox({at=[0,0,0],size,material,castShadow=true,rotation=[0,0,0]}:{at?:[number,number,number];size:[number,number,number];material:THREE.Material;castShadow?:boolean;rotation?:[number,number,number]}){

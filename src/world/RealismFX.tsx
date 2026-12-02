@@ -25,7 +25,8 @@ export const useRealism=create<{on:boolean;toggle:()=>void}>((set,get)=>({on:ini
  toggle:()=>{const on=!get().on;set({on});try{localStorage.setItem(KEY,on?'1':'0');}catch{/* storage unavailable */}},
 }));
 
-const HDRI='/assets/hdri/interior_1k.hdr';
+// Neutralised copy (scripts/neutralize-hdri.py): warm originals turn stainless steel bronze.
+const HDRI='/assets/hdri/interior_neutral_1k.hdr';
 
 /** Swaps the generic RoomEnvironment for a real interior HDRI while the demo is on. */
 function RealEnvironment(){

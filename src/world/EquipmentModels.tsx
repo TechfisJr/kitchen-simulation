@@ -2,6 +2,8 @@ import {Suspense,useMemo,useRef} from 'react';
 import {useFrame,type ThreeEvent} from '@react-three/fiber';
 import {useGLTF} from '@react-three/drei';
 import * as T from 'three';
+import * as kit from './themeKit';
+import {stainless} from './pbr';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import manifest from '../data/equipment-models.json';
 import {plan,toWorld,toWorldRotation,type PlanItem} from '../data/layout';
@@ -47,8 +49,10 @@ function prepare(scene:T.Group){
  for(const [m,list] of bins){const geo=mergeGeometries(list);list.forEach(g=>g.dispose());if(!geo)continue;const mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);}
  const moving:T.Object3D[]=[];
  root.traverse(o=>{if(/^(hinge_|drawer)/.test(o.name)){o.userData.componentId='door';o.userData.rest=o.position.clone();moving.push(o);}});
- // Steel reads better a touch brighter under the room environment.
- root.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&o.material.metalness>.5)o.material.envMapIntensity=1.25;});
+ // Metal parts: brushed stainless grain in metres (box-projected UVs), keeping each part's tint.
+ root.traverse(o=>{if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial)||o.material.metalness<=.5)return;
+  const src=o.material;kit.metricUV(o.geometry);
+  o.material=stainless('#'+src.color.getHexString(),Math.max(.16,src.roughness));});
  return {root,moving};
 }
 

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {PALETTE,type Palette} from '../data/themes';
+import {pbr} from './pbr';
 
 /* =====================================================================
  * Realistic themes: procedural CanvasTextures (wood grain, woven fabric, natural stone,
@@ -12,6 +13,8 @@ const P=():Palette=>PALETTE!;
 function rng(seed:number){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 function seedOf(s:string){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 /** CSS colour of `hex` scaled by k (k<1 darker, k>1 towards white). */
+/** Hex colour scaled like shade(). */
+export function shadeHex(hex:string,k:number){const c=new T.Color(hex);if(k<=1)c.multiplyScalar(k);else c.lerp(new T.Color('#ffffff'),Math.min(1,k-1));return '#'+c.getHexString();}
 export function shade(hex:string,k:number,alpha=1){const c=new T.Color(hex);if(k<=1)c.multiplyScalar(k);else c.lerp(new T.Color('#ffffff'),Math.min(1,k-1));return `rgba(${Math.round(c.r*255)},${Math.round(c.g*255)},${Math.round(c.b*255)},${alpha})`;}
 
 const textures=new Map<string,T.Texture>();
@@ -153,11 +156,19 @@ export function beadTexture(base:string){return texture('bead'+base,128,64,(x,w,
 /* ---------- materials ---------- */
 const materials=new Map<string,T.MeshStandardMaterial>();
 function cached(key:string,make:()=>T.MeshStandardMaterial){let m=materials.get(key);if(!m){m=make();materials.set(key,m);}return m;}
-export const wood=(color=P().wood,rough=.5)=>cached('wood'+color+rough,()=>new T.MeshStandardMaterial({map:woodTexture(color),roughness:rough,metalness:0}));
-export const fabric=(color:string)=>cached('fabric'+color,()=>new T.MeshStandardMaterial({map:fabricTexture(color),roughness:.92,metalness:0}));
-export const stone=(base=P().stone[0],vein=P().stone[1],rough=.28,period=1.2,tile=0)=>cached(`stone${base}${vein}${rough}${period}${tile}`,()=>new T.MeshStandardMaterial({map:stoneTexture(base,vein,period,tile),roughness:rough,metalness:0}));
-export const brass=()=>cached('brass',()=>new T.MeshStandardMaterial({color:P().brass,metalness:.85,roughness:.32}));
-export const paint=(color:string,rough=.88)=>cached('paint'+color+rough,()=>new T.MeshStandardMaterial({color,roughness:rough,metalness:0}));
+// Photographic PBR finishes (src/world/pbr.ts): grey detail × palette colour, real normal + roughness maps.
+/** Joinery timber: walnut veneer grain under a thin satin lacquer; dark tones use black oak. */
+export const wood=(color=P().wood,rough=.5)=>cached('wood'+color+rough,()=>pbr(color===P().woodDark?'black_oak_veneer':'american_walnut_veneer',{color,roughness:rough,clearcoat:.3,clearcoatRoughness:.3}));
+/** Upholstery: velvet (default, with sheen), linen or wool herringbone. */
+export const fabric=(color:string,weave:'velvet'|'linen'|'wool'='velvet')=>cached('fabric'+color+weave,()=>weave==='velvet'
+ ?pbr('velour_velvet',{color,roughness:.85,sheen:1,sheenColor:shadeHex(color,1.35),sheenRoughness:.45,normalScale:.8})
+ :pbr(weave==='linen'?'rough_linen':'poly_wool_herringbone',{color,roughness:.9,sheen:.4,sheenColor:shadeHex(color,1.2),sheenRoughness:.7}));
+/** Polished natural stone (marble photo set tinted to the palette), honed under a clear coat. */
+export const stone=(base=P().stone[0],_vein=P().stone[1],rough=.28,period=1.2,_tile=0)=>cached(`stone${base}${rough}${period}`,()=>pbr('marble_01',{color:base,roughness:Math.max(.25,rough*1.4),period:period*1.25,clearcoat:.7,clearcoatRoughness:Math.max(.03,rough*.25)}));
+/** Satin-brushed brass. */
+export const brass=()=>cached('brass',()=>pbr('brushed_steel',{color:P().brass,metalness:1,roughness:.26,normalScale:.25,period:.35}));
+/** Painted plaster: limewash relief from a real wall scan, tinted to the paint colour. */
+export const paint=(color:string,rough=.88)=>cached('paint'+color+rough,()=>pbr('beige_wall_001',{color,roughness:rough,normalScale:.4}));
 export const glow=(color=P().lamp,intensity=2)=>cached('glow'+color+intensity,()=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,roughness:.6}));
 export const glass=(color='#dfe8e6',opacity=.32)=>cached('glass'+color+opacity,()=>new T.MeshStandardMaterial({color,transparent:true,opacity,roughness:.06,metalness:.1,depthWrite:false}));
 export const mirror=()=>cached('mirror',()=>new T.MeshStandardMaterial({color:'#cfd8d6',metalness:.95,roughness:.04,side:T.DoubleSide}));
