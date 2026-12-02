@@ -170,7 +170,8 @@ export const brass=()=>cached('brass',()=>pbr('brushed_steel',{color:P().brass,m
 /** Painted plaster: limewash relief from a real wall scan, tinted to the paint colour. */
 export const paint=(color:string,rough=.88)=>cached('paint'+color+rough,()=>pbr('beige_wall_001',{color,roughness:rough,normalScale:.4}));
 export const glow=(color=P().lamp,intensity=2)=>cached('glow'+color+intensity,()=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,roughness:.6}));
-export const glass=(color='#dfe8e6',opacity=.32)=>cached('glass'+color+opacity,()=>new T.MeshStandardMaterial({color,transparent:true,opacity,roughness:.06,metalness:.1,depthWrite:false}));
+// Clear glass: faint body colour, strong environment reflections, a polished clear coat.
+export const glass=(color='#dfe8e6',opacity=.32)=>cached('glass'+color+opacity,()=>new T.MeshPhysicalMaterial({color,transparent:true,opacity:opacity*.7,roughness:.03,metalness:0,ior:1.5,specularIntensity:1,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.6,depthWrite:false,side:T.DoubleSide}));
 export const mirror=()=>cached('mirror',()=>new T.MeshStandardMaterial({color:'#cfd8d6',metalness:.95,roughness:.04,side:T.DoubleSide}));
 export const ceramic=(color:string)=>cached('ceramic'+color,()=>new T.MeshStandardMaterial({color,roughness:.18,metalness:.05}));
 export const chinoiserie=()=>cached('chinoiserie',()=>new T.MeshStandardMaterial({map:chinoiserieTexture(),roughness:.55,metalness:.08}));

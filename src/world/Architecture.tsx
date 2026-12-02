@@ -1,4 +1,5 @@
 import {useContent} from '../content/store';
+import {DiningPendant} from './Pendant';
 import {selectObject} from '../content/selection';
 import {useEffect,useMemo} from 'react';
 import * as T from 'three';
@@ -79,7 +80,7 @@ export function Architecture(){
   {/* Base floor: oak planks across the dining room. */}
   <mesh geometry={floor} rotation={[-Math.PI/2,0,0]} receiveShadow material={floors.oak}/>
   {zoneGeometry.map((z,i)=><mesh key={i} geometry={z.geometry} position={[0,.004+i*.0004,0]} rotation={[-Math.PI/2,0,0]} receiveShadow material={zoneMaterial(z.kind,i)}/>)}
-  {!cut&&plan.items.filter(i=>i.catalogKey==='dining_table_2').filter((_,i)=>i%2===0).map(it=><group key={'light-'+it.id} position={[it.x,2.85,it.y]}>
+  {!cut&&plan.items.filter(i=>i.catalogKey==='dining_table_2').filter((_,i)=>i%2===0).map(it=>REALISTIC?<DiningPendant key={'light-'+it.id} x={it.x} z={it.y} lamp={tone.lamp}/>:<group key={'light-'+it.id} position={[it.x,2.85,it.y]}>
    <mesh position={[0,.18,0]}><cylinderGeometry args={[.008,.008,.36,6]}/><meshStandardMaterial color="#574735"/></mesh>
    <mesh><cylinderGeometry args={[.07,.21,.14,20]}/><meshStandardMaterial color={tone.brass} metalness={.55} roughness={.35}/></mesh>
    <mesh position={[0,-.074,0]}><cylinderGeometry args={[.19,.19,.012,20]}/><meshStandardMaterial color={tone.lamp} emissive={tone.lamp} emissiveIntensity={1.5}/></mesh>

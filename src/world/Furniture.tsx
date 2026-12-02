@@ -16,7 +16,8 @@ import {useWallMode} from './realView';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
 import * as flora from './florals';
-import {pbr} from './pbr';
+import {pbr,stainless} from './pbr';
+import {CEILING_HEIGHT} from '../data/realistic';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
 const palette:Record<string,T.MeshStandardMaterial>={};
@@ -29,6 +30,7 @@ function themed(color:string):T.MeshStandardMaterial|null{
   case '#e6dfcf':case '#efe9dc':return kit.wood(p.wood,.45);
   case '#e7dfca':case '#e2dccf':return kit.stone(); // table & counter tops
   case '#b99a58':return kit.brass();
+  case '#b8c4c1':return stainless('#c9cfce',.24);   // brushed stainless
   case '#3d6253':return kit.fabric(p.fabric);
   case '#2f5145':return kit.fabric(kit.shadeHex(p.fabric,.82));
   case '#d8cbb2':return kit.fabric(p.linen,'linen');
@@ -62,7 +64,9 @@ class Builder{
  parts=new Map<string,T.BufferGeometry[]>();
  add(g:T.BufferGeometry,p:number[],color:string,r:number[]=[0,0,0]){if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(1,1,1)));if(!this.parts.has(color))this.parts.set(color,[]);this.parts.get(color)!.push(g);}
  box(p:number[],s:number[],c:string,r:number[]=[0,0,0]){this.add(new RoundedBoxGeometry(s[0],s[1],s[2],1,Math.min(.012,s[0]/5,s[1]/5,s[2]/5)),p,c,r);}
- cyl(p:number[],top:number,bottom:number,h:number,c:string,r:number[]=[0,0,0]){this.add(new T.CylinderGeometry(top,bottom,h,16),p,c,r);}
+ cyl(p:number[],top:number,bottom:number,h:number,c:string,r:number[]=[0,0,0]){this.add(new T.CylinderGeometry(top,bottom,h,REALISTIC?32:16),p,c,r);}
+ /** Turned part: profile [radius, height] pairs from the axis outward, revolved about local y. */
+ lathe(p:number[],profile:number[][],c:string,segments=48){const g=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),segments);this.add(g,p,c);}
  /** Upholstery: generously rounded edges. */
  soft(p:number[],s:number[],c:string,r:number[]=[0,0,0]){this.add(new RoundedBoxGeometry(s[0],s[1],s[2],3,Math.min(.05,s[0]/3,s[1]/3,s[2]/3)),p,c,r);}
  ball(p:number[],s:number[],c:string,r:number[]=[0,0,0]){const g=new T.SphereGeometry(1,12,8);g.scale(s[0],s[1],s[2]);this.add(g,p,c,r);}
@@ -70,6 +74,27 @@ class Builder{
  finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if(m.map||m.normalMap)kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}return group;}
 }
 const oak='#805939',dark='#233b36',cream='#e7dfca',gold='#b99a58',steel='#b8c4c1';
+/** Porcelain dinner plate: foot ring, well, raised rim (profile runs under the plate, then back over the top). */
+function plate(b:Builder,x:number,y:number,z:number,r=.13){
+ const k=r/.13;b.lathe([x,y,z],[[0,.002],[.07,.002],[.075,0],[.082,0],[.085,.004],[.1,.01],[.126,.019],[.13,.021],[.127,.023],[.1,.014],[.085,.008],[0,.008]].map(([a,h])=>[a*k,h]),'porcelain',40);
+}
+/** Clear tumbler with a thick base. */
+function tumbler(b:Builder,x:number,y:number,z:number,h=.1,r=.032){b.lathe([x,y,z],[[0,0],[r*.92,0],[r,.004],[r*1.06,h],[r*.98,h],[r*.92,.012],[0,.012]],'glass',28);}
+/** Brass table lamp with an opal globe. */
+function tableLamp(b:Builder,x:number,y:number,z:number){
+ b.lathe([x,y,z],[[0,0],[.05,0],[.052,.006],[.046,.012],[.02,.03],[.012,.08],[.014,.1],[.03,.11],[0,.11]],gold,32);
+ b.ball([x,y+.16,z],[.06,.06,.06],'#edf0d4');
+}
+/** Spun-brass dome pendant on a cord from a ceiling canopy; the opal diffuser glows. */
+function pendant(b:Builder,w:number,h:number,drop:number){
+ const R=w*.5;
+ // Outer dome (brass), inner reflector (warm white), glowing diffuser and bulb.
+ b.lathe([0,0,0],[[R,0],[R*1.01,.004],[R*.97,h*.25],[R*.78,h*.62],[R*.42,h*.9],[R*.14,h],[0,h]],gold,64);
+ b.lathe([0,0,0],[[0,h-.006],[R*.13,h-.006],[R*.4,h*.86],[R*.75,h*.58],[R*.93,h*.24],[R*.985,.004]],'#f3ecdc',64);
+ b.cyl([0,.012,0],R*.9,R*.9,.006,'led');b.ball([0,h*.45,0],[.045,.06,.045],'led');
+ b.cyl([0,h+.02,0],.022,.026,.04,gold);b.cyl([0,h+.04+drop/2,0],.004,.004,drop,'#1d1b19');
+ b.cyl([0,h+.04+drop-.012,0],.06,.065,.024,gold);
+}
 export const furnitureTypes=new Set(['sofa_banquette','sofa_lounge','curved_booth','bar_counter','bar_stool','display_island','dining_chair','service_trolley','round_decor_table','dining_table_2','credenza_sideboard','waiter_station','planter_divider','reception_cashier','wc_toilet','wc_lavabo','staircase_fire_exit','elevator_door_bank','vented_shelf_4tier','waste_bin_90l','heating_lamp_ceiling']);
 function plant(b:Builder,x:number,y:number,z:number,scale=1){
  // Tapered ceramic pot, soil, and a fan of flat leaves angled outward (reads as foliage, not a toy cactus).
@@ -217,14 +242,25 @@ function build(it:PlanItem,models:Models){
  if(k==='dining_table_2'&&it.style==='round'){
   // Pedestal table stretched to the drawing size (D1200 x H750); place settings stay procedural.
   const g=instance(models.roundTable,[w/ROUND_TABLE_SIZE[0],h/ROUND_TABLE_SIZE[1],d/ROUND_TABLE_SIZE[2]]);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;b.cyl([Math.cos(a)*w*.34,h+.012,Math.sin(a)*w*.34],.11,.1,.016,'#f7f0dc');}
-  b.cyl([0,h+.06,0],.042,.034,.11,gold);b.ball([0,h+.14,0],[.055,.065,.055],'#edf0d4');
+  if(REALISTIC){for(let i=0;i<6;i++){const a=i*Math.PI/3;plate(b,Math.cos(a)*w*.34,h,Math.sin(a)*w*.34,.115);tumbler(b,Math.cos(a+.32)*w*.3,h,Math.sin(a+.32)*w*.3);}tableLamp(b,0,h,0);}
+  else{for(let i=0;i<6;i++){const a=i*Math.PI/3;b.cyl([Math.cos(a)*w*.34,h+.012,Math.sin(a)*w*.34],.11,.1,.016,'#f7f0dc');}
+  b.cyl([0,h+.06,0],.042,.034,.11,gold);b.ball([0,h+.14,0],[.055,.065,.055],'#edf0d4');}
   g.add(b.finish());return g;
  }
  if(k==='service_trolley'){
+  if(REALISTIC){
+   // Tubular stainless frame, dished shelves with turned-up lips, swivel castors with grey tyres, push handle.
+   const tube=.0125,top=h-.015;
+   for(const x of [-w*.46,w*.46])for(const z of [-d*.42,d*.42]){b.cyl([x,(top+.13)/2,z],tube,tube,top-.13,steel);
+    b.cyl([x,.125,z],.02,.02,.02,steel);b.box([x,.09,z],[.012,.05,.04],steel);b.cyl([x,.05,z],.05,.05,.026,'#3a3d3e',[Math.PI/2,0,0]);b.cyl([x,.05,z],.022,.022,.03,steel,[Math.PI/2,0,0]);}
+   for(const y of [.2,top-.01]){b.box([0,y,0],[w*.94,.012,d*.86],steel);
+    for(const z of [-1,1])b.box([0,y+.025,z*d*.43],[w*.94,.05,.008],steel);for(const x of [-1,1])b.box([x*w*.47,y+.025,0],[.008,.05,d*.86],steel);}
+   for(const z of [-1,1])b.cyl([-w*.5-.04,top+.02,z*d*.36],tube,tube,.09,steel,[0,0,Math.PI/2]);
+   b.cyl([-w*.5-.085,top+.02,0],.014,.014,d*.72+.02,steel,[Math.PI/2,0,0]);
+  }else{
   for(const x of [-w*.44,w*.44])for(const z of [-d*.4,d*.4]){b.box([x,h*.5,z],[.025,h-.12,.025],steel);b.cyl([x,.065,z],.055,.055,.035,dark,[Math.PI/2,0,0]);}
   for(const y of [.19,h-.0125]){b.box([0,y,0],[w,.025,d],steel);for(const z of [-d/2,d/2])b.box([0,y+.035,z],[w,.045,.018],steel);}
-  b.box([-w*.48,h,0],[.025,.025,d],steel);
+  b.box([-w*.48,h,0],[.025,.025,d],steel);}
  }else if(k==='round_decor_table'){
   b.cyl([0,h-.035,0],w/2,w/2,.07,cream);b.cyl([0,h/2,0],.23,.3,h-.08,dark);b.cyl([0,.035,0],.32,.32,.04,gold);
   for(let i=0;i<20;i++){const a=i*Math.PI/10;b.box([Math.cos(a)*.26,h/2,Math.sin(a)*.26],[.018,h*.85,.018],gold);}
@@ -237,11 +273,12 @@ function build(it:PlanItem,models:Models){
   b.box([0,h+.006,0],[w*.33,.012,d*.95],'#b2b09a');
   for(const side of [-1,1]){
    // Chairs have independent identities and colliders.
-   b.cyl([0,h+.018,side*d*.28],.13,.115,.018,'#f7f0dc');b.cyl([0,h+.03,side*d*.28],.09,.09,.008,'#ddd5bd');
+   if(REALISTIC){plate(b,0,h,side*d*.28);plate(b,0,h+.009,side*d*.28,.095);}
+   else{b.cyl([0,h+.018,side*d*.28],.13,.115,.018,'#f7f0dc');b.cyl([0,h+.03,side*d*.28],.09,.09,.008,'#ddd5bd');}
    b.box([w*.24,h+.025,side*d*.28],[.018,.009,.16],steel);b.box([-w*.24,h+.025,side*d*.28],[.018,.009,.16],steel);
-   b.cyl([w*.29,h+.085,side*d*.12],.033,.026,.14,'#aabbb5');
+   if(REALISTIC)tumbler(b,w*.29,h,side*d*.12,.12);else b.cyl([w*.29,h+.085,side*d*.12],.033,.026,.14,'#aabbb5');
   }
-  b.cyl([0,h+.06,0],.042,.034,.11,gold);b.ball([0,h+.14,0],[.055,.065,.055],'#edf0d4');
+  if(REALISTIC)tableLamp(b,0,h,0);else{b.cyl([0,h+.06,0],.042,.034,.11,gold);b.ball([0,h+.14,0],[.055,.065,.055],'#edf0d4');}
  }else if(it.style==='half_round'){halfRoundConsole(b,w,d,h,!REALISTIC);
   if(REALISTIC){const v=FLORAL_VASE();
    // The drawing names the lobby console "Bàn TT đặt bình hoa sen": a lotus vase; the other consoles carry orchids.
@@ -279,7 +316,7 @@ function build(it:PlanItem,models:Models){
   for(let i=0;i<10;i++){const x=-w/2+(i+.5)*w/10;const step=(i+1)*.13;b.box([x,step/2,0],[w/10,step,d*.82],cream);b.box([x,step+.008,d*.36],[w/10,.015,.045],gold);}
   for(const side of [-1,1]){for(let i=0;i<6;i++){const x=-w*.44+i*w*.176;b.box([x,.48+(i+1)*.22,side*d*.43],[.025,.86,.025],dark);}b.box([0,1.21,side*d*.43],[Math.hypot(w,1.3),.045,.045],oak,[0,0,Math.atan2(1.3,w)]);}
  }else if(k==='waste_bin_90l'){b.box([0,h/2,0],[w,h,d],dark);b.box([0,h,0],[w+.025,.05,d+.025],steel);}
- else if(k==='heating_lamp_ceiling'){b.cyl([0,h*.5,0],.06,w*.48,h,gold);b.cyl([0,.01,0],w*.40,w*.40,.015,'#ffe6a6');b.box([0,.45,0],[.012,.7,.012],dark);}
+ else if(k==='heating_lamp_ceiling'){if(REALISTIC)pendant(b,w*1.25,h*1.4,Math.max(.3,CEILING_HEIGHT-(it.elevation??1.9)-h*1.4-.04));else{b.cyl([0,h*.5,0],.06,w*.48,h,gold);b.cyl([0,.01,0],w*.40,w*.40,.015,'#ffe6a6');b.box([0,.45,0],[.012,.7,.012],dark);}}
  return b.finish();
 }
 /** Realistic washroom vanity: floating timber cabinet with drawers, stone top, white block basin,
