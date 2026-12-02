@@ -1,0 +1,4 @@
+Poly Haven (https://polyhaven.com), CC0:
+interior_*.hdr  - interior HDRI (neutralised copy by scripts/neutralize-hdri.py)
+city_day.jpg    - canary_wharf (tonemapped, resized), window view for Indochine
+city_night.jpg  - shanghai_bund (tonemapped, resized), window view for Dark Zen

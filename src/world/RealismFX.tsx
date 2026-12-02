@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {useThree} from '@react-three/fiber';
 import {EffectComposer,N8AO,Bloom,SMAA,ToneMapping,Vignette,BrightnessContrast,HueSaturation} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
-import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
+import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import * as T from 'three';
 import {create} from 'zustand';
 import {useGame} from '../game/store';
@@ -19,7 +19,8 @@ const KEY='solavita.realism';
 const initial=():boolean=>{
  const q=new URLSearchParams(location.search).get('fx');
  if(q==='1'||q==='0')return q==='1';
- try{return localStorage.getItem(KEY)==='1';}catch{return false;}
+ // On by default; the toggle remembers an explicit choice.
+ try{return localStorage.getItem(KEY)!=='0';}catch{return true;}
 };
 export const useRealism=create<{on:boolean;toggle:()=>void}>((set,get)=>({on:initial(),
  toggle:()=>{const on=!get().on;set({on});try{localStorage.setItem(KEY,on?'1':'0');}catch{/* storage unavailable */}},
@@ -36,7 +37,7 @@ function RealEnvironment(){
   const prev={env:scene.environment,intensity:scene.environmentIntensity,rot:scene.environmentRotation.clone(),tone:gl.toneMapping};
   // Post chain does the tone mapping; the renderer must output linear HDR.
   gl.toneMapping=T.NoToneMapping;
-  new RGBELoader().load(HDRI,hdr=>{
+  new HDRLoader().load(HDRI,hdr=>{
    if(disposed){hdr.dispose();return;}
    const pmrem=new T.PMREMGenerator(gl);tex=pmrem.fromEquirectangular(hdr).texture;hdr.dispose();pmrem.dispose();
    scene.environment=tex;scene.environmentIntensity=(PALETTE?PALETTE.light.env:.55)*1.25;scene.environmentRotation.set(0,Math.PI*.35,0);
