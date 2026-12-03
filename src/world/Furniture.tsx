@@ -52,6 +52,11 @@ function special(color:string):T.MeshStandardMaterial|null{
  if(color.startsWith('sk:'))return photo.vaseSkin(color.slice(3) as photo.SkinId);
  if(color.startsWith('ds:'))return new T.MeshStandardMaterial({color:color.slice(3),side:T.DoubleSide,roughness:.62});
  // Glaze: glossy clear coat over a slightly satin body, like fired porcelain.
+ // Bottle glass ("bt:") and the drink inside ("lq:"): transmissive, tinted by absorption like real glass.
+ if(color.startsWith('bt:')){const c=new T.Color(color.slice(3));const clear=c.getHSL({h:0,s:0,l:0}).l>.85;
+  return new T.MeshPhysicalMaterial({color:clear?'#ffffff':c.clone().lerp(new T.Color('#ffffff'),.12),transmission:clear?1:.9,roughness:.03,thickness:.01,ior:1.5,
+  attenuationColor:clear?new T.Color('#ffffff'):c,attenuationDistance:clear?Infinity:.035,specularIntensity:1,clearcoat:.6,clearcoatRoughness:.02,envMapIntensity:1.8});}
+ if(color.startsWith('lq:')){const c=new T.Color(color.slice(3));return new T.MeshPhysicalMaterial({color:c.clone().lerp(new T.Color('#ffffff'),.15),transmission:.35,roughness:.08,thickness:.04,ior:1.36,attenuationColor:c,attenuationDistance:.08,emissive:c,emissiveIntensity:.12});}
  if(color.startsWith('gl:')){const c=color.slice(3);return new T.MeshPhysicalMaterial({color:c==='accent'?PALETTE?.accent??'#2d4260':c,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.04});}
  return null;
 }
@@ -211,6 +216,36 @@ function curvedBooth(b:Builder,it:PlanItem){
   b.box(at(R-D/2,.2),[len*1.04,.16,D],linen2,[0,phi,0]);b.box(at(R-D/2-.02,.38),[len*1.02,.12,D-.12],linen,[0,phi,0]);
   b.box(at(R-.08,.62),[len*1.04,.5,.14],linen2,[0,phi,0]);b.box(at(R-.02,.48),[len*1.06,.96,.05],oak,[0,phi,0]);}
 }
+type BottleKind='bordeaux'|'burgundy'|'champagne'|'whisky'|'cognac'|'gin'|'liqueur';
+/** Outline, glass tint, drink, label and closure for each bottle style (profiles in metres, foot to lip). */
+const BOTTLES:Record<BottleKind,{pr:number[][];glass:string;drink?:string;fill:number;label:[string,number,number,string];cap:'foil'|'cork'|'screw';capColor:string}>={
+ bordeaux:{pr:[[0,0],[.031,0],[.036,.004],[.037,.012],[.037,.2],[.035,.214],[.026,.23],[.016,.248],[.0138,.262],[.0138,.3],[.0158,.302],[.0158,.31],[0,.31]],glass:'#2e5a2e',drink:'#4a0d18',fill:.24,label:['#efe6cf',.06,.11,gold],cap:'foil',capColor:'#6b1420'},
+ burgundy:{pr:[[0,0],[.034,0],[.039,.005],[.04,.012],[.04,.15],[.037,.185],[.027,.222],[.017,.252],[.0145,.268],[.0145,.3],[.0162,.302],[.0162,.31],[0,.31]],glass:'#6a4a18',drink:'#3a0a12',fill:.22,label:['#e9dcc0',.055,.105,'#6b1420'],cap:'foil',capColor:gold},
+ champagne:{pr:[[0,0],[.038,0],[.043,.006],[.044,.014],[.044,.145],[.04,.18],[.028,.22],[.018,.25],[.0155,.27],[.0155,.29],[.018,.292],[.016,.296],[.0165,.31],[0,.31]],glass:'#1f3d24',drink:'#c9b25a',fill:.2,label:['#f2ead2',.05,.08,gold],cap:'foil',capColor:'#b99a58'},
+ whisky:{pr:[[0,0],[.033,0],[.037,.004],[.038,.01],[.038,.17],[.035,.186],[.024,.198],[.0165,.205],[.0165,.232],[0,.232]],glass:'#f3f6f2',drink:'#a8601c',fill:.165,label:['#1e1c1a',.05,.095,gold],cap:'cork',capColor:'#3a2a1e'},
+ cognac:{pr:[[0,0],[.03,0],[.04,.008],[.05,.04],[.054,.08],[.05,.12],[.038,.15],[.022,.168],[.016,.18],[.016,.215],[0,.215]],glass:'#f3f6f2',drink:'#7a3410',fill:.13,label:['#efe6cf',.05,.06,gold],cap:'cork',capColor:gold},
+ gin:{pr:[[0,0],[.035,0],[.039,.004],[.04,.01],[.04,.19],[.036,.206],[.022,.216],[.0165,.22],[.0165,.245],[0,.245]],glass:'#e2efe9',fill:0,label:['#2f5a6e',.045,.12,'#e8dfc8'],cap:'screw',capColor:'#1d1b19'},
+ liqueur:{pr:[[0,0],[.028,0],[.04,.012],[.05,.05],[.052,.085],[.046,.12],[.03,.15],[.016,.168],[.0135,.2],[.0155,.202],[.0155,.21],[0,.21]],glass:'#c98a3a',drink:'#7a3a0c',fill:.12,label:[gold,.05,.05,'#1d1b19'],cap:'screw',capColor:gold},
+};
+/** A real bottle: turned tinted glass, the drink to its fill line, a paper label with a printed band, and a foil capsule, cork or screw cap. */
+function bottle(b:Builder,x:number,y:number,z:number,kind:BottleKind){
+ const s=BOTTLES[kind],top=s.pr[s.pr.length-1][1],rAt=(hh:number)=>{for(let i=1;i<s.pr.length;i++){const [r0,h0]=s.pr[i-1],[r1,h1]=s.pr[i];if(hh>=h0&&hh<=h1&&h1>h0)return r0+(r1-r0)*(hh-h0)/(h1-h0);}return s.pr[1][0];};
+ b.lathe([x,y,z],s.pr,'bt:'+s.glass,40);
+ if(s.drink&&s.fill)b.lathe([x,y+.004,z],[[0,0],...s.pr.filter(([,hh])=>hh>.004&&hh<s.fill).map(([r,hh])=>[r-.0035,hh-.004]),[rAt(s.fill)-.0035,s.fill-.004],[0,s.fill-.004]],'lq:'+s.drink,32);
+ // Label: an arc of paper facing the guest side (+z), with a thin printed band and a neck collar.
+ const [paper,l0,lh,ink]=s.label,r=rAt(l0+lh/2)+.0012,arc=2.2;
+ b.add2(new T.CylinderGeometry(r,r,lh,24,1,true,-arc/2,arc),[x,y+l0+lh/2,z],'ds:'+paper);
+ b.add2(new T.CylinderGeometry(r+.0004,r+.0004,lh*.12,24,1,true,-arc/2+.12,arc-.24),[x,y+l0+lh*.3,z],'ds:'+ink);
+ const nk=top-.06;if(kind!=='whisky'&&kind!=='gin'){const rn=rAt(nk)+.001;b.add2(new T.CylinderGeometry(rn,rn,.014,20,1,true,-1,2),[x,y+nk,z],'ds:'+paper);}
+ const rl=rAt(top-.005)+.0012;
+ if(s.cap==='foil')b.lathe([x,y+top-.055,z],[[rl-.0012,0],[rl,.002],[rl,.052],[rl-.002,.056],[0,.057]],s.capColor,24);
+ else if(s.cap==='cork'){b.cyl([x,y+top+.012,z],rl+.006,rl+.006,.024,s.capColor);b.cyl([x,y+top+.0255,z],rl+.003,rl+.006,.004,s.capColor);}
+ else b.lathe([x,y+top-.018,z],[[rl,0],[rl+.001,.003],[rl+.001,.02],[rl-.002,.023],[0,.023]],s.capColor,24);
+}
+/** Bordeaux wine glass: foot, drawn stem and a tulip bowl (open, double-sided glass). */
+function wineGlass(b:Builder,x:number,y:number,z:number){
+ b.lathe([x,y,z],[[0,.002],[.036,0],[.037,.002],[.008,.006],[.0035,.014],[.0032,.1],[.006,.108],[.02,.116],[.036,.14],[.042,.17],[.039,.2],[.034,.222]],'glass',32);
+}
 /** Realistic bar: veined stone top, walnut slats with brass bands, LED under the lip, real bar ware. */
 function barCounterReal(b:Builder,w:number,d:number,h:number){
  b.box([0,h-.03,.015],[w+.04,.06,d+.03],stone);b.box([0,(h-.06)/2+.06,0],[w-.06,h-.17,d-.12],dark);b.box([0,.05,0],[w-.12,.1,d-.22],dark);
@@ -220,13 +255,14 @@ function barCounterReal(b:Builder,w:number,d:number,h:number){
  b.box([0,h-.072,d/2-.035],[w-.16,.012,.02],'led');
  b.cyl([0,.22,d/2+.08],.022,.022,w-.2,gold,[0,0,Math.PI/2]);for(const x of [-w*.4,0,w*.4])b.box([x,.16,d/2+.04],[.03,.12,.08],gold);
  b.box([0,.9,-d/2+.2],[w-.12,.03,.32],steel);
- // Bottles (body, shoulder, neck, cap), tumblers, stemware, shaker, bar mat.
- const tints=['#7a4a22','#4a6b3a','#cfd8d0','#5b2a2a','#a8783a','#2f4a3a','#d8c49a'];
- tints.forEach((t,i)=>{const x=-w*.38+i*.085,z=-d*.28,hgt=i%3===2?.24:.2;b.cyl([x,h+hgt/2,z],.034,.034,hgt,t);b.ball([x,h+hgt,z],[.034,.025,.034],t);b.cyl([x,h+hgt+.05,z],.011,.013,.08,t);b.cyl([x,h+hgt+.095,z],.013,.013,.016,gold);});
- b.box([w*.08,h+.006,-d*.12],[.42,.012,.16],'#2a2724');
- for(let i=0;i<4;i++){const x=w*.08-.15+i*.1;b.cyl([x,h+.05,-d*.12],.032,.028,.09,'glass');}
- for(let i=0;i<3;i++){const x=w*.3+i*.09,z=-d*.2;b.cyl([x,h+.004,z],.032,.032,.008,'glass');b.cyl([x,h+.07,z],.004,.004,.13,'glass');b.ball([x,h+.17,z],[.04,.05,.04],'glass');}
- b.cyl([w*.42,h+.1,-d*.05],.04,.036,.2,steel);b.cyl([w*.42,h+.215,-d*.05],.03,.04,.04,steel);
+ // Back-bar row of bottles, a bar mat of rocks glasses, wine stems and a Boston shaker.
+ const kinds:BottleKind[]=['bordeaux','whisky','gin','burgundy','liqueur','champagne','cognac'];
+ kinds.forEach((k,i)=>bottle(b,-w*.4+i*.1,h,-d*.28+(i%2)*.025,k));
+ b.box([w*.08,h+.006,-d*.12],[.44,.012,.16],'#2a2724');for(let i=0;i<4;i++)for(let j=0;j<12;j++)b.box([w*.08-.2+j*.036,h+.0135,-d*.12-.06+i*.04],[.03,.003,.03],'#1d1b19');
+ for(let i=0;i<4;i++)tumbler(b,w*.08-.15+i*.1,h+.0145,-d*.12,.085,.036);
+ for(let i=0;i<3;i++)wineGlass(b,w*.3+i*.09,h,-d*.2);
+ b.lathe([w*.42,h,-d*.05],[[0,0],[.036,0],[.038,.004],[.042,.16],[.044,.165],[.04,.17],[0,.17]],steel,40);
+ b.lathe([w*.42,h+.16,-d*.05],[[0,0],[.047,0],[.047,.01],[.045,.06],[.03,.075],[.02,.09],[.022,.1],[0,.1]],steel,40);
 }
 function barCounter(b:Builder,w:number,d:number,h:number){
  // Guest side faces local +z: oak slatted front, brass foot rail, rounded stone top; staff side has a lower work shelf.

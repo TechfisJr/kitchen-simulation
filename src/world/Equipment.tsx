@@ -65,6 +65,8 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    <MBox at={[0,base/2,0]} size={[W+.02,base,D+.02]} material={kit.wood()}/>
    <MBox at={[0,base,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/>
    {h>base+.05&&<MBox at={[0,(base+.02+h-(real?.16:0))/2,0]} size={[W,h-(real?.16:0)-base-.02,D]} material={kit.chinoiserie()}/>}
+   {/* Walnut corner stiles frame each silk face like the panelled columns in the heritage suite. */}
+   {h>base+.05&&[[-1,-1],[-1,1],[1,-1],[1,1]].map(([sx,sz])=><MBox key={`st${sx}${sz}`} at={[sx*(W/2-.012),(base+h-(real?.13:0))/2,sz*(D/2-.012)]} size={[.055,h-(real?.13:0)-base,.055]} material={kit.wood()}/>)}
    {real&&<><MBox at={[0,h-.13,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/><MBox at={[0,h-.052,0]} size={[W+.07,.11,D+.07]} material={kit.paint(p.cornice,.55)} castShadow={false}/></>}</>;
   const sconce=h>2.3;
   return <>
