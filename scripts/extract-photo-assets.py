@@ -1,0 +1,145 @@
+"""Extract real finishes from the theme reference photos (assets/sample_assets/...).
+
+Each asset is cut from a photo with a perspective (homography) rectification, evened
+out for lighting, and written to public/assets/photo/:
+  royal_carpet      navy botanical Axminster carpet with gold vines, flowers and birds
+                    (03 Royal Indochine Gold, bedroom 01); tiles both ways; + nor.jpg
+  pine_gold         gold-leaf pine mural behind the King bed (03, bedroom 01)
+  pine_ink          ink-wash pine mural (01 Dark Oriental Zen, King bedroom 03)
+  portoro           black marble with gold and white veining (01, suite bathroom 03); tiles
+  grasscloth        cream woven grasscloth wall panel (03, bedroom 01); tiles; + nor.jpg
+manifest.json records each asset's real size in metres (period of one tile).
+
+Run: python scripts/extract-photo-assets.py
+"""
+import json
+import os
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(__file__)
+SRC = os.path.join(HERE, '..', 'assets', 'sample_assets', 'WhatsApp Unknown 2026-12-01 at 12.47.26 PM')
+OUT = os.path.join(HERE, '..', 'public', 'assets', 'photo')
+
+
+def load(rel):
+    im = cv2.imread(os.path.join(SRC, rel), cv2.IMREAD_COLOR)
+    if im is None:
+        raise FileNotFoundError(rel)
+    return im.astype(np.float32) / 255
+
+
+def warp(im, quad, size):
+    """Map quad (TL, TR, BR, BL image points) onto a size=(w, h) rectangle."""
+    w, h = size
+    M = cv2.getPerspectiveTransform(np.float32(quad), np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
+    return cv2.warpPerspective(im, M, (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+
+
+def flatten(im, sigma):
+    """Remove large-scale light falloff: divide by blurred luminance, keep the mean."""
+    lum = im.mean(2)
+    low = cv2.GaussianBlur(lum, (0, 0), sigma)
+    return np.clip(im / np.maximum(low, 1e-3)[..., None] * lum.mean(), 0, 1)
+
+
+def seamless(im, band=0.18):
+    """Make a tile repeat: near each edge, cross-fade into the copy rolled by half,
+    whose content is continuous across the original border."""
+    h, w = im.shape[:2]
+    out = im.copy()
+    for axis, n in ((1, w), (0, h)):
+        rolled = np.roll(out, n // 2, axis=axis)
+        t = np.abs(np.arange(n) / (n - 1) - 0.5) * 2           # 0 at centre, 1 at edges
+        m = np.clip((t - (1 - 2 * band)) / (2 * band), 0, 1)
+        m = m * m * (3 - 2 * m)
+        m = m[None, :, None] if axis == 1 else m[:, None, None]
+        out = out * (1 - m) + rolled * m
+    return out
+
+
+def sharpen(im, amount=0.6, sigma=1.2):
+    return np.clip(im + (im - cv2.GaussianBlur(im, (0, 0), sigma)) * amount, 0, 1)
+
+
+def normal_from(im, strength):
+    """Tangent-space normal map (OpenGL) from luminance treated as height."""
+    hgt = cv2.GaussianBlur(im.mean(2).astype(np.float32), (0, 0), 1.0)
+    # Central differences with wrap-around, so the normal map tiles like the colour map.
+    gx = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) * 2
+    gy = (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) * 2
+    n = np.dstack([-gx * strength, gy * strength, np.ones_like(hgt)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    rgb = (n * 0.5 + 0.5)[..., ::-1]                         # to BGR for cv2
+    return rgb
+
+
+def save(name, im, quality=90):
+    os.makedirs(os.path.join(OUT, name.split('/')[0]), exist_ok=True)
+    cv2.imwrite(os.path.join(OUT, name), np.clip(im * 255 + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, quality])
+
+
+def main():
+    manifest = {}
+    royal = '03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bedroom/royal_king_bedroom_01.jpeg'
+
+    # Carpet: floor strip in front of the bed, rectified (top edge is farther, so it spreads wider).
+    im = load(royal)
+    W, H, k = 1336, 620, 0.22
+    M = cv2.getPerspectiveTransform(np.float32([[0, 1245], [1336, 1245], [1336, 1600], [0, 1600]]),
+                                    np.float32([[-k * W, 0], [(1 + k) * W, 0], [W, H], [0, H]]))
+    rect = cv2.warpPerspective(im, M, (W, H), flags=cv2.INTER_LANCZOS4)[232:612, 0:1300]
+    rect = flatten(rect, 90)
+    tile = seamless(rect, 0.12)
+    tile = sharpen(cv2.resize(tile, (2048, 600), interpolation=cv2.INTER_LANCZOS4), 0.5)
+    save('royal_carpet/diff.jpg', tile)
+    save('royal_carpet/nor.jpg', normal_from(tile, 6))
+    manifest['royal_carpet'] = {'size': [1.3, 0.38], 'maps': ['diff', 'nor']}
+
+    # Gold-leaf pine mural (the headboard crest hides its lower edge, so stop just above it).
+    pine = warp(im, [[379, 546], [758, 598], [758, 742], [379, 740]], (400, 190))
+    pine = sharpen(cv2.resize(pine, (1680, 800), interpolation=cv2.INTER_LANCZOS4), 0.7, 2)
+    save('pine_gold/diff.jpg', pine, 92)
+    manifest['pine_gold'] = {'size': [2.1, 1.0], 'maps': ['diff']}
+
+    # Grasscloth: wall panel above the bedside lamp.
+    gc = warp(im, [[112, 522], [338, 522], [338, 862], [112, 862]], (226, 340))
+    gc = seamless(flatten(gc, 40), 0.08)
+    gc = cv2.resize(gc, (512, 768), interpolation=cv2.INTER_LANCZOS4)
+    save('grasscloth/diff.jpg', gc)
+    save('grasscloth/nor.jpg', normal_from(gc, 10))
+    manifest['grasscloth'] = {'size': [0.6, 0.9], 'maps': ['diff', 'nor']}
+
+    # Ink-wash pine mural (Zen King bedroom); right side recedes, so its height is smaller.
+    zen = load('01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_03.jpeg')
+    ink = warp(zen, [[206, 533], [984, 572], [984, 838], [206, 848]], (2400, 900))
+    ink = sharpen(flatten(ink, 300), 0.4, 2)
+    save('pine_ink/diff.jpg', ink, 92)
+    manifest['pine_ink'] = {'size': [2.67, 1.0], 'maps': ['diff']}
+
+    # Portoro marble: left shower wall (receding to the right, so stretch it out).
+    bath = load('01_Theme_Dark_Oriental_Zen/01_Corner_Suite/Bathroom/dark_suite_bathroom_03.jpeg')
+    mb = warp(bath, [[0, 300], [330, 330], [330, 1180], [0, 1200]], (600, 900))
+    mb = seamless(flatten(mb, 120), 0.1)
+    mb = sharpen(cv2.resize(mb, (1024, 1536), interpolation=cv2.INTER_LANCZOS4), 0.4)
+    save('portoro/diff.jpg', mb)
+    manifest['portoro'] = {'size': [0.8, 1.2], 'maps': ['diff']}
+
+    # Mean linear albedo of each colour map: the runtime can retint a finish to an exact colour.
+    for name, e in manifest.items():
+        a = cv2.imread(os.path.join(OUT, name, 'diff.jpg'))[..., ::-1].astype(np.float32) / 255
+        lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+        e['mean'] = [round(float(v), 4) for v in lin.reshape(-1, 3).mean(0)]
+    # The runtime imports the manifest as a module (public/ files cannot be imported).
+    for path in (os.path.join(OUT, 'manifest.json'), os.path.join(HERE, '..', 'src', 'data', 'photoManifest.json')):
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(manifest, fh, indent=1)
+    with open(os.path.join(OUT, 'SOURCES.txt'), 'w', encoding='utf-8') as fh:
+        fh.write('Cut and rectified from the project theme reference photos in assets/sample_assets/ '
+                 'by scripts/extract-photo-assets.py.\n')
+    print('ok', list(manifest))
+
+
+if __name__ == '__main__':
+    main()

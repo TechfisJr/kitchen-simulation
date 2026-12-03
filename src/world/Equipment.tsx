@@ -14,6 +14,7 @@ import { useGame } from '../game/store';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
 import {stainless} from './pbr';
+import {grasscloth} from './photo';
 import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
 
@@ -44,7 +45,8 @@ const WC_WALLS=new Set(['w_33','w_34','w_35','w_36','w_37','w_38','w_39','w_43']
 /** Realistic wall: theme paint (or washroom stone), timber skirting, crown cornice at full height. */
 function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
   const p=PALETTE!,wc=WC_WALLS.has(it.id);
-  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):kit.paint(p.wall);
+  // Indochine dining walls: woven grasscloth (Royal Indochine Gold photos); Zen keeps fine plaster.
+  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):p.column==='chinoiserie'?grasscloth(p.wall):kit.paint(p.wall);
   return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
    {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall. */}
@@ -226,7 +228,7 @@ function Wall({it}:{it:PlanItem}){
 /** Realistic floor: wall closing the opening above a door head up to the ceiling. */
 function Lintel({it}:{it:PlanItem}){
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1,h=CEILING_HEIGHT-DOOR_HEAD-.03;
-  if(PALETTE&&!kitchen)return <><MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={kit.paint(PALETTE.wall)}/>
+  if(PALETTE&&!kitchen)return <><MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={PALETTE.column==='chinoiserie'?grasscloth(PALETTE.wall):kit.paint(PALETTE.wall)}/>
    <MBox at={[0,DOOR_HEAD+.05,0]} size={[it.w+.11,.04,.19]} material={kit.wood()} castShadow={false}/>
    <MBox at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} material={kit.paint(PALETTE.cornice,.55)} castShadow={false}/></>;
   return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>

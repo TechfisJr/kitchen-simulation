@@ -1,0 +1,51 @@
+import * as T from 'three';
+import manifest from '../data/photoManifest.json';
+
+/* =====================================================================
+ * Finishes cut from the theme reference photos (scripts/extract-photo-assets.py):
+ * the Royal Indochine navy-and-gold botanical carpet, the gold-leaf and ink-wash
+ * pine murals, grasscloth and Portoro black-gold marble.
+ * Geometry UVs are in metres (themeKit.metricUV) unless a caller sets its own repeat.
+ * ===================================================================== */
+
+type Entry={size:number[];maps:string[];mean:number[]};
+const SETS=manifest as Record<string,Entry>;
+export type PhotoId=keyof typeof manifest;
+export const photoSize=(id:PhotoId)=>SETS[id].size as [number,number];
+
+const loader=new T.TextureLoader();
+const cache=new Map<string,T.Texture>();
+/** A photo map; `repeat` overrides the metric repeat (e.g. a painting stretched once over a plane). */
+export function photoMap(id:PhotoId,map:'diff'|'nor'='diff',repeat?:[number,number]){
+ const s=SETS[id].size,r=repeat??[1/s[0],1/s[1]],key=`${id}/${map}/${r.join('x')}`;
+ let t=cache.get(key);
+ if(!t){
+  t=loader.load(`/assets/photo/${id}/${map}.jpg`);
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(r[0],r[1]);t.anisotropy=8;
+  if(map==='diff')t.colorSpace=T.SRGBColorSpace;
+  cache.set(key,t);
+ }
+ return t;
+}
+
+const materials=new Map<string,T.MeshPhysicalMaterial>();
+function cached(key:string,make:()=>T.MeshPhysicalMaterial){let m=materials.get(key);if(!m){m=make();materials.set(key,m);}return m;}
+
+/** Hand-tufted carpet: deep matt pile, the pattern raised by the normal map. */
+export const carpet=(repeat?:[number,number])=>cached('carpet'+repeat,()=>new T.MeshPhysicalMaterial({
+ map:photoMap('royal_carpet','diff',repeat),normalMap:photoMap('royal_carpet','nor',repeat),normalScale:new T.Vector2(.8,.8),
+ roughness:.95,sheen:.6,sheenColor:new T.Color('#3a4266'),sheenRoughness:.8,polygonOffset:true,polygonOffsetFactor:-8}));
+
+/** Polished Portoro marble (black with gold and white veins). */
+export const portoro=()=>cached('portoro',()=>new T.MeshPhysicalMaterial({map:photoMap('portoro'),color:new T.Color(1.7,1.7,1.7),roughness:.14,clearcoat:1,clearcoatRoughness:.03}));
+
+/** Woven grasscloth, retinted to `color` on average so each wall keeps its palette tone. */
+export const grasscloth=(color:string)=>cached('grass'+color,()=>{
+ const m=SETS.grasscloth.mean,c=new T.Color(color);
+ return new T.MeshPhysicalMaterial({map:photoMap('grasscloth'),normalMap:photoMap('grasscloth','nor'),normalScale:new T.Vector2(.5,.5),
+  color:new T.Color(c.r/m[0],c.g/m[1],c.b/m[2]),roughness:.85,sheen:.35,sheenColor:new T.Color(color),sheenRoughness:.6});
+});
+
+/** A mural photo stretched once over its frame. */
+export const mural=(id:'pine_gold'|'pine_ink')=>cached('mural'+id,()=>new T.MeshPhysicalMaterial({map:photoMap(id,'diff',[1,1]),roughness:id==='pine_gold'?.45:.85,metalness:0,clearcoat:id==='pine_gold'?.25:0}));
+export const muralAspect=(id:'pine_gold'|'pine_ink')=>SETS[id].size[0]/SETS[id].size[1];

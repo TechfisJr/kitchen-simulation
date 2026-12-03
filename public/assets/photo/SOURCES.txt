@@ -1,0 +1,1 @@
+Cut and rectified from the project theme reference photos in assets/sample_assets/ by scripts/extract-photo-assets.py.

@@ -1,4 +1,5 @@
 import {useContent} from '../content/store';
+import {grasscloth} from './photo';
 import {DiningPendant} from './Pendant';
 import {selectObject} from '../content/selection';
 import {useEffect,useMemo} from 'react';
@@ -62,7 +63,8 @@ export function Architecture(){
  } as Record<FloorKind,T.MeshPhysicalMaterial>;},[]);
  // Zones sit a hair above the base floor; offset each so they never z-fight.
  const zoneMaterial=(kind:FloorKind,i:number)=>{const m=floors[kind].clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-i;return m;};
- const plaster=useMemo(()=>({wall:kit.paint(PALETTE?.wall??'#efe8da',.88),ceiling:pbr('beige_wall_001',{color:PALETTE?.ceiling??'#ece6d8',roughness:.95,normalScale:.3,side:T.DoubleSide})}),[]);
+ // Indochine walls: woven grasscloth (from the Royal Indochine Gold photos); Zen keeps fine plaster.
+ const plaster=useMemo(()=>({wall:PALETTE?.column==='chinoiserie'?grasscloth(PALETTE.wall):kit.paint(PALETTE?.wall??'#efe8da',.88),ceiling:pbr('beige_wall_001',{color:PALETTE?.ceiling??'#ece6d8',roughness:.95,normalScale:.3,side:T.DoubleSide})}),[]);
  const tone=PALETTE?{wall:PALETTE.wall,cornice:PALETTE.cornice,corniceLow:kit.shade(PALETTE.cornice,.8),ceiling:PALETTE.ceiling,skirting:PALETTE.woodDark,brass:PALETTE.brass,lamp:PALETTE.lamp}
   :{wall:'#efe8da',cornice:'#f3ede0',corniceLow:'#e6dcc8',ceiling:'#ece6d8',skirting:'#4a4136',brass:'#a48752',lamp:'#ffe1a1'};
  const zoneGeometry=useMemo(()=>ZONES.map(z=>({kind:z.kind,geometry:metricGeometry(rectShape(z.rect))})),[]);

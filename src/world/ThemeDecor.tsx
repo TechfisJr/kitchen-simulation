@@ -4,6 +4,7 @@ import {plan,type PlanItem} from '../data/layout';
 import {PALETTE,type Palette} from '../data/themes';
 import {CEILING_HEIGHT} from '../data/realistic';
 import * as kit from './themeKit';
+import * as photo from './photo';
 import {useWallMode,useCeiling} from './realView';
 
 /* =====================================================================
@@ -22,8 +23,10 @@ function Painting({wall,p}:{wall:PlanItem;p:Palette}){
  // South face of the wall behind the bar, above the banquette back. The drawing labels the frame on
  // the west run of the wall (x ≈ 6.5 m), clear of the pier col_p22_door (x 7.35–7.95).
  const pier=item('col_p22_door'),left=wall.x-wall.w/2,right=pier?pier.x-pier.w/2:wall.x+wall.w/2;
- const W=Math.min(2.6,right-left-.25),H=W/1.5,y=1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
- const art=useMemo(()=>new T.MeshStandardMaterial({map:kit.paintingTexture(p.painting),roughness:.85}),[p.painting]);
+ // Murals cut from the theme photos: Indochine the gold-leaf pine (Royal Indochine Gold), Zen the ink-wash pines.
+ const id=p.painting==='teal-botanical'?'pine_gold':'pine_ink';
+ const W=Math.min(2.6,right-left-.25),H=W/photo.muralAspect(id),y=1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
+ const art=photo.mural(id);
  const frame=p.painting==='teal-botanical'?kit.wood():kit.wood(p.woodDark,.6);
  return <group position={[wall.x,0,wall.y]} rotation={[0,-wall.rot*Math.PI/180,0]}><group position={[cx,0,0]}>
   <mesh position={[0,y,face+.03]} geometry={kit.metricBox(W+.14,H+.14,.05)} material={frame} castShadow/>
@@ -61,10 +64,42 @@ function Medallion({at,radius}:{at:[number,number];radius:number}){
  return <mesh position={[at[0],.012,at[1]]} rotation={[-Math.PI/2,0,0]} material={m} receiveShadow raycast={()=>null}><circleGeometry args={[radius,64]}/></mesh>;
 }
 
-function Rug({at,size,rot=0,round=false}:{at:[number,number];size:[number,number];rot?:number;round?:boolean}){
+function Rug({at,size,rot=0,round=false,p}:{at:[number,number];size:[number,number];rot?:number;round?:boolean;p:Palette}){
  const m=useMemo(()=>new T.MeshStandardMaterial({map:kit.rugTexture(round),roughness:.95,polygonOffset:true,polygonOffsetFactor:-8}),[round]);
+ if(p.column==='chinoiserie')return <RoyalCarpet at={at} size={size} rot={rot} round={round}/>;
  return <group position={[at[0],0,at[1]]} rotation={[0,rot,0]}>
   <mesh position={[0,.014,0]} rotation={[-Math.PI/2,0,0]} material={m} receiveShadow raycast={()=>null}>{round?<circleGeometry args={[size[0]/2,72]}/>:<planeGeometry args={size}/>}</mesh>
+ </group>;
+}
+
+/** Indochine: the Royal Indochine Gold carpet (photo), a deep navy pile with gold vines, blossoms and birds,
+ * finished like a hand-tufted rug: raised pile, a navy binding with a gold guard line, and a soft bevelled edge. */
+const NAVY='#262a3d',GOLD='#b8995e';
+function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number];rot:number;round:boolean}){
+ const [w,d]=size,band=.14,line=.022,pile=.016;
+ const parts=useMemo(()=>{
+  const per=photo.photoSize('royal_carpet');
+  const field=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]]);
+  const binding=new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8});
+  const guard=new T.MeshPhysicalMaterial({color:GOLD,roughness:.8,sheen:.6,sheenColor:new T.Color('#f2d9a0'),sheenRoughness:.6});
+  if(round){
+   const r=w/2,fieldGeo=new T.CircleGeometry(r-band,96);
+   return {field,binding,guard,fieldGeo,edge:new T.CylinderGeometry(r,r+.006,pile,96,1,true),border:new T.RingGeometry(r-band,r,96),guardGeo:new T.RingGeometry(r-band-line*.5,r-band+line*.5,96),inner:new T.RingGeometry(r-.045-line*.3,r-.045+line*.3,96)};
+  }
+  const frame=(o:number,i:number)=>{const S=new T.Shape();S.moveTo(-w/2+o,-d/2+o);S.lineTo(w/2-o,-d/2+o);S.lineTo(w/2-o,d/2-o);S.lineTo(-w/2+o,d/2-o);S.closePath();const H=new T.Path();H.moveTo(-w/2+i,-d/2+i);H.lineTo(-w/2+i,d/2-i);H.lineTo(w/2-i,d/2-i);H.lineTo(w/2-i,-d/2+i);H.closePath();S.holes.push(H);return new T.ShapeGeometry(S);};
+  return {field,binding,guard,fieldGeo:new T.PlaneGeometry(w-2*band,d-2*band),edge:null as T.BufferGeometry|null,border:frame(0,band),guardGeo:frame(band-line*.5,band+line*.5),inner:frame(.045-line*.3,.045+line*.3)};
+ },[w,d,round]);
+ const flat:[number,number,number]=[-Math.PI/2,0,0];
+ return <group position={[at[0],0,at[1]]} rotation={[0,rot,0]}>
+  <group position={[0,pile,0]} rotation={flat}>
+   <mesh geometry={parts.fieldGeo} material={parts.field} receiveShadow raycast={()=>null}/>
+   <mesh geometry={parts.border} material={parts.binding} receiveShadow raycast={()=>null}/>
+   <mesh geometry={parts.guardGeo} material={parts.guard} position={[0,0,.001]} raycast={()=>null}/>
+   <mesh geometry={parts.inner} material={parts.guard} position={[0,0,.001]} raycast={()=>null}/>
+  </group>
+  {/* Pile thickness: a dark rolled edge so the rug sits on the floor rather than painted on it. */}
+  {round?<mesh geometry={parts.edge!} material={parts.binding} position={[0,pile/2,0]} raycast={()=>null}/>
+   :<mesh position={[0,(pile-.003)/2,0]} material={parts.binding} raycast={()=>null}><boxGeometry args={[w+.008,pile-.003,d+.008]}/></mesh>}
  </group>;
 }
 
@@ -91,8 +126,8 @@ export function ThemeDecor(){
   {full&&back&&<Painting wall={back} p={p}/>}
   {flower&&<Medallion at={[flower.x,flower.y]} radius={1.15}/>}
   {full&&flower&&<Chandelier at={[flower.x,flower.y]} p={p}/>}
-  {l1&&l2&&<Rug at={[(l1.x+l2.x)/2+.25,(l1.y+l2.y)/2+.25]} size={[3.4,2.3]} rot={Math.PI/4}/>}
-  {round&&<Rug at={[round.x,round.y]} size={[2.5,2.5]} round/>}
+  {l1&&l2&&<Rug at={[(l1.x+l2.x)/2+.25,(l1.y+l2.y)/2+.25]} size={[3.4,2.3]} rot={Math.PI/4} p={p}/>}
+  {round&&<Rug at={[round.x,round.y]} size={[2.5,2.5]} round p={p}/>}
   {ceiling&&p.ceilingFeature==='stepped-circle'&&<>{round&&<SteppedCeiling at={[round.x,round.y]} radius={1.05} p={p}/>}{flower&&<SteppedCeiling at={[flower.x,flower.y]} radius={.95} p={p}/>}</>}
  </group>;
 }
