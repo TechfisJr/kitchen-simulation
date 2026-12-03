@@ -6,11 +6,12 @@ import {CEILING_HEIGHT} from '../data/realistic';
 import * as kit from './themeKit';
 import * as photo from './photo';
 import {useWallMode,useCeiling} from './realView';
+import {CrystalChandelier} from './Chandelier';
 
 /* =====================================================================
  * Realistic themes: decorative pieces that are not plan items.
  *  - KHUNG TRANH LỚN on w_bar_back, facing the west sofa (Indochine Vietnamese landscape / Zen ink pines)
- *  - brass chandelier over the 0.6 m flower table + radial floor inlay beneath it
+ *  - two-tier crystal chandelier with white shades over the 0.6 m flower table + radial floor inlay beneath it
  *  - rugs under the lounge and the curved booth
  *  - Zen: stepped circular ceiling coffers with LED coves over the round table and flower table
  * Nothing here collides or is selectable: navigation is unaffected.
@@ -43,25 +44,6 @@ function Painting({wall,p}:{wall:PlanItem;p:Palette}){
    <mesh position={[0,-.05,.14]} material={kit.glow(p.lamp,3)}><boxGeometry args={[.38,.008,.03]}/></mesh>
   </group>)}
  </group></group>;
-}
-
-function Chandelier({at,p}:{at:[number,number];p:Palette}){
- // Two tiers of candle arms on brass hoops, hung on a rod and canopy from the ceiling.
- const g=useMemo(()=>{
-  const root=new T.Group(),brass=kit.brass(),candle=kit.ceramic('#efe6d2'),flame=kit.glow(p.lamp,3.2),bottom=2.35;
-  const add=(geo:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,rx=0)=>{const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.rotation.x=rx;mesh.castShadow=false;root.add(mesh);return mesh;};
-  add(new T.CylinderGeometry(.1,.12,.04,24),brass,0,CEILING_HEIGHT-.02,0);
-  add(new T.CylinderGeometry(.01,.01,CEILING_HEIGHT-bottom-.3,8),brass,0,(CEILING_HEIGHT+bottom+.3)/2,0);
-  add(new T.SphereGeometry(.09,20,14),brass,0,bottom+.25,0);add(new T.CylinderGeometry(.03,.06,.2,16),brass,0,bottom+.12,0);add(new T.SphereGeometry(.035,12,8),brass,0,bottom,0);
-  for(const [r,y,n] of [[.55,bottom+.22,12],[.32,bottom+.48,8]] as const){
-   add(new T.TorusGeometry(r,.014,8,64),brass,0,y,0,Math.PI/2);
-   for(let i=0;i<n;i++){const a=i*Math.PI*2/n,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    const arm=add(new T.CylinderGeometry(.006,.006,r,6),brass,x/2,y-.02,z/2);arm.rotation.set(0,-a,Math.PI/2);
-    add(new T.CylinderGeometry(.04,.025,.03,12),brass,x,y+.015,z);add(new T.CylinderGeometry(.013,.013,.1,10),candle,x,y+.08,z);
-    const f=add(new T.SphereGeometry(.02,10,8),flame,x,y+.15,z);f.scale.set(1,1.6,1);}}
-  return noPick(root);
- },[p.lamp]);
- return <group position={[at[0],0,at[1]]}><primitive object={g}/><pointLight position={[0,2.4,0]} color={p.lamp} intensity={4} distance={7} decay={1.6}/></group>;
 }
 
 function Medallion({at,radius}:{at:[number,number];radius:number}){
@@ -143,7 +125,7 @@ export function ThemeDecor(){
  return <group>
   {full&&back&&<Painting wall={back} p={p}/>}
   {flower&&<Medallion at={[flower.x,flower.y]} radius={1.15}/>}
-  {full&&flower&&<Chandelier at={[flower.x,flower.y]} p={p}/>}
+  {full&&flower&&<CrystalChandelier at={[flower.x,flower.y]} p={p}/>}
   {l1&&l2&&<Rug at={[(l1.x+l2.x)/2+.25,(l1.y+l2.y)/2+.25]} size={[3.4,2.3]} rot={Math.PI/4} p={p}/>}
   {round&&<Rug at={[round.x,round.y]} size={[2.5,2.5]} round p={p}/>}
   {ceiling&&p.ceilingFeature==='stepped-circle'&&<>{round&&<SteppedCeiling at={[round.x,round.y]} radius={1.05} p={p}/>}{flower&&<SteppedCeiling at={[flower.x,flower.y]} radius={.95} p={p}/>}</>}
