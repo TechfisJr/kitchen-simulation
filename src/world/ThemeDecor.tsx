@@ -79,20 +79,28 @@ function Rug({at,size,rot=0,round=false,p}:{at:[number,number];size:[number,numb
 
 /** Indochine: the Royal Indochine Gold carpet (photo), a deep navy pile with gold vines, blossoms and birds,
  * finished like a hand-tufted rug: raised pile, a navy binding with a gold guard line, and a soft bevelled edge. */
-const NAVY='#262a3d',GOLD='#b8995e';
+const NAVY='#262a3d',GOLD='#b8995e',INLAY=.22,INLAY_STONE='#efe4cc';
 function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number];rot:number;round:boolean}){
  const [w,d]=size,band=.14,line=.022,pile=.016;
  const parts=useMemo(()=>{
   const per=photo.photoSize('royal_carpet');
-  const field=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]]);
-  const binding=new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8});
-  const guard=new T.MeshPhysicalMaterial({color:GOLD,roughness:.8,sheen:.6,sheenColor:new T.Color('#f2d9a0'),sheenRoughness:.6});
+  const field0=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]]);
+  // Floor zones sit a few mm lower but carry polygon offsets down to about -9; stay ahead of them.
+  const ahead=<M extends T.Material>(m:M,f:number)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=f;return m;};
+  const binding=ahead(new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8}),-14);
+  const guard=ahead(new T.MeshPhysicalMaterial({color:GOLD,roughness:.8,sheen:.6,sheenColor:new T.Color('#f2d9a0'),sheenRoughness:.6}),-16);
+  const marble=ahead(kit.stone(INLAY_STONE).clone(),-12),vein=ahead(photo.portoro().clone(),-13),field=ahead(field0.clone(),-15);
+  // The pile's side edge stays un-offset so it never paints over the rug face.
+  const side=new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8});
   if(round){
    const r=w/2,fieldGeo=new T.CircleGeometry(r-band,96);
-   return {field,binding,guard,fieldGeo,edge:new T.CylinderGeometry(r,r+.006,pile,96,1,true),border:new T.RingGeometry(r-band,r,96),guardGeo:new T.RingGeometry(r-band-line*.5,r-band+line*.5,96),inner:new T.RingGeometry(r-.045-line*.3,r-.045+line*.3,96)};
+   const ring=(a:number,b:number)=>kit.metricUV(new T.RingGeometry(r+a,r+b,128));
+   return {field,binding,guard,marble,vein,side,fieldGeo,edge:new T.CylinderGeometry(r,r+.006,pile,96,1,true),border:new T.RingGeometry(r-band,r,96),guardGeo:new T.RingGeometry(r-band-line*.5,r-band+line*.5,96),inner:new T.RingGeometry(r-.045-line*.3,r-.045+line*.3,96),
+    inlay:ring(.01,INLAY),lines:[ring(.05,.062),ring(INLAY-.05,INLAY-.038)]};
   }
   const frame=(o:number,i:number)=>{const S=new T.Shape();S.moveTo(-w/2+o,-d/2+o);S.lineTo(w/2-o,-d/2+o);S.lineTo(w/2-o,d/2-o);S.lineTo(-w/2+o,d/2-o);S.closePath();const H=new T.Path();H.moveTo(-w/2+i,-d/2+i);H.lineTo(-w/2+i,d/2-i);H.lineTo(w/2-i,d/2-i);H.lineTo(w/2-i,-d/2+i);H.closePath();S.holes.push(H);return new T.ShapeGeometry(S);};
-  return {field,binding,guard,fieldGeo:new T.PlaneGeometry(w-2*band,d-2*band),edge:null as T.BufferGeometry|null,border:frame(0,band),guardGeo:frame(band-line*.5,band+line*.5),inner:frame(.045-line*.3,.045+line*.3)};
+  return {field,binding,guard,marble,vein,side,fieldGeo:new T.PlaneGeometry(w-2*band,d-2*band),edge:null as T.BufferGeometry|null,border:frame(0,band),guardGeo:frame(band-line*.5,band+line*.5),inner:frame(.045-line*.3,.045+line*.3),
+   inlay:kit.metricUV(frame(-INLAY,-.01)),lines:[kit.metricUV(frame(-.062,-.05)),kit.metricUV(frame(-INLAY+.038,-INLAY+.05))]};
  },[w,d,round]);
  const flat:[number,number,number]=[-Math.PI/2,0,0];
  return <group position={[at[0],0,at[1]]} rotation={[0,rot,0]}>
@@ -102,9 +110,14 @@ function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number
    <mesh geometry={parts.guardGeo} material={parts.guard} position={[0,0,.001]} raycast={()=>null}/>
    <mesh geometry={parts.inner} material={parts.guard} position={[0,0,.001]} raycast={()=>null}/>
   </group>
+  {/* Floor inlay after the gallery: a cream-marble band with two Portoro lines, set flush round the rug. */}
+  <group position={[0,.0105,0]} rotation={flat}>
+   <mesh geometry={parts.inlay} material={parts.marble} receiveShadow raycast={()=>null}/>
+   {parts.lines.map((g,i)=><mesh key={i} geometry={g} material={parts.vein} position={[0,0,.0006]} receiveShadow raycast={()=>null}/>)}
+  </group>
   {/* Pile thickness: a dark rolled edge so the rug sits on the floor rather than painted on it. */}
-  {round?<mesh geometry={parts.edge!} material={parts.binding} position={[0,pile/2,0]} raycast={()=>null}/>
-   :<mesh position={[0,(pile-.003)/2,0]} material={parts.binding} raycast={()=>null}><boxGeometry args={[w+.008,pile-.003,d+.008]}/></mesh>}
+  {round?<mesh geometry={parts.edge!} material={parts.side} position={[0,pile/2,0]} raycast={()=>null}/>
+   :<mesh position={[0,(pile-.003)/2,0]} material={parts.side} raycast={()=>null}><boxGeometry args={[w+.008,pile-.003,d+.008]}/></mesh>}
  </group>;
 }
 
