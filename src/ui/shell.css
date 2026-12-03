@@ -240,6 +240,9 @@
 
 /* ---------- drawing revisions ---------- */
 .breadcrumb .version-chip{background:#e6c27f26;color:var(--gold);box-shadow:inset 0 0 0 1px #e6c27f55}
+.breadcrumb .space-seg{display:flex;gap:2px;padding:2px;background:#0c1f1b;border-radius:99px;box-shadow:inset 0 0 0 1px var(--hud-line)}
+.breadcrumb .space-seg button{background:transparent;padding:5px 10px;font-size:12px;color:#cfdbcf}
+.breadcrumb .space-seg button.on{background:var(--gold);color:var(--gold-ink)}
 .version-menu{right:auto;left:50%;transform:translateX(-50%);top:128px;width:min(520px,calc(100vw - 32px));animation:none}
 .version-card{padding:12px 14px;border-radius:14px;background:#ffffff08;border:1px solid var(--hud-line);margin-bottom:8px}
 .version-card.on{border-color:#e6c27f77;background:#e6c27f12}

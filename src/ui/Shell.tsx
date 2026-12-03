@@ -8,7 +8,7 @@ import {useGame,type CameraMode} from '../game/store';
 import {useContent,resolveObject,objectPosition} from '../content/store';
 import {selectObject,selectionAllowed} from '../content/selection';
 import {useSimulation,body} from '../interaction/engine';
-import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,type PlanVersion} from '../data/layout';
+import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,SPACE_MODE,setSpaceMode,EXPANSION_AVAILABLE,type PlanVersion} from '../data/layout';
 import {eventLog} from '../game/registry';
 import {THEMES,THEME,REALISTIC,REALISTIC_AVAILABLE,REALISTIC_VERSION,setTheme} from '../data/themes';
 import {useRealView} from '../world/realView';
@@ -164,10 +164,18 @@ function VersionMenu(){
  </Popover>;
 }
 /* ---------- breadcrumb ---------- */
+/** Drawing dimensions vs widened aisles; same setting as the shift panel (switching reloads the floor). */
+function SpaceToggle(){
+ if(!EXPANSION_AVAILABLE)return null;
+ return <span className="space-seg" role="group" aria-label="Kích thước không gian">
+  <button className={SPACE_MODE==='drawing'?'on':''} aria-pressed={SPACE_MODE==='drawing'} onClick={()=>SPACE_MODE!=='drawing'&&setSpaceMode('drawing')} title="Kích thước thật theo bản vẽ — dùng để đo và ra quyết định">Theo bản vẽ</button>
+  <button className={SPACE_MODE==='expanded'?'on':''} aria-pressed={SPACE_MODE==='expanded'} onClick={()=>SPACE_MODE!=='expanded'&&setSpaceMode('expanded')} title="Lối đi được giãn rộng — dùng để trình bày (khác số đo bản vẽ)">Giãn lối đi</button>
+ </span>;
+}
 export function Breadcrumb(){
  const zone=useGame(s=>zoneAt(...s.chefs.find(c=>c.id===s.activeChef)!.position));
  const chef=useGame(s=>s.chefs.find(c=>c.id===s.activeChef)!.name),switchChef=useGame(s=>s.switchChef);
- return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><span>Tầng 3</span><button className="version-chip" onClick={()=>useShell.getState().setPopover('version')} title="Đổi phiên bản bản vẽ"><Icon name="layers" size={14}/>{VERSION.short}<Icon name="chevronDown" size={13}/></button><i/><button onClick={switchChef} title="Đổi đầu bếp (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
+ return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><span>Tầng 3</span><button className="version-chip" onClick={()=>useShell.getState().setPopover('version')} title="Đổi phiên bản bản vẽ"><Icon name="layers" size={14}/>{VERSION.short}<Icon name="chevronDown" size={13}/></button><SpaceToggle/><i/><button onClick={switchChef} title="Đổi đầu bếp (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
 }
 
 /* ---------- left rail (explore) ---------- */
