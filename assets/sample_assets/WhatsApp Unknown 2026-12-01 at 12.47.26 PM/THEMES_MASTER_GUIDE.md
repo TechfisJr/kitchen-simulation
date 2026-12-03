@@ -1,50 +1,50 @@
 # SOLAVITA SAMPLE THEMES — MASTER COMPARISON & SWAPPING BLUEPRINT
 
-> Tài liệu tổng hợp đối chiếu trực tiếp **2 Theme thiết kế** từ toàn bộ **55 ảnh mẫu** (52 ảnh duy nhất + 3 ảnh trùng) — phục vụ cho việc dựng **hệ thống chuyển đổi Theme (Theme Switcher / Material Preset / Prompt Library)** với cấu trúc phòng giữ nguyên nhưng thay đổi hoàn toàn cảm xúc không gian.
+> Tài liệu tổng hợp đối chiếu trực tiếp **3 Theme thiết kế 3D** cùng **1 Bộ tư liệu ảnh chụp thực tế vật liệu–gốm–tranh** từ toàn bộ **65 ảnh mẫu** (62 ảnh duy nhất + 3 ảnh trùng) — phục vụ cho việc dựng **hệ thống chuyển đổi Theme (Theme Switcher / Material Preset / Prop & Artwork Library)**.
 
 ---
 
 ## 1. Cấu trúc bộ dữ liệu đã chuẩn hóa
 
-| Theme / Thư mục | Phong cách cốt lõi | Hạng phòng & Số ảnh | File mô tả chi tiết |
+| Theme / Thư mục | Loại & Phong cách cốt lõi | Hạng phòng / Phân nhóm & Số ảnh | File mô tả chi tiết |
 | :--- | :--- | :--- | :--- |
-| **`01_Theme_Dark_Oriental_Zen/`** | Đương đại Á Đông trầm tĩnh · Thủy mặc & Đá đen vân vàng | `01_Corner_Suite` (13) · `02_King_Deluxe` (10) · `03_Twin_Room` (8) = **31 ảnh** | [THEME_DESCRIPTION.md](./01_Theme_Dark_Oriental_Zen/THEME_DESCRIPTION.md) |
-| **`02_Theme_Warm_Indochine_Heritage/`** | Di sản Đông Dương ấm áp · Gỗ óc chó, Đá kem & Hoa lá | `01_Corner_Suite` (13) · `02_Twin_Room` (8) = **21 ảnh** | [THEME_DESCRIPTION.md](./02_Theme_Warm_Indochine_Heritage/THEME_DESCRIPTION.md) |
+| **`01_Theme_Dark_Oriental_Zen/`** | *Render 3D* · Đương đại Á Đông trầm tĩnh · Thủy mặc & Đá đen vân vàng | `01_Corner_Suite` (13) · `02_King_Deluxe` (10) · `03_Twin_Room` (8) = **31 ảnh** | [THEME_DESCRIPTION.md](./01_Theme_Dark_Oriental_Zen/THEME_DESCRIPTION.md) |
+| **`02_Theme_Warm_Indochine_Heritage/`** | *Render 3D* · Di sản Đông Dương ấm áp · Gỗ óc chó, Đá kem & Hoa lá | `01_Corner_Suite` (13) · `02_Twin_Room` (8) = **21 ảnh** | [THEME_DESCRIPTION.md](./02_Theme_Warm_Indochine_Heritage/THEME_DESCRIPTION.md) |
+| **`03_Theme_Royal_Indochine_Gold/`** | *Render 3D* · Đông Dương Hoàng Gia · Tranh tùng nhũ vàng, Thảm hoa lá & Đá đen tân cổ điển | `01_King_Deluxe` (6 — đối xứng 1:1 với King Deluxe Theme 01) = **6 ảnh** | [THEME_DESCRIPTION.md](./03_Theme_Royal_Indochine_Gold/THEME_DESCRIPTION.md) |
+| **`04_Real_References_Heritage_Gallery/`** | *Ảnh chụp thực tế* · Tủ gỗ óc chó nguyên khối, Bộ gốm sứ & đồ đồng cổ, Tranh phong cảnh Việt Nam | `Display_Cabinets_Ceramics` (3) · `Feature_Artwork` (1) = **4 ảnh** | [REFERENCE_DESCRIPTION.md](./04_Real_References_Heritage_Gallery/REFERENCE_DESCRIPTION.md) |
 | **`_duplicates/`** | Ảnh trùng lặp tuyệt đối về byte (tách riêng để dữ liệu sạch) | **3 ảnh** (`dup_indochine_suite_lounge_01..03.jpeg`) | Đối chiếu gốc tại [theme_index.json](./theme_index.json) |
 
 ---
 
 ## 2. Bảng đối chiếu quy tắc chuyển đổi từng thành phần (Theme Swapping Matrix)
 
-> Vì `01_Corner_Suite` (13 ảnh) và `02_Twin_Room` (8 ảnh) ở hai Theme dùng **cùng mặt bằng và cùng góc máy đối xứng 100%**, bảng dưới đây cho phép bạn cấu hình **preset đổi theme trực tiếp** giữa hai phong cách:
+> Các hạng phòng `Corner_Suite`, `King_Deluxe` và `Twin_Room` giữ **cùng mặt bằng và cùng góc máy đối xứng 100%** giữa các Theme, cho phép cấu hình **preset đổi theme trực tiếp** giữa cả 3 phong cách:
 
-| Thành phần không gian | **Theme 01: Dark Oriental Zen** | **Theme 02: Warm Indochine Heritage** |
-| :--- | :--- | :--- |
-| **Gỗ kiến trúc & tủ kệ** | Gỗ sơn mờ **than chì đậm** (`#282722` – `#3D3A33`) | Gỗ **óc chó nâu ấm** (`#4F3927` – `#6A523A`) |
-| **Mảng tường pano** | Pano gỗ than chì đồng màu tối | Khung gỗ óc chó + **vải bố/cói dệt thô kem xám** (`#BBBBAC`) |
-| **Trần phòng ngủ** | Trần **giật cấp vòng tròn viền đen** (Suite/King) hoặc viền chữ nhật tối (Twin) | Trần phẳng **trắng kem ấm**, không vòng tròn đen |
-| **Cột phòng Suite** | Cột ốp gỗ than chì phẳng + **đèn vách trụ vải Shoji** | Cột bọc **giấy dán lụa Chinoiserie hoa mai – trúc vàng kim** (`#A38A67`) |
-| **Mảng đầu giường (Twin/King)** | **Tranh thủy mặc rừng tùng sương mờ** đơn sắc xám đen | **Mảng hoa lá tùng trúc nền xanh cổ vịt trầm** (`#3F5E5D`) |
-| **Sàn gỗ chính** | Óc chó hun khói sẫm (`#33261D`) | Óc chó nâu ấm (`#3B2C21`) + **ô đá âm sàn viền đồng** lối vào Twin |
-| **Chăn ga & gối** | Ga trắng + **khăn trải cuối giường màu taupe/olive** + gối tựa nâu thô | **Chăn dệt waffle trắng tinh rủ chạm sàn**, không runner, 100% gối trắng |
-| **Thảm phòng ngủ** | **Thảm len kem cát trơn** có 3 đường viền gân nổi đồng tâm | **Thảm kỷ hà Đông Dương** lòng xanh navy (`#2D4260`), viền lưới hình học kem |
-| **Táp & đèn ngủ (Suite)** | Táp bán nguyệt than chì mặt đá xanh rêu + đèn vách trụ vải | Táp tròn gỗ óc chó chân bọc đồng mặt đá trắng + **đèn gốm xanh coban dáng bầu** |
-| **Ghế lounge đan mây** | Khung gỗ tối + vải lanh trơn màu **cát/camel ấm** | Khung gỗ óc chó + **vải gấm họa tiết chim công & cây cỏ** |
-| **Hệ tủ TV phòng Suite** | **Kệ sách mở** 2 tầng hắt LED bày sách & bình gốm | **4 cánh tủ kính khung gỗ óc chó** hắt LED + nền tường TV màu kem sáng |
-| **Bàn làm việc (Twin)** | Bàn gỗ tối tối giản nối liền khối minibar đá xanh rêu | Bàn chân tiện cổ điển **lót da nâu hổ phách** dưới ô tường vải bố |
-| **Tường & sàn phòng tắm** | 100% **đá Marble đen vân vàng** (*Sahara Noir*) bóng gương | Tường **đá Travertine kem ấm** + phào trần trắng + sàn kem **chạy viền đá đen vân vàng** |
-| **Gương phòng tắm** | Gương chữ nhật không khung + **2 thanh LED đứng phát sáng** | **Gương hoa thị bo góc khuyết Đông Dương** khung gỗ óc chó |
-| **Tủ lavabo phòng tắm** | Tủ treo **gỗ than chì tối** | Tủ treo **gỗ óc chó nâu đỏ ấm**, xếp khăn màu beige gân nổi phía trên |
-| **Vách kính & sen tắm** | Kính không khung nẹp đỉnh đen + **sen mưa tròn** gắn tường | Kính **đóng khung viền đồng sâm-panh** + **sen mưa vuông** âm/gắn trần |
-| **Cảm xúc phục vụ gợi ý** | **Evening / VIP Executive / Zen Retreat** — trầm lắng, riêng tư, kịch tính, sang trọng hiện đại | **Daylight Heritage / Resort Hospitality / Romantic Classic** — ấm áp, tinh tế, giàu bản sắc văn hóa Á – Âu |
+| Thành phần không gian | **Theme 01: Dark Oriental Zen** | **Theme 02: Warm Indochine Heritage** | **Theme 03: Royal Indochine Gold** |
+| :--- | :--- | :--- | :--- |
+| **Gỗ kiến trúc & tủ kệ** | Gỗ sơn mờ **than chì đậm** (`#282722` – `#3D3A33`) | Gỗ **óc chó nâu ấm** (`#4F3927` – `#6A523A`) | Gỗ **gụ / óc chó nâu đỏ đậm** (`#3B261C` – `#40261B`) |
+| **Mảng tường pano** | Pano gỗ than chì đồng màu tối | Khung gỗ óc chó + **vải bố/cói dệt thô kem xám** (`#BBBBAC`) | Khung gỗ gụ + **vải cói dệt ngang kem ấm** (`#B0A18C`) |
+| **Trần phòng ngủ** | Trần **giật cấp vòng tròn viền đen** (Suite/King) hoặc viền chữ nhật tối (Twin) | Trần phẳng **trắng kem ấm**, không vòng tròn đen | Trần phẳng **kem ấm có khe LED hắt chu vi** + phào gỗ hạt tròn |
+| **Cột / Cánh tủ đặc trưng** | Cột gỗ than chì + **đèn vách trụ vải Shoji** | Cột bọc **giấy dán lụa Chinoiserie hoa mai – trúc vàng kim** | Tủ áo **cánh hoa thị 4 cánh Đông Dương bọc vải cói kem** |
+| **Mảng đầu giường** | **Tranh thủy mặc rừng tùng sương mờ** đơn sắc xám đen | **Mảng hoa lá tùng trúc nền xanh cổ vịt trầm** (`#3F5E5D`) | **Tranh sơn thủy cây tùng tán xanh chàm trên nền mây nhũ vàng** (`#D1B580`) |
+| **Sàn & Thảm phòng ngủ** | Sàn óc chó hun khói + **thảm len kem cát 3 viền gân nổi** | Sàn óc chó ấm + **thảm kỷ hà Đông Dương xanh navy** | **Thảm hoa lá & chim muông xanh navy–vàng kim phủ kín toàn sàn** |
+| **Giường & Chăn ga** | Đầu giường phẳng tối + **runner taupe/olive** | Đầu giường nan gỗ + **chăn waffle trắng tinh**, không runner | **Đầu giường chạm khắc mào sen + hạt tròn** + ga trắng viền xanh + **gối gấm navy–vàng** |
+| **Táp & Đèn ngủ** | Táp bán nguyệt than chì đá xanh rêu + đèn vách trụ vải | Táp tròn óc chó chân đồng + **đèn gốm xanh coban dáng bầu** | Táp gỗ chân cong tay nắm vòng đồng + **đèn gốm vẽ hoa chao vải xếp ly** |
+| **Tường & Sàn phòng tắm** | 100% **đá Marble đen vân vàng** (*Sahara Noir*) bóng gương | Tường **đá Travertine kem ấm** + sàn kem **chạy viền đá đen** | **Phối tương phản:** Sàn & tường ướt **đá đen vân vàng Portoro** + 1 tường **vữa kem ấm** + trần phào trắng hắt LED |
+| **Gương & Đèn phòng tắm** | Gương chữ nhật không khung + **2 thanh LED đứng phát sáng** | **Gương hoa thị bo góc khuyết** khung gỗ óc chó | **Gương hoa thị khung gỗ** + **cặp đèn tường đồng cổ chao trụ vải kem** |
+| **Tủ lavabo phòng tắm** | Tủ treo **gỗ than chì tối** | Tủ treo **gỗ óc chó nâu đỏ ấm**, xếp khăn beige phía trên | **Tủ đứng chân cong tân cổ điển** mặt đá kem lượn sóng + hoa rum trắng |
+| **Vách kính & Sen tắm** | Kính không khung nẹp đỉnh đen + **sen mưa tròn** gắn tường | Kính **khung đồng sâm-panh** + **sen mưa vuông** chrome | Kính **khung đồng vàng xước** + **sen mưa vuông & giá khăn đứng đồng cổ** |
+| **Cảm xúc phục vụ gợi ý** | **Evening / VIP Executive / Zen Retreat** — trầm tĩnh, riêng tư, kịch tính hiện đại | **Daylight Heritage / Boutique Resort** — sáng ấm, nhẹ nhàng, thanh tao | **Imperial Palace / Presidential VIP / Gala Dining** — lộng lẫy, quyền quý, sang trọng cổ điển |
 
 ---
 
 ## 3. Gợi ý ứng dụng nhanh làm các "Theme phục vụ"
 
 1. **Theme Phục vụ 01 — `Dark Oriental Zen` (Executive / Fine-Dining / Night Lounge):**
-   - Hợp cho kịch bản phục vụ buổi tối, khách doanh nhân / VIP, không gian tĩnh tại, ánh sáng tập trung điểm nhấn (`2700K`, độ tương phản cao, đồng phục nhân viên tông đen/than chì/đồng xước, gốm sứ men đen – xanh rêu).
+   - Hợp cho kịch bản phục vụ buổi tối, khách doanh nhân / VIP, không gian tĩnh tại, ánh sáng tập trung điểm nhấn (`2700K`, độ tương phản cao, đồng phục tông đen/than chì/đồng xước, gốm sứ men đen – xanh rêu).
 2. **Theme Phục vụ 02 — `Warm Indochine Heritage` (Boutique Resort / Afternoon Tea / Heritage Dining):**
-   - Hợp cho kịch bản phục vụ ban ngày – trà chiều – nghỉ dưỡng gia đình/cặp đôi, không gian sáng ấm tự nhiên, đồng phục tông kem/lục bảo/nâu gỗ, bộ đồ phục vụ sứ trắng viền xanh coban – đồng vàng.
-3. **Biến thể mở rộng (`King_Deluxe` của Theme 01):**
-   - Bộ 10 ảnh `02_King_Deluxe` là nguồn tư liệu chuẩn riêng cho **phòng diện tích vừa có góc trà kính cong + tranh thủy mặc** — có thể nhân bản sang Theme 02 bằng đúng quy tắc hoán đổi ở Mục 2.
+   - Hợp cho kịch bản phục vụ ban ngày – trà chiều – nghỉ dưỡng gia đình/cặp đôi, không gian sáng ấm tự nhiên, đồng phục tông kem/lục bảo/nâu gỗ, đồ sứ trắng viền xanh coban – đồng vàng.
+3. **Theme Phục vụ 03 — `Royal Indochine Gold` (Presidential VIP / Private Banquet / Palace Heritage):**
+   - Hợp cho phòng VIP cao cấp nhất, tiệc chiêu đãi hoàng gia hoặc sự kiện tối trang trọng — nổi bật bằng ánh nhũ vàng, xanh navy cung đình, họa tiết chạm khắc Đông Dương và phòng tắm đá đen vân vàng kết hợp đồ đồng cổ.
+4. **Bộ Tư Liệu Thực Tế — `04_Real_References_Heritage_Gallery` (Chuẩn Mộc, Gốm Cổ & Tranh Phong Cảnh):**
+   - Dùng làm tham chiếu thi công/texture thực tế cho **gỗ óc chó nguyên khối, phào răng cưa, bộ gốm Satsuma/Imari/coban/ngọc lam, bình đồng cổ patina** (áp trực tiếp cho **Đảo trưng bày `3.41 m`**) và **bức tranh phong cảnh núi đá vôi – đồng lúa Việt Nam** (áp cho **`KHUNG TRANH LỚN`**).

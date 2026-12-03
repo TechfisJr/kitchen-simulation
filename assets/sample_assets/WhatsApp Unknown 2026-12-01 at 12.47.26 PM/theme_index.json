@@ -1,6 +1,6 @@
 {
-  "total_files": 55,
-  "unique_images": 52,
+  "total_files": 65,
+  "unique_images": 62,
   "duplicates": 3,
   "themes": {
     "01_Theme_Dark_Oriental_Zen": {
@@ -18,6 +18,22 @@
       "rooms": {
         "01_Corner_Suite": 13,
         "02_Twin_Room": 8
+      }
+    },
+    "03_Theme_Royal_Indochine_Gold": {
+      "label": "Royal Indochine Gold (Gỗ gụ/óc chó đậm · Tranh tùng nhũ vàng xanh chàm · Thảm hoa lá hoàng gia · Phòng tắm đá đen vân vàng & tủ chân cong)",
+      "count": 6,
+      "rooms": {
+        "01_King_Deluxe": 6
+      }
+    },
+    "04_Real_References_Heritage_Gallery": {
+      "label": "Real-Life Reference Gallery (Ảnh chụp thực tế tủ gỗ óc chó nguyên khối · Bộ sưu tập gốm sứ & đồ đồng cổ · Tranh phong cảnh núi đá vôi – đồng lúa Việt Nam)",
+      "kind": "real_photo_reference",
+      "count": 4,
+      "categories": {
+        "Display_Cabinets_Ceramics": 3,
+        "Feature_Artwork": 1
       }
     }
   },
@@ -296,6 +312,56 @@
       "original": "WhatsApp Image 2026-12-01 at 11.27.03 AM.jpeg",
       "moved_to": "02_Theme_Warm_Indochine_Heritage/02_Twin_Room/Wardrobe_Entry/indochine_twin_wardrobe_01.jpeg",
       "hash": "ec116ed889fd03b7"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.57 PM (1).jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bedroom/royal_king_bedroom_01.jpeg",
+      "hash": "0cbc60d560206103"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.58 PM.jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bedroom/royal_king_bedroom_02.jpeg",
+      "hash": "4e8b8bd53709053d"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.58 PM (1).jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bedroom/royal_king_bedroom_03.jpeg",
+      "hash": "ed8768fc5d03ad1b"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.57 PM.jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bathroom/royal_king_bathroom_01.jpeg",
+      "hash": "78ddc43ea1c13e7d"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.58 PM (2).jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Bathroom/royal_king_bathroom_02.jpeg",
+      "hash": "c8f0a4091d58ed80"
+    },
+    {
+      "original": "WhatsApp Image 2026-12-02 at 1.25.59 PM.jpeg",
+      "moved_to": "03_Theme_Royal_Indochine_Gold/01_King_Deluxe/Wardrobe_Entry/royal_king_wardrobe_01.jpeg",
+      "hash": "c5da050863d15df6"
+    },
+    {
+      "original": "1796267508017_114635613345687206_5799804120284994892_3c92b7e723741a604b6be6ca3ae8b57d.jpg",
+      "moved_to": "04_Real_References_Heritage_Gallery/Display_Cabinets_Ceramics/gallery_curio_cabinet_wide_01.jpg",
+      "hash": "6a0d851cfbec0e23"
+    },
+    {
+      "original": "1796267507264_114635613345687206_5799804120284994892_4187a7c85965eef392de3a2f4703f153.jpg",
+      "moved_to": "04_Real_References_Heritage_Gallery/Display_Cabinets_Ceramics/gallery_curio_cabinet_corner_02.jpg",
+      "hash": "a124900358a1cf3e"
+    },
+    {
+      "original": "1796267507884_114635613345687206_5799804120284994892_33e912a0dfea509d27e5777826295a74.jpg",
+      "moved_to": "04_Real_References_Heritage_Gallery/Display_Cabinets_Ceramics/gallery_curio_artifacts_closeup_03.jpg",
+      "hash": "aad015cd9c2c4e61"
+    },
+    {
+      "original": "1796267507449_114635613345687206_5799804120284994892_7f01a025e5863cb1a5ae56a26e417f5f.jpg",
+      "moved_to": "04_Real_References_Heritage_Gallery/Feature_Artwork/gallery_landscape_painting_01.jpg",
+      "hash": "8016396260a711a0"
     }
   ]
 }
