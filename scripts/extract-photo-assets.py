@@ -7,6 +7,8 @@ out for lighting, and written to public/assets/photo/:
   pine_gold         gold-leaf pine mural behind the King bed (03, bedroom 01)
   pine_ink          ink-wash pine mural (01 Dark Oriental Zen, King bedroom 03)
   portoro           black marble with gold and white veining (01, suite bathroom 03); tiles
+  landscape         Vietnamese limestone valley and rice fields, lacquer-oil (04, gallery)
+  vase_*            unrolled vase glazes: Kutani peacock jar, Satsuma peony vase, verdigris bronze (04)
   grasscloth        cream woven grasscloth wall panel (03, bedroom 01); tiles; + nor.jpg
 manifest.json records each asset's real size in metres (period of one tile).
 
@@ -75,6 +77,24 @@ def normal_from(im, strength):
     return rgb
 
 
+def unwrap(im, cx, rows, size=(512, 512), arc=48):
+    """Unroll the front of a turned vessel: rows = [(y, half_width), ...] down its silhouette.
+    Each output column is an angle in [-arc, arc] degrees; x = cx + r * sin(angle). Shading across
+    the curve is divided out so the skin can repeat around the full turn (mirrored)."""
+    w, h = size
+    ys = np.array([r[0] for r in rows], np.float32)
+    hw = np.array([r[1] for r in rows], np.float32)
+    v = np.linspace(ys[0], ys[-1], h, dtype=np.float32)
+    r = np.interp(v, ys, hw).astype(np.float32)
+    th = np.radians(np.linspace(-arc, arc, w, dtype=np.float32))
+    mx = (cx + r[:, None] * np.sin(th)[None, :]).astype(np.float32)
+    my = np.repeat(v[:, None], w, 1).astype(np.float32)
+    out = cv2.remap(im, mx, my, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    col = cv2.GaussianBlur(out.mean(2).mean(0)[None, :], (0, 0), w / 10)[0]
+    out = np.clip(out / col[None, :, None] * col.mean(), 0, 1)
+    return out          # top row = rim (v = 1 once loaded with flipY)
+
+
 def save(name, im, quality=90):
     os.makedirs(os.path.join(OUT, name.split('/')[0]), exist_ok=True)
     cv2.imwrite(os.path.join(OUT, name), np.clip(im * 255 + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, quality])
@@ -125,6 +145,25 @@ def main():
     mb = sharpen(cv2.resize(mb, (1024, 1536), interpolation=cv2.INTER_LANCZOS4), 0.4)
     save('portoro/diff.jpg', mb)
     manifest['portoro'] = {'size': [0.8, 1.2], 'maps': ['diff']}
+
+    # Vietnamese limestone-valley painting (04 Heritage Gallery, feature artwork): canvas inside the frame.
+    art = load('04_Real_References_Heritage_Gallery/Feature_Artwork/gallery_landscape_painting_01.jpg')
+    ls = warp(art, [[82, 430], [2414, 272], [2360, 1588], [204, 1553]], (2400, 1320))
+    ls = sharpen(flatten(ls, 500), 0.3, 1.5)
+    save('landscape/diff.jpg', ls, 92)
+    manifest['landscape'] = {'size': [2.0, 1.1], 'maps': ['diff']}
+
+    # Vase skins (04 gallery, curio close-up): unrolled glaze for the turned ceramics on the display island.
+    cur = load('04_Real_References_Heritage_Gallery/Display_Cabinets_Ceramics/gallery_curio_artifacts_closeup_03.jpg')
+    skins = {
+        'vase_kutani': (1350, [(1384, 92), (1410, 108), (1440, 116), (1480, 117), (1520, 106), (1550, 90), (1572, 72)]),
+        'vase_satsuma': (990, [(1345, 30), (1370, 36), (1400, 44), (1440, 50), (1500, 50), (1560, 43), (1592, 36)]),
+        'vase_bronze': (1120, [(900, 50), (940, 78), (980, 98), (1020, 104), (1050, 96), (1075, 72)]),
+    }
+    for name, (cx, rows) in skins.items():
+        sk = sharpen(unwrap(cur, cx, rows), 0.4)
+        save(name + '/diff.jpg', sk, 92)
+        manifest[name] = {'size': [1, 1], 'maps': ['diff']}
 
     # Mean linear albedo of each colour map: the runtime can retint a finish to an exact colour.
     for name, e in manifest.items():

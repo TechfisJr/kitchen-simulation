@@ -9,7 +9,7 @@ import {useWallMode,useCeiling} from './realView';
 
 /* =====================================================================
  * Realistic themes: decorative pieces that are not plan items.
- *  - KHUNG TRANH LỚN on w_bar_back, facing the west sofa (Indochine teal botanical / Zen ink pines)
+ *  - KHUNG TRANH LỚN on w_bar_back, facing the west sofa (Indochine Vietnamese landscape / Zen ink pines)
  *  - brass chandelier over the 0.6 m flower table + radial floor inlay beneath it
  *  - rugs under the lounge and the curved booth
  *  - Zen: stepped circular ceiling coffers with LED coves over the round table and flower table
@@ -23,14 +23,19 @@ function Painting({wall,p}:{wall:PlanItem;p:Palette}){
  // South face of the wall behind the bar, above the banquette back. The drawing labels the frame on
  // the west run of the wall (x ≈ 6.5 m), clear of the pier col_p22_door (x 7.35–7.95).
  const pier=item('col_p22_door'),left=wall.x-wall.w/2,right=pier?pier.x-pier.w/2:wall.x+wall.w/2;
- // Murals cut from the theme photos: Indochine the gold-leaf pine (Royal Indochine Gold), Zen the ink-wash pines.
- const id=p.painting==='teal-botanical'?'pine_gold':'pine_ink';
- const W=Math.min(2.6,right-left-.25),H=W/photo.muralAspect(id),y=1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
- const art=photo.mural(id);
- const frame=p.painting==='teal-botanical'?kit.wood():kit.wood(p.woodDark,.6);
+ // Indochine: the Vietnamese limestone-valley painting from the heritage gallery (the reference names it for
+ // this frame); Zen: the ink-wash pines.
+ const indo=p.painting==='teal-botanical';
+ const W=Math.min(2.6,right-left-.3),H=W/(indo?photo.landscapeAspect():photo.muralAspect('pine_ink')),y=1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
+ const art=indo?photo.landscape():photo.mural('pine_ink');
+ const frame=indo?kit.wood():kit.wood(p.woodDark,.6);
+ // Stepped moulded frame: outer flat, raised ogee bead, inner slip, each rail mitred as four boxes.
+ const rails=(inW:number,inH:number,bw:number,t:number,z:number)=>[[0,(inH+bw)/2,inW+2*bw,bw],[0,-(inH+bw)/2,inW+2*bw,bw],[(inW+bw)/2,0,bw,inH],[-(inW+bw)/2,0,bw,inH]].map(([x,yy,ww,hh],i)=>
+  <mesh key={z+'-'+i} position={[x,y+yy,face+z]} geometry={kit.metricBox(ww,hh,t)} material={frame} castShadow/>);
  return <group position={[wall.x,0,wall.y]} rotation={[0,-wall.rot*Math.PI/180,0]}><group position={[cx,0,0]}>
-  <mesh position={[0,y,face+.03]} geometry={kit.metricBox(W+.14,H+.14,.05)} material={frame} castShadow/>
-  <mesh position={[0,y,face+.057]} material={art}><planeGeometry args={[W,H]}/></mesh>
+  {rails(W+.1,H+.1,.07,.04,.02)}{rails(W+.03,H+.03,.035,.06,.03)}{rails(W,H,.015,.045,.0225)}
+  <mesh position={[0,y,face+.012]} geometry={kit.metricBox(W,H,.024)} material={frame}/>
+  <mesh position={[0,y,face+.0245]} material={art}><planeGeometry args={[W,H]}/></mesh>
   {/* Brass picture lights. */}
   {[-1,1].map(s=><group key={s} position={[s*W*.25,y+H/2+.13,face+.06]}>
    <mesh position={[0,0,.06]} rotation={[Math.PI/2,0,0]} material={kit.brass()}><cylinderGeometry args={[.012,.012,.14,8]}/></mesh>

@@ -17,6 +17,7 @@ import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
 import * as flora from './florals';
 import {pbr,stainless} from './pbr';
+import * as photo from './photo';
 import {CEILING_HEIGHT} from '../data/realistic';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
@@ -46,8 +47,9 @@ function themed(color:string):T.MeshStandardMaterial|null{
  }
  return null;
 }
-/** Prefixed colours: "ds:" double-sided (petals, leaves), "gl:" glazed ceramic. */
+/** Prefixed colours: "ds:" double-sided (petals, leaves), "gl:" glazed ceramic, "sk:" photo vase skin (keeps its own UVs). */
 function special(color:string):T.MeshStandardMaterial|null{
+ if(color.startsWith('sk:'))return photo.vaseSkin(color.slice(3) as photo.SkinId);
  if(color.startsWith('ds:'))return new T.MeshStandardMaterial({color:color.slice(3),side:T.DoubleSide,roughness:.62});
  // Glaze: glossy clear coat over a slightly satin body, like fired porcelain.
  if(color.startsWith('gl:')){const c=color.slice(3);return new T.MeshPhysicalMaterial({color:c==='accent'?PALETTE?.accent??'#2d4260':c,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.04});}
@@ -68,6 +70,12 @@ class Builder{
  cyl(p:number[],top:number,bottom:number,h:number,c:string,r:number[]=[0,0,0]){this.add(new T.CylinderGeometry(top,bottom,h,REALISTIC?32:16),p,c,r);}
  /** Turned part: profile [radius, height] pairs from the axis outward, revolved about local y. */
  lathe(p:number[],profile:number[][],c:string,segments=48){const g=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),segments);this.add(g,p,c);}
+ /** Turned vessel wearing a photo skin ("sk:" token): u round the turn, v = height from foot (0) to rim (1). */
+ skin(p:number[],profile:number[][],c:string,segments=56,r:number[]=[0,0,0]){
+  const g=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),segments),pos=g.getAttribute('position'),uv=g.getAttribute('uv');
+  const ys=profile.map(q=>q[1]),y0=Math.min(...ys),y1=Math.max(...ys);
+  for(let i=0;i<pos.count;i++)uv.setY(i,(pos.getY(i)-y0)/(y1-y0));
+  this.add(g,p,c,r);}
  /** Upholstery: generously rounded edges. */
  soft(p:number[],s:number[],c:string,r:number[]=[0,0,0]){this.add(new RoundedBoxGeometry(s[0],s[1],s[2],3,Math.min(.05,s[0]/3,s[1]/3,s[2]/3)),p,c,r);}
  ball(p:number[],s:number[],c:string,r:number[]=[0,0,0]){const g=new T.SphereGeometry(1,12,8);g.scale(s[0],s[1],s[2]);this.add(g,p,c,r);}
@@ -81,7 +89,7 @@ class Builder{
    const edge=Math.max(Math.abs(sx),Math.abs(sy)),puff=1-Math.pow(edge,3)*.85;
    a.setXYZ(i,sx*s[0]/2,sy*s[1]/2,z*s[2]/2*puff);}
   g.computeVertexNormals();this.add(g,p,c,r);}
- finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if(m.map||m.normalMap)kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}return group;}
+ finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if((m.map||m.normalMap)&&!c.startsWith('sk:'))kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}return group;}
 }
 const oak='#805939',dark='#233b36',cream='#e7dfca',gold='#b99a58',steel='#b8c4c1';
 /** Porcelain dinner plate: foot ring, well, raised rim (profile runs under the plate, then back over the top). */
@@ -241,17 +249,84 @@ function barStool(b:Builder,h:number){
  for(let i=0;i<10;i++){const a=i*Math.PI/5;b.box([Math.cos(a)*.17,.3,Math.sin(a)*.17],[.11,.016,.016],gold,[0,-a+Math.PI/2,0]);}
  b.cyl([0,h-.03,0],.2,.19,.06,fabric);b.box([0,h+.17,-.17],[.32,.3,.04],fabric,[.15,0,0]);
 }
+/* Heritage-gallery ceramics (04 gallery reference): photo-skinned Kutani and Satsuma pieces, verdigris
+ * bronze, cobalt-and-gold vases and a blue-and-white charger on a stand. */
+function kutaniJar(b:Builder,x:number,y:number,z:number,k=1){
+ b.skin([x,y,z],[[0,0],[.068,0],[.072,.008],[.09,.035],[.108,.09],[.11,.12],[.1,.17],[.08,.205],[.07,.222],[.072,.232],[.066,.236],[.06,.226],[0,.22]].map(([r,h])=>[r*k,h*k]),'sk:vase_kutani');
+}
+function satsumaVase(b:Builder,x:number,y:number,z:number,k=1){
+ b.skin([x,y,z],[[0,0],[.033,0],[.037,.012],[.046,.07],[.052,.15],[.047,.205],[.034,.24],[.028,.255],[.033,.278],[.036,.284],[.03,.284],[.024,.27],[0,.262]].map(([r,h])=>[r*k,h*k]),'sk:vase_satsuma');
+}
+function bronzeVase(b:Builder,x:number,y:number,z:number,ry=0){
+ b.skin([x,y,z],[[0,0],[.058,0],[.06,.018],[.046,.032],[.08,.08],[.098,.125],[.09,.17],[.058,.205],[.036,.235],[.034,.27],[.05,.3],[.046,.304],[.03,.29],[0,.28]],'sk:vase_bronze');
+ // Scrolled phoenix handles on the neck.
+ for(const s of [-1,1]){const a=ry+(s>0?0:Math.PI),cx=Math.cos(a),cz=-Math.sin(a);
+  const t=new T.TorusGeometry(.04,.007,6,20,Math.PI*1.2);b.add2(t,[x+cx*.07,y+.215,z+cz*.07],'gl:#3e6656',[0,a,s>0?-.5:.5+Math.PI]);
+  b.ball([x+cx*.062,y+.27,z+cz*.062],[.016,.012,.012],'gl:#3e6656',[0,a,0]);}
+}
+function cobaltVase(b:Builder,x:number,y:number,z:number,k=1){
+ const pr=[[0,0],[.034,0],[.038,.01],[.05,.06],[.058,.12],[.05,.18],[.03,.22],[.022,.25],[.03,.27],[.026,.272],[0,.262]].map(([r,h])=>[r*k,h*k]);
+ b.lathe([x,y,z],pr,'gl:#1c2766',48);
+ // Gilt bands at the foot, shoulder and mouth.
+ for(const [r,h] of [[.039,.012],[.054,.165],[.029,.268]])b.cyl([x,y+h*k,z],r*k+.0015,r*k+.0015,.008*k,gold);
+}
+function charger(b:Builder,x:number,y:number,z:number,face:number){
+ // Blue-and-white charger leaning back on a black lacquer stand; its face looks along local +z turned by `face`.
+ const k=.8,r=.13*k,lean=.22,cy=y+r+.03;
+ const place=(g:T.BufferGeometry,c:string,pre?:(g:T.BufferGeometry)=>void)=>{pre?.(g);g.rotateY(face);b.add2(g,[x,cy,z],c);};
+ place(new T.LatheGeometry([[0,.002],[.075,0],[.1,.01],[.126,.019],[.13,.021],[.127,.023],[.1,.014],[0,.008]].map(([a,h])=>new T.Vector2(a*k,h*k)),40),'porcelain',g=>g.rotateX(Math.PI/2-lean));
+ place(new T.CircleGeometry(.095*k,40),'gl:#23407e',g=>{g.translate(0,0,.0152*k);g.rotateX(-lean);});
+ place(new T.RingGeometry(.108*k,.12*k,48),'gl:#23407e',g=>{g.translate(0,0,.0236*k);g.rotateX(-lean);});
+ place(new T.CircleGeometry(.035*k,24),'porcelain',g=>{g.translate(0,0,.0158*k);g.rotateX(-lean);});
+ // Stand: two splayed back legs and a front lip.
+ const c=Math.cos(face),s=Math.sin(face),at=(u:number,v:number,w:number)=>[x+c*u+s*w,y+v,z-s*u+c*w];
+ for(const d of [-1,1])b.box(at(d*.05,.06,-.035),[.012,.12,.012],'#1d1b19',[.35,face,0]);
+ b.box(at(0,.012,.03),[.13,.014,.018],'#1d1b19',[0,face,0]);b.box(at(0,.012,-.01),[.02,.01,.08],'#1d1b19',[0,face,0]);
+}
+/** Raised-panel walnut door: stiles and rails, a bevelled field, carved rosettes in the field corners. */
+function panelDoor(b:Builder,x:number,y:number,z:number,w:number,h:number,ry:number,knob:number){
+ const c=Math.cos(ry),s=Math.sin(ry),at=(u:number,v:number,o:number)=>[x+c*u+s*o,y+v,z-s*u+c*o];
+ b.box(at(0,0,0),[w-.006,h,.022],oak,[0,ry,0]);
+ b.box(at(0,0,.014),[w-.13,h-.13,.01],oak,[0,ry,0]);b.box(at(0,0,.021),[w-.17,h-.17,.008],oak,[0,ry,0]);
+ for(const su of [-1,1])for(const sv of [-1,1]){b.cyl(at(su*(w/2-.1),sv*(h/2-.1),.024),.017,.019,.008,oak,[Math.PI/2,ry,0]);b.ball(at(su*(w/2-.1),sv*(h/2-.1),.03),[.008,.008,.005],oak,[0,ry,0]);}
+ if(knob){b.cyl(at(knob*(w/2-.045),h*.32,.022),.008,.008,.02,gold,[Math.PI/2,ry,0]);b.ball(at(knob*(w/2-.045),h*.32,.04),[.017,.017,.014],gold,[0,ry,0]);}
+}
 function displayIslandReal(b:Builder,w:number,d:number,h:number){
- // Fluted walnut base, stone top, slim brass frame; each shelf lit by an LED strip.
- b.box([0,.05,0],[w-.1,.1,d-.1],dark);b.box([0,h/2+.03,0],[w-.06,h-.1,d-.06],oak);b.box([0,h-.02,0],[w+.02,.04,d+.02],stone);
- for(const s of [-1,1]){const n=Math.round((w-.1)/.05);for(let i=0;i<n;i++)b.cyl([-w/2+.08+i*(w-.16)/(n-1),h/2+.02,s*(d/2-.025)],.014,.014,h-.2,oak);}
- for(const sx of [-1,1])for(const sz of [-1,1])b.box([sx*(w/2-.2),h+.62,sz*(d/2-.2)],[.022,1.24,.022],gold);
+ // Walnut curio base after the heritage gallery: plinth, raised-panel doors with rosettes and brass knobs,
+ // fluted corner pilasters, a dentil cornice under the stone top; brass étagère above with gallery ceramics.
+ const zen=PALETTE?.column==='shoji';
+ b.box([0,.05,0],[w-.1,.1,d-.1],dark);b.box([0,h/2+.03,0],[w-.06,h-.1,d-.06],oak);b.box([0,h-.02,0],[w+.04,.04,d+.04],stone);
+ b.box([0,.115,0],[w-.02,.03,d-.02],oak);b.box([0,h-.06,0],[w,.04,d],oak);b.box([0,h-.085,0],[w-.025,.012,d-.025],oak);
+ // Dentils under the cornice, all round.
+ for(const s of [-1,1]){const n=Math.floor((w-.06)/.045);for(let i=0;i<n;i++)b.box([-w/2+.05+i*(w-.1)/(n-1),h-.105,s*(d/2-.022)],[.022,.03,.02],oak);
+  const m=Math.floor((d-.06)/.045);for(let i=0;i<m;i++)b.box([s*(w/2-.022),h-.105,-d/2+.05+i*(d-.1)/(m-1)],[.02,.03,.022],oak);}
+ // Fluted pilasters at the four corners (both faces), with plinth and capital blocks.
+ for(const sx of [-1,1])for(const sz of [-1,1]){const px=sx*(w/2-.03),pz=sz*(d/2-.03);
+  b.box([px,(h-.12+.13)/2,pz],[.1,h-.25,.1],oak);b.box([px,.17,pz],[.11,.06,.11],oak);b.box([px,h-.15,pz],[.11,.05,.11],oak);
+  for(let f=-1;f<=1;f++){b.add2(new T.CylinderGeometry(.008,.008,h-.38,10,1,false,-Math.PI/2,Math.PI),[px-sx*.0+f*.026,(h+.01)/2,pz+sz*.05],oak,[0,sz>0?0:Math.PI,0]);
+   b.add2(new T.CylinderGeometry(.008,.008,h-.38,10,1,false,-Math.PI/2,Math.PI),[px+sx*.05,(h+.01)/2,pz+f*.026],oak,[0,sx>0?Math.PI/2:-Math.PI/2,0]);}}
+ // Door pairs on both long faces, a single panel on each end.
+ const run=w-.24,n=Math.max(2,Math.round(run/.5)),dw=run/n,dh=h-.3,dy=.14+dh/2;
+ for(const s of [-1,1])for(let i=0;i<n;i++)panelDoor(b,-run/2+dw*(i+.5),dy,s*(d/2-.02),dw,dh,s>0?0:Math.PI,i%2?-1:1);
+ for(const s of [-1,1])panelDoor(b,s*(w/2-.02),dy,0,d-.26,dh,s>0?Math.PI/2:-Math.PI/2,0);
+ // Brass étagère: posts, top rails, two walnut shelves with moulded edges and LED strips.
+ for(const sx of [-1,1])for(const sz of [-1,1]){b.box([sx*(w/2-.2),h+.62,sz*(d/2-.2)],[.022,1.24,.022],gold);b.ball([sx*(w/2-.2),h+1.255,sz*(d/2-.2)],[.022,.022,.022],gold);}
  b.box([0,h+1.24,d/2-.2],[w-.38,.022,.022],gold);b.box([0,h+1.24,-d/2+.2],[w-.38,.022,.022],gold);
- for(const y of [h+.5,h+1.04]){b.box([0,y,0],[w-.42,.03,d-.42],oak);b.box([0,y+.016,d/2-.21],[w-.42,.006,.012],gold);b.box([0,y-.022,0],[w-.5,.01,.03],'led');
-  for(let i=0;i<9;i++){const x=-w/2+.38+i*(w-.76)/8,k=i%3;
-   if(k===0){if(i%2)gingerJar(b,x,y+.015,0);else meiping(b,x,y+.015,0);}
-   else if(k===1){giftBox(b,x,y+.015,.05,i%2?'#b89a6a':'#ebe3d2');}
-   else{teaCaddy(b,x,y+.015,-.04);}}}
+ for(const sx of [-1,1])b.box([sx*(w/2-.2),h+1.24,0],[.022,.022,d-.38],gold);
+ const sw=w-.42,sd=d-.42;
+ for(const y of [h+.5,h+1.04]){b.box([0,y,0],[sw,.03,sd],oak);for(const s of [-1,1])b.cyl([0,y,s*sd/2],.016,.016,sw,oak,[0,0,Math.PI/2]);
+  b.box([0,y+.016,sd/2-.01],[sw,.006,.012],gold);b.box([0,y-.022,0],[sw-.08,.01,.03],'led');}
+ // Lower shelf: the restaurant's signature products with a few pieces; upper: the ceramics collection.
+ const lo=h+.515,hi=h+1.055,xs=(k:number,m:number)=>-sw/2+.22+k*(sw-.44)/(m-1);
+ for(let i=0;i<7;i++){const x=xs(i,7);
+  if(i===3){zen?bronzeVase(b,x,lo,0):kutaniJar(b,x,lo,0);continue;}
+  if(i%2===0){giftBox(b,x-.05,lo,.2,i%4?'#b89a6a':'#ebe3d2');teaCaddy(b,x+.08,lo,.2);teaCaddy(b,x,lo,-.22);}
+  else{zen?meiping(b,x,lo,.2):cobaltVase(b,x,lo,.22);gingerJar(b,x,lo,-.2);}}
+ for(let i=0;i<7;i++){const x=xs(i,7),zf=i%2?-.2:.2;
+  if(zen){[()=>bronzeVase(b,x,hi,zf,i),()=>meiping(b,x,hi,zf),()=>gingerJar(b,x,hi,zf)][i%3]();continue;}
+  [()=>kutaniJar(b,x,hi,zf,1.05),()=>satsumaVase(b,x,hi,zf),()=>charger(b,x,hi,zf,zf>0?0:Math.PI),()=>bronzeVase(b,x,hi,zf,i),()=>satsumaVase(b,x,hi,zf),()=>cobaltVase(b,x,hi,zf,1.1),()=>kutaniJar(b,x,hi,zf)][i]();
+  // The other face gets a companion piece so both sides of the island read full.
+  if(i%2===0)satsumaVase(b,x+.12,hi,-zf,.9);else cobaltVase(b,x-.1,hi,-zf,.85);}
 }
 function displayIsland(b:Builder,w:number,d:number,h:number){
  // Oak base cabinets with a stone top, an open brass frame above with two shelves of signature products.

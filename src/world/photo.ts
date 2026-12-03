@@ -49,3 +49,18 @@ export const grasscloth=(color:string)=>cached('grass'+color,()=>{
 /** A mural photo stretched once over its frame. */
 export const mural=(id:'pine_gold'|'pine_ink')=>cached('mural'+id,()=>new T.MeshPhysicalMaterial({map:photoMap(id,'diff',[1,1]),roughness:id==='pine_gold'?.45:.85,metalness:0,clearcoat:id==='pine_gold'?.25:0}));
 export const muralAspect=(id:'pine_gold'|'pine_ink')=>SETS[id].size[0]/SETS[id].size[1];
+
+/** Vase skins unrolled from the gallery close-up; on a turned body u runs round the turn
+ * (the ~100° strip mirrored four times) and v from foot to rim. */
+export type SkinId='vase_kutani'|'vase_satsuma'|'vase_bronze';
+export const vaseSkin=(id:SkinId)=>cached('skin'+id,()=>{
+ const t=loader.load(`/assets/photo/${id}/diff.jpg`);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ t.wrapS=T.MirroredRepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.repeat.set(4,1);
+ return id==='vase_bronze'
+  ?new T.MeshPhysicalMaterial({map:t,roughness:.5,metalness:.35,clearcoat:.3,clearcoatRoughness:.4})
+  :new T.MeshPhysicalMaterial({map:t,roughness:.32,clearcoat:1,clearcoatRoughness:.05});
+});
+
+/** Landscape painting (gallery feature artwork), stretched once over its canvas. */
+export const landscape=()=>cached('landscape',()=>new T.MeshPhysicalMaterial({map:photoMap('landscape','diff',[1,1]),roughness:.55,clearcoat:.35,clearcoatRoughness:.3}));
+export const landscapeAspect=()=>SETS.landscape.size[0]/SETS.landscape.size[1];
