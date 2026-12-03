@@ -8,6 +8,7 @@ import { useMemo, useRef } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sliceItems, doorSwing, toWorld, toWorldRotation, contract, type PlanItem } from '../data/layout';
 import { entities } from '../game/registry';
 import { useGame } from '../game/store';
@@ -47,27 +48,90 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
   const p=PALETTE!,wc=WC_WALLS.has(it.id);
   // Indochine dining walls: woven grasscloth (Royal Indochine Gold photos); Zen keeps fine plaster.
   const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):p.column==='chinoiserie'?grasscloth(p.wall):kit.paint(p.wall);
-  return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+  // Indochine dining walls: walnut chair rail with a brass bead, and a dentil course under the crown cornice.
+  const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
+  const trims=useMemo(()=>{if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
+   if(h>1.2){wood.push([[0,.9,0],[it.w,.045,it.d+.03]],[[0,.868,0],[it.w,.012,it.d+.018]]);brass.push([[0,.926,0],[it.w,.008,it.d+.036]]);}
+   if(real){const n=Math.max(1,Math.floor(it.w/.045)),step=it.w/n;
+    for(const s of [-1,1])for(let i=0;i<n;i++)wood.push([[-it.w/2+step*(i+.5),h-.142,s*(it.d/2+.011)],[.02,.032,.022]]);
+    wood.push([[0,h-.165,0],[it.w,.014,it.d+.03]]);}
+   return {wood,brass};},[classic,h,real,it.w,it.d]);
+  return <>{trims&&<><Trim parts={trims.wood} material={kit.wood(p.cornice)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
    {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall. */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
    {real&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
     {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}</>;
 }
-/** Realistic decorative column. Indochine: walnut wainscot, gold-ochre chinoiserie silk, bead mouldings.
+type Piece=[[number,number,number],[number,number,number]];
+/** Many small mouldings in one material, merged into a single mesh (UVs in metres). */
+function Trim({parts,material,castShadow=false}:{parts:Piece[];material:THREE.Material;castShadow?:boolean}){
+  const geometry=useMemo(()=>{const list=parts.map(([at,size])=>{const g=kit.metricBox(...size);g.translate(...at);return g.index?g.toNonIndexed():g;});
+   return list.length?mergeGeometries(list):null;},[JSON.stringify(parts)]);
+  if(!geometry)return null;
+  return <mesh geometry={geometry} material={material} castShadow={castShadow} receiveShadow/>;
+}
+/** Pieces laid on all four faces of a W x D box: f(len, put) where put(u, y, out, along, tall, deep) places one
+ * piece at u along the face, height y, standing `out` proud of the face plane. */
+function onFaces(W:number,D:number,f:(len:number,put:(u:number,y:number,out:number,along:number,tall:number,deep:number)=>Piece)=>Piece[]){
+  const all:Piece[]=[];
+  for(const s of [-1,1]){
+   all.push(...f(W,(u,y,out,a,t,d)=>[[u,y,s*(D/2+out+d/2)],[a,t,d]]));
+   all.push(...f(D,(u,y,out,a,t,d)=>[[s*(W/2+out+d/2),y,u],[d,t,a]]));}
+  return all;
+}
+/** A moulding ring round a W x D column: `out` beyond the face on every side. */
+const ring=(W:number,D:number,y:number,tall:number,out:number):Piece=>[[0,y,0],[W+out*2,tall,D+out*2]];
+/** Realistic decorative column. Indochine (after the heritage suite): stepped plinth, bolection-moulded wainscot
+ * panels, chair rail with a brass bead, chinoiserie silk framed by walnut stiles and a gilt fillet, then a frieze,
+ * dentil course and stepped cornice under the ceiling.
  * Dark Zen: charcoal timber with panel grooves and shoji linen sconces on the two long faces. */
 function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   const p=PALETTE!,W=it.w+.03,D=it.d+.03,base=Math.min(h,.95);
+  const trims=useMemo(()=>{
+   if(p.column!=='chinoiserie'||(!real&&h<2))return null;
+   const silkTop=real?h-.3:h,Ww=W+.02,Dw=D+.02;
+   const wood:Piece[]=[ring(W,D,.155,.02,.04),ring(W,D,base-.03,.016,.032),ring(W,D,base+.032,.028,.045)];
+   const dark:Piece[]=[ring(W,D,.07,.14,.05)];
+   const brass:Piece[]=[];
+   // Wainscot: a bolection frame (four mitred strips) round a raised field on every face.
+   const py0=.24,py1=base-.1,ph=py1-py0,pm=(py0+py1)/2;
+   wood.push(...onFaces(Ww,Dw,(len,put)=>{const a=len-.16;if(a<.08)return [];return [
+    put(0,py1,0,a,.026,.016),put(0,py0,0,a,.026,.016),put(-a/2+.013,pm,0,.026,ph,.016),put(a/2-.013,pm,0,.026,ph,.016),
+    put(0,pm,0,a-.1,ph-.1,.012)];}));
+   if(silkTop>base+.2){
+    // Silk frame: rails top and bottom, a gilt fillet just inside the walnut.
+    const y0=base+.065,y1=silkTop-.03,sm=(y0+y1)/2;
+    wood.push(...onFaces(W,D,(len,put)=>[put(0,base+.06,0,len,.05,.012),put(0,silkTop-.025,0,len,.05,.012)]));
+    brass.push(...onFaces(W,D,(len,put)=>{const a=len-.11-.01;return [put(0,y0+.026,0,a,.008,.008),put(0,y1-.026,0,a,.008,.008),
+     put(-a/2,sm,0,.008,y1-y0-.052,.008),put(a/2,sm,0,.008,y1-y0-.052,.008)];}));
+   }
+   const cornice:Piece[]=[];
+   if(real){
+    wood.push(ring(W,D,h-.25,.1,.015),ring(W,D,h-.143,.02,.06));
+    brass.push(ring(W,D,h-.195,.012,.024));
+    // Dentil course under the bed moulding.
+    wood.push(...onFaces(W,D,(len,put)=>{const out:Piece[]=[],n=Math.max(2,Math.floor((len+.04)/.045)),step=(len+.04)/n;
+     for(let i=0;i<n;i++)out.push(put(-(len+.04)/2+step*(i+.5),h-.17,.015,.02,.032,.022));return out;}));
+    cornice.push(ring(W,D,h-.1,.07,.1),ring(W,D,h-.035,.07,.08));
+    brass.push(ring(W,D,h-.064,.01,.106));
+   }
+   return {wood,dark,brass,cornice,silkTop};
+  },[W,D,h,base,real,p.column]);
   // Cutaway (1.05 m) views: a clean timber-clad section with a dark cut cap, no wallpaper stub.
   if(!real&&h<2)return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,h-.006,0]} size={[W+.004,.012,D+.004]} material={kit.paint(p.woodDark,.8)} castShadow={false}/></>;
-  if(p.column==='chinoiserie')return <>
+  if(trims){const top=trims.silkTop;return <>
    <MBox at={[0,base/2,0]} size={[W+.02,base,D+.02]} material={kit.wood()}/>
    <MBox at={[0,base,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/>
-   {h>base+.05&&<MBox at={[0,(base+.02+h-(real?.16:0))/2,0]} size={[W,h-(real?.16:0)-base-.02,D]} material={kit.chinoiserie()}/>}
+   {top>base+.05&&<MBox at={[0,(base+top)/2,0]} size={[W,top-base,D]} material={kit.chinoiserie()}/>}
+   {real&&<MBox at={[0,(top+h)/2,0]} size={[W,h-top,D]} material={kit.wood()}/>}
    {/* Walnut corner stiles frame each silk face like the panelled columns in the heritage suite. */}
-   {h>base+.05&&[[-1,-1],[-1,1],[1,-1],[1,1]].map(([sx,sz])=><MBox key={`st${sx}${sz}`} at={[sx*(W/2-.012),(base+h-(real?.13:0))/2,sz*(D/2-.012)]} size={[.055,h-(real?.13:0)-base,.055]} material={kit.wood()}/>)}
-   {real&&<><MBox at={[0,h-.13,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/><MBox at={[0,h-.052,0]} size={[W+.07,.11,D+.07]} material={kit.paint(p.cornice,.55)} castShadow={false}/></>}</>;
+   {top>base+.05&&[[-1,-1],[-1,1],[1,-1],[1,1]].map(([sx,sz])=><MBox key={`st${sx}${sz}`} at={[sx*(W/2-.012),(base+top)/2,sz*(D/2-.012)]} size={[.055,top-base,.055]} material={kit.wood()}/>)}
+   <Trim parts={trims.wood} material={kit.wood()}/>
+   <Trim parts={trims.dark} material={kit.wood(p.woodDark)}/>
+   <Trim parts={trims.brass} material={kit.brass()}/>
+   {trims.cornice.length>0&&<Trim parts={trims.cornice} material={kit.paint(p.cornice,.55)}/>}</>;}
   const sconce=h>2.3;
   return <>
    <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>

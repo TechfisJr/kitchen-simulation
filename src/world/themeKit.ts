@@ -71,12 +71,12 @@ export function chinoiserieTexture(){return texture('chinoiserie3',2048,2048,(x,
  x.lineCap='round';x.lineJoin='round';
  const INK='rgba(58,52,38,.75)',WHITE='#faf6ec',BARK='#5d4a36',TEAL=['#6f9e98','#4c7a75','#355c59'],GREEN=['#5f8f7c','#3f6b5d','#2c4c43'];
  // Silk ground: pale gold, soft clouding, horizontal slubs.
- const g0=x.createLinearGradient(0,0,w,h);g0.addColorStop(0,'#dcc48e');g0.addColorStop(.5,'#e3cd9a');g0.addColorStop(1,'#d8bf88');x.fillStyle=g0;x.fillRect(0,0,w,h);
+ x.fillStyle='#dfc893';x.fillRect(0,0,w,h);
  const around=(cx:number,cy:number,pad:number,f:(ox:number,oy:number)=>void)=>{for(const ox of [-w,0,w])for(const oy of [-h,0,h])
   if(cx+ox>-pad&&cx+ox<w+pad&&cy+oy>-pad&&cy+oy<h+pad)f(ox,oy);};
  for(let i=0;i<60;i++){const cx=r()*w,cy=r()*h,rad=r()*360+140,dark=r()<.5;around(cx,cy,rad,(ox,oy)=>{const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,rad);
   g.addColorStop(0,dark?'rgba(150,118,66,.09)':'rgba(250,234,196,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx+ox-rad,cy+oy-rad,rad*2,rad*2);});}
- for(let i=0;i<7000;i++){x.fillStyle=`rgba(${r()<.5?'255,244,214':'120,92,52'},${r()*.06})`;x.fillRect(r()*w,r()*h,r()*70+8,1);}
+ for(let i=0;i<7000;i++){const sx=r()*w,sy=r()*h,sl=r()*70+8;x.fillStyle=`rgba(${r()<.5?'255,244,214':'120,92,52'},${r()*.06})`;x.fillRect(sx,sy,sl,1);if(sx+sl>w)x.fillRect(sx-w,sy,sl,1);}
  const blade=(q:()=>number,px:number,py:number,ang:number,len:number,wd:number,c0:string,c1:string,bend=.25)=>{
   // Tapered leaf with a gradient and a fine ink edge.
   x.save();x.translate(px,py);x.rotate(ang);const g=x.createLinearGradient(0,-wd,0,wd);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;
