@@ -72,7 +72,12 @@ export const VERSIONS:PlanVersion[]=[
    {kind:'walnut',rect:[9.3,12.4,15.2,18.4]},
    {kind:'wc',rect:[.3,10.2,5.3,18.2]},
   ],
-  strips:null},
+  // Widened aisles, on lines that cross no equipment, table or seat (checked against this revision,
+  // drawing and realistic items alike):
+  //  - y=4.12  kitchen aisle between the south prep row (edge 4.02) and the hot line (4.89): 0.87 → 1.47 m;
+  //            below both floor drains so they stay with the ice maker and the wok; the lift core stays centred
+  //  - x=18.43 east dining room, clear of every table and chair                                   (+0.50 m)
+  strips:{x:[{at:18.43,add:.5}],y:[{at:4.12,add:.6}]}},
  {id:'v10.14',short:'Bản 10.14',label:'SOLAVITA work in progress 14/10 · tầng 3',date:'2026-10-14',
   source:'20261014_SOLAVITA_WORK IN PROGRESS — trang 2',drawingCapacity:'66–68 khách',
   summary:['2 phòng riêng 22 m² và 23 m² có vách di động','Khu đồ uống ở hốc phía đông bếp','Khu rửa chén ở góc tây bắc bếp trong'],
