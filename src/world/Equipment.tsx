@@ -50,13 +50,15 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
   const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):p.column==='chinoiserie'?grasscloth(p.wall):kit.paint(p.wall);
   // Indochine dining walls: walnut chair rail with a brass bead, and a dentil course under the crown cornice.
   const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
-  const trims=useMemo(()=>{if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
+  const trims=useMemo(()=>{
+   if(p.column==='shoji'&&!wc&&!kitchen)return real?{wood:[[[0,h-.115,0],[it.w,.055,it.d+.062]],[[0,h-.151,0],[it.w,.016,it.d+.035]]] as Piece[],brass:[] as Piece[]}:null;
+   if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
    if(h>1.2){wood.push([[0,.9,0],[it.w,.045,it.d+.03]],[[0,.868,0],[it.w,.012,it.d+.018]]);brass.push([[0,.926,0],[it.w,.008,it.d+.036]]);}
    if(real){const n=Math.max(1,Math.floor(it.w/.045)),step=it.w/n;
     for(const s of [-1,1])for(let i=0;i<n;i++)wood.push([[-it.w/2+step*(i+.5),h-.142,s*(it.d/2+.011)],[.02,.032,.022]]);
     wood.push([[0,h-.165,0],[it.w,.014,it.d+.03]]);}
    return {wood,brass};},[classic,h,real,it.w,it.d]);
-  return <>{trims&&<><Trim parts={trims.wood} material={kit.wood(p.cornice)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+  return <>{trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
    {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall. */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
@@ -118,6 +120,23 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    }
    return {wood,dark,brass,cornice,silkTop};
   },[W,D,h,base,real,p.column]);
+  // Dark Zen (dark suite references): one tall sunk panel per face outlined by a fine bead, a stepped plinth,
+  // and a capital of frieze, small dentils and a stepped cornice in the same charcoal timber.
+  const zen=useMemo(()=>{
+   if(p.column==='chinoiserie'||(!real&&h<2))return null;
+   const wood:Piece[]=[ring(W,D,.135,.018,.018),ring(W,D,.155,.01,.008)],dark:Piece[]=[ring(W,D,.065,.13,.012)],cornice:Piece[]=[];
+   const top=real?h-.3:h-.08,y0=.26,ym=(y0+top)/2,ph=top-y0;
+   wood.push(...onFaces(W,D,(len,put)=>{const a=len-.12;if(a<.1)return [];return [
+    put(0,top,0,a,.018,.012),put(0,y0,0,a,.018,.012),put(-a/2+.009,ym,0,.018,ph,.012),put(a/2-.009,ym,0,.018,ph,.012),
+    put(0,top-.03,0,a-.07,.006,.004),put(0,y0+.03,0,a-.07,.006,.004),put(-a/2+.035,ym,0,.006,ph-.06,.004),put(a/2-.035,ym,0,.006,ph-.06,.004)];}));
+   if(real){
+    wood.push(ring(W,D,h-.24,.1,.01),ring(W,D,h-.183,.014,.02),ring(W,D,h-.135,.02,.05));
+    wood.push(...onFaces(W,D,(len,put)=>{const out:Piece[]=[],L=len+.02,n=Math.max(2,Math.floor(L/.04)),step=L/n;
+     for(let i=0;i<n;i++)out.push(put(-L/2+step*(i+.5),h-.16,.01,.016,.026,.018));return out;}));
+    cornice.push(ring(W,D,h-.095,.06,.085),ring(W,D,h-.035,.07,.07));
+   }
+   return {wood,dark,cornice};
+  },[W,D,h,real,p.column]);
   // Cutaway (1.05 m) views: a clean timber-clad section with a dark cut cap, no wallpaper stub.
   if(!real&&h<2)return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,h-.006,0]} size={[W+.004,.012,D+.004]} material={kit.paint(p.woodDark,.8)} castShadow={false}/></>;
@@ -136,8 +155,8 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   return <>
    <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,.06,0]} size={[W+.02,.12,D+.02]} material={kit.wood(p.woodDark)} castShadow={false}/>
-   {[-1,1].map(s=><MBox key={s} at={[0,h*.5,s*(D/2+.002)]} size={[.01,h-.3,.006]} material={kit.wood(p.woodDark)} castShadow={false}/>)}
-   {real&&<MBox at={[0,h-.057,0]} size={[W+.06,.12,D+.06]} material={kit.paint(p.cornice,.55)} castShadow={false}/>}
+   {zen&&<><Trim parts={zen.wood} material={kit.wood(p.wood,.6)}/><Trim parts={zen.dark} material={kit.wood(p.woodDark)}/>
+    {zen.cornice.length>0&&<Trim parts={zen.cornice} material={kit.paint(p.cornice,.55)}/>}</>}
    {sconce&&[-1,1].map(s=><group key={'s'+s} position={[0,1.75,s*(D/2+.045)]} rotation={[0,s<0?Math.PI:0,0]}>
     <MBox at={[0,0,-.02]} size={[.2,.66,.05]} material={kit.wood(p.woodDark)} castShadow={false}/>
     <mesh position={[0,0,.008]} material={kit.shoji()}><planeGeometry args={[.16,.6]}/></mesh></group>)}</>;
