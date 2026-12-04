@@ -31,9 +31,11 @@ export function photoMap(id:PhotoId,map:'diff'|'nor'='diff',repeat?:[number,numb
 const materials=new Map<string,T.MeshPhysicalMaterial>();
 function cached(key:string,make:()=>T.MeshPhysicalMaterial){let m=materials.get(key);if(!m){m=make();materials.set(key,m);}return m;}
 
-/** Hand-tufted carpet: deep matt pile, the pattern raised by the normal map. */
+/** Hand-tufted carpet: deep matt pile, the pattern raised by the normal map.
+ * The face is the navy-and-gold bird-and-vine design from the MAP THẢM sheets. */
+export const CARPET:PhotoId='rug_birds';
 export const carpet=(repeat?:[number,number])=>cached('carpet'+repeat,()=>new T.MeshPhysicalMaterial({
- map:photoMap('royal_carpet','diff',repeat),normalMap:photoMap('royal_carpet','nor',repeat),normalScale:new T.Vector2(.8,.8),
+ map:photoMap(CARPET,'diff',repeat),normalMap:photoMap(CARPET,'nor',repeat),normalScale:new T.Vector2(.8,.8),
  roughness:.95,sheen:.6,sheenColor:new T.Color('#3a4266'),sheenRoughness:.8,polygonOffset:true,polygonOffsetFactor:-8}));
 
 /** Polished Portoro marble (black with gold and white veins). */
@@ -60,6 +62,10 @@ export const vaseSkin=(id:SkinId)=>cached('skin'+id,()=>{
   ?new T.MeshPhysicalMaterial({map:t,roughness:.5,metalness:.35,clearcoat:.3,clearcoatRoughness:.4})
   :new T.MeshPhysicalMaterial({map:t,roughness:.32,clearcoat:1,clearcoatRoughness:.05});
 });
+
+/** Chinoiserie silk (MAP THẢM hand-painted repeat on gold grasscloth) for the Indochine columns; metric UVs. */
+export const silk=()=>cached('silk',()=>new T.MeshPhysicalMaterial({map:photoMap('silk_chino'),normalMap:photoMap('silk_chino','nor'),normalScale:new T.Vector2(.35,.35),
+ color:new T.Color(1.08,1.06,1.02),roughness:.62,sheen:.6,sheenColor:new T.Color('#f2dcb0'),sheenRoughness:.45}));
 
 /** Landscape painting (gallery feature artwork), stretched once over its canvas. */
 export const landscape=()=>cached('landscape',()=>new T.MeshPhysicalMaterial({map:photoMap('landscape','diff',[1,1]),roughness:.55,clearcoat:.35,clearcoatRoughness:.3}));

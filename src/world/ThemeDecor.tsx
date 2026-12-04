@@ -65,7 +65,7 @@ const NAVY='#262a3d',GOLD='#b8995e',INLAY=.22,INLAY_STONE='#efe4cc';
 function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number];rot:number;round:boolean}){
  const [w,d]=size,band=.14,line=.022,pile=.016;
  const parts=useMemo(()=>{
-  const per=photo.photoSize('royal_carpet');
+  const per=photo.photoSize(photo.CARPET);
   const field0=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]]);
   // Floor zones sit a few mm lower but carry polygon offsets down to about -9; stay ahead of them.
   const ahead=<M extends T.Material>(m:M,f:number)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=f;return m;};

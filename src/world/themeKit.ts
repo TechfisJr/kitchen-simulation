@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {PALETTE,type Palette} from '../data/themes';
 import {pbr} from './pbr';
-import {portoro} from './photo';
+import {portoro,silk} from './photo';
 
 /* =====================================================================
  * Realistic themes: procedural CanvasTextures (wood grain, woven fabric, natural stone,
@@ -63,102 +63,6 @@ export function stoneTexture(base:string,vein:string,period=1.2,tile=0){return t
  for(let i=0;i<500;i++){x.fillStyle=shade(vein,1,.12);x.fillRect(r()*w,r()*h,1.5,1.5);}
  if(tile){x.strokeStyle=shade(base,.7,.55);x.lineWidth=2.5;for(let i=0;i<=tile;i++){const p=i*w/tile;x.beginPath();x.moveTo(p,0);x.lineTo(p,h);x.moveTo(0,p);x.lineTo(w,p);x.stroke();}}
 },[period,period]);}
-/** Chinoiserie silk wallpaper (Indochine columns), after the heritage-suite reference: a pale gold silk ground
- * strewn with small hand-painted vignettes (blossom trees, bamboo clumps, orchid tufts, teal rocks, wave strokes,
- * birds and seal marks) in fine ink outline. Period 1.1 m, tiles both ways.
- * Each vignette draws from its own seeded rng, so it can be repeated at the wrap offsets identically. */
-export function chinoiserieTexture(){return texture('chinoiserie3',2048,2048,(x,w,h,r)=>{
- x.lineCap='round';x.lineJoin='round';
- const INK='rgba(58,52,38,.75)',WHITE='#faf6ec',BARK='#5d4a36',TEAL=['#6f9e98','#4c7a75','#355c59'],GREEN=['#5f8f7c','#3f6b5d','#2c4c43'];
- // Silk ground: pale gold, soft clouding, horizontal slubs.
- x.fillStyle='#dfc893';x.fillRect(0,0,w,h);
- const around=(cx:number,cy:number,pad:number,f:(ox:number,oy:number)=>void)=>{for(const ox of [-w,0,w])for(const oy of [-h,0,h])
-  if(cx+ox>-pad&&cx+ox<w+pad&&cy+oy>-pad&&cy+oy<h+pad)f(ox,oy);};
- for(let i=0;i<60;i++){const cx=r()*w,cy=r()*h,rad=r()*360+140,dark=r()<.5;around(cx,cy,rad,(ox,oy)=>{const g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,rad);
-  g.addColorStop(0,dark?'rgba(150,118,66,.09)':'rgba(250,234,196,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx+ox-rad,cy+oy-rad,rad*2,rad*2);});}
- for(let i=0;i<7000;i++){const sx=r()*w,sy=r()*h,sl=r()*70+8;x.fillStyle=`rgba(${r()<.5?'255,244,214':'120,92,52'},${r()*.06})`;x.fillRect(sx,sy,sl,1);if(sx+sl>w)x.fillRect(sx-w,sy,sl,1);}
- const blade=(q:()=>number,px:number,py:number,ang:number,len:number,wd:number,c0:string,c1:string,bend=.25)=>{
-  // Tapered leaf with a gradient and a fine ink edge.
-  x.save();x.translate(px,py);x.rotate(ang);const g=x.createLinearGradient(0,-wd,0,wd);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;
-  const t=len*bend*(q()-.3);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(len*.45,-wd*1.2+t*.3,len,t);x.quadraticCurveTo(len*.5,wd*.9+t*.3,0,0);x.fill();
-  x.strokeStyle=INK;x.lineWidth=.9;x.stroke();x.restore();};
- const flower=(px:number,py:number,fr:number,rot:number)=>{
-  x.save();x.translate(px,py);x.rotate(rot);x.fillStyle=WHITE;x.strokeStyle='rgba(120,110,90,.55)';x.lineWidth=.8;
-  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;x.beginPath();x.ellipse(Math.cos(a)*fr*.55,Math.sin(a)*fr*.55,fr*.48,fr*.4,a,0,Math.PI*2);x.fill();x.stroke();}
-  x.fillStyle='#c9a24e';x.beginPath();x.arc(0,0,fr*.2,0,Math.PI*2);x.fill();x.restore();};
- const tuft=(q:()=>number,px:number,py:number,n:number,len:number,col:string)=>{
-  x.strokeStyle=col;for(let k=0;k<n;k++){const a=-Math.PI/2+(q()-.5)*1.6,l=len*(.5+q()*.6),bend=(q()-.5)*.8;x.lineWidth=1.4+q()*1.2;
-   x.beginPath();x.moveTo(px+(q()-.5)*20,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5,py+Math.sin(a)*l*.5,px+Math.cos(a+bend)*l,py+Math.sin(a+bend)*l);x.stroke();}};
- const rock=(q:()=>number,px:number,py:number,rw:number)=>{
-  // Overlapping teal mounds with darker shadow sides and ink outline.
-  const n=2+Math.floor(q()*3);for(let k=0;k<n;k++){const bx=px+(q()-.5)*rw,by=py-q()*rw*.25,rx=rw*(.3+q()*.35),ry=rx*(.55+q()*.3);
-   const g=x.createLinearGradient(bx,by-ry,bx+rx*.4,by+ry);g.addColorStop(0,TEAL[0]);g.addColorStop(.6,TEAL[1]);g.addColorStop(1,TEAL[2]);x.fillStyle=g;
-   x.beginPath();x.ellipse(bx,by,rx,ry,(q()-.5)*.4,Math.PI,0);x.closePath();x.fill();x.strokeStyle=INK;x.lineWidth=1.2;x.stroke();
-   x.strokeStyle='rgba(30,60,58,.5)';x.lineWidth=1;for(let d=0;d<4;d++){const dx=bx+(q()-.5)*rx,dy=by-q()*ry*.6;x.beginPath();x.moveTo(dx,dy);x.lineTo(dx+6,dy+2);x.stroke();}}};
- const waves=(q:()=>number,px:number,py:number,len:number)=>{
-  x.strokeStyle='rgba(98,104,86,.8)';for(let row=0;row<3;row++){const y=py+row*13,l=len*(1-row*.18),ph=q()*6;x.lineWidth=2.2-row*.4;x.beginPath();
-   for(let s=0;s<=24;s++){const t=s/24,xx=px+row*9+t*l,yy=y+Math.sin(t*Math.PI*3+ph)*5;s?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();}
-  x.beginPath();x.arc(px+len*.55,py-4,7,Math.PI,Math.PI*2.4);x.stroke();};
- const birds=(q:()=>number,px:number,py:number)=>{
-  x.strokeStyle='rgba(70,58,44,.85)';x.lineWidth=1.6;const n=1+Math.floor(q()*3);
-  for(let k=0;k<n;k++){const bx=px+k*26+(q()-.5)*10,by=py+(q()-.5)*16,s=7+q()*5;x.beginPath();x.moveTo(bx-s,by-s*.4);x.quadraticCurveTo(bx-s*.4,by-s*.5,bx,by);x.quadraticCurveTo(bx+s*.4,by-s*.6,bx+s,by-s*.5);x.stroke();}};
- const seal=(q:()=>number,px:number,py:number)=>{
-  // A short column of calligraphy and a vermilion seal.
-  x.strokeStyle='rgba(72,58,42,.8)';x.lineWidth=1.6;for(let k=0;k<3+Math.floor(q()*3);k++){const y=py+k*14;x.beginPath();x.moveTo(px-5,y);x.lineTo(px+5,y+2);x.moveTo(px,y-4);x.lineTo(px+(q()-.5)*6,y+7);x.stroke();}
-  x.fillStyle='rgba(168,58,40,.85)';x.fillRect(px+10,py+4,9,9);};
- const tree=(q:()=>number,px:number,py:number,sz:number)=>{
-  // Gnarled blossom tree on a grassy knoll: tapering trunk, two or three limbs, white blossom clusters with leaf dabs.
-  tuft(q,px,py,14,sz*.18,'#6f8758');
-  const limb=(bx:number,by:number,ang:number,len:number,wd:number,d:number)=>{
-   let ax=bx,ay=by;const steps=7;
-   for(let s=0;s<steps;s++){const nx=ax+Math.cos(ang)*len/steps,ny=ay+Math.sin(ang)*len/steps,ww=wd*(1-s/steps*.6);
-    x.strokeStyle='#3c2e22';x.lineWidth=ww+1.6;x.beginPath();x.moveTo(ax,ay);x.lineTo(nx,ny);x.stroke();
-    x.strokeStyle=BARK;x.lineWidth=ww;x.beginPath();x.moveTo(ax,ay);x.lineTo(nx,ny);x.stroke();
-    x.strokeStyle='rgba(170,140,100,.5)';x.lineWidth=ww*.25;x.beginPath();x.moveTo(ax-ww*.2,ay);x.lineTo(nx-ww*.2,ny);x.stroke();
-    ax=nx;ay=ny;ang+=(q()-.5)*.55;
-    if(d<2&&s>2&&q()<.35)limb(ax,ay,ang+(q()<.5?-1:1)*(.6+q()*.4),len*.55,ww*.6,d+1);}
-   // Blossom cluster at the tip.
-   const n=8+Math.floor(q()*10);for(let k=0;k<n;k++){const a=q()*Math.PI*2,rr=q()*sz*.13;
-    if(q()<.3)blade(q,ax+Math.cos(a)*rr,ay+Math.sin(a)*rr,q()*6,14+q()*10,4,GREEN[0],GREEN[1]);
-    flower(ax+Math.cos(a)*rr,ay+Math.sin(a)*rr*.7,6+q()*4,q()*6);}};
-  limb(px,py,-Math.PI/2+(q()-.5)*.5,sz*.42,13,0);limb(px,py-sz*.15,-Math.PI/2+(q()<.5?-.8:.8),sz*.32,8,1);
-  if(q()<.6)rock(q,px+sz*.18,py+4,sz*.16);};
- const bamboo=(q:()=>number,px:number,py:number,sz:number)=>{
-  const n=2+Math.floor(q()*2);
-  for(let k=0;k<n;k++){const bx=px+(k-n/2)*16+(q()-.5)*8,lean=(q()-.5)*.25,top=sz*(.55+q()*.35),wd=5+q()*2;let y=py,cx=bx;
-   while(y>py-top){const seg=28+q()*16,ny=Math.max(py-top,y-seg),nx=cx+lean*(y-ny);
-    x.strokeStyle=GREEN[2];x.lineWidth=wd+1.4;x.beginPath();x.moveTo(cx,y);x.lineTo(nx,ny+2);x.stroke();
-    x.strokeStyle=GREEN[0];x.lineWidth=wd;x.beginPath();x.moveTo(cx,y);x.lineTo(nx,ny+2);x.stroke();
-    x.strokeStyle=GREEN[2];x.lineWidth=1.4;x.beginPath();x.moveTo(nx-wd*.7,ny);x.lineTo(nx+wd*.7,ny);x.stroke();
-    if(q()<.45){const dir=q()<.5?-1:1,m=3+Math.floor(q()*3);for(let l=0;l<m;l++)blade(q,nx,ny,(dir<0?Math.PI:0)+dir*(.2+l*.32+q()*.15),30+q()*26,6+q()*2,l%2?GREEN[0]:GREEN[1],GREEN[2],.4);}
-    cx=nx;y=ny;}}
-  tuft(q,px,py,8,sz*.12,'#6f8758');};
- const orchid=(q:()=>number,px:number,py:number,sz:number)=>{
-  // Arching grass blades with stems of white florets (the lily-grass tufts in the reference).
-  for(let k=0;k<12;k++){const a=-Math.PI/2+(q()-.5)*2.2,l=sz*(.18+q()*.22);
-   x.strokeStyle=k%3?GREEN[1]:'#7d9466';x.lineWidth=2+q()*1.5;x.beginPath();x.moveTo(px,py);
-   x.quadraticCurveTo(px+Math.cos(a)*l*.6,py+Math.sin(a)*l*.9,px+Math.cos(a)*l*1.1,py+Math.sin(a)*l*.6+l*.2);x.stroke();}
-  for(let k=0;k<3+Math.floor(q()*3);k++){const a=-Math.PI/2+(q()-.5)*.9,l=sz*(.25+q()*.18),tx=px+Math.cos(a)*l,ty=py+Math.sin(a)*l;
-   x.strokeStyle='#6c7f56';x.lineWidth=1.3;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l*.5+6,py+Math.sin(a)*l*.5,tx,ty);x.stroke();
-   for(let f=0;f<5;f++){const t=.55+f*.1;flower(px+(tx-px)*t+(f%2?5:-5),py+(ty-py)*t,4+q()*1.5,q()*6);}}};
- // Staggered grid of vignettes: 5 columns x 5 rows, each with a lead motif and two small fillers.
- const COLS=5,ROWS=5,cw=w/COLS,ch=h/ROWS,kinds=['tree','bamboo','orchid','rock','tree','orchid','bamboo','tree','rock'];
- let seed=7;
- for(let row=0;row<ROWS;row++)for(let col=0;col<COLS;col++){
-  const kind=kinds[(row*4+col*2+(row%2))%kinds.length],cx=(col+(row%2)*.5+.5)*cw+(r()-.5)*cw*.25,cy=(row+.8)*ch+(r()-.5)*ch*.1,s=++seed*7919;
-  around(cx,cy,cw*1.2,(ox,oy)=>{const q=rng(s);x.save();x.translate(ox,oy);
-   if(kind==='tree')tree(q,cx,cy,ch*1.15);else if(kind==='bamboo')bamboo(q,cx,cy,ch*1.1);else if(kind==='orchid')orchid(q,cx,cy,ch*1.2);
-   else{rock(q,cx,cy,ch*.36);tuft(q,cx-24,cy,12,ch*.18,'#6f8758');orchid(q,cx+34,cy+2,ch*.75);}
-   x.restore();});
-  for(let f=0;f<2;f++){const fx=cx+(f?1:-1)*cw*(.3+r()*.12),fy=cy-ch*(.35+r()*.4),filler=Math.floor(r()*4);
-   around(fx,fy,cw,(ox,oy)=>{const q=rng(s+1+f);x.save();x.translate(ox,oy);
-    if(filler===0)waves(q,fx-60,fy,130);else if(filler===1)birds(q,fx,fy);else if(filler===2){seal(q,fx,fy);waves(q,fx-90,fy+60,100);}
-    else{tuft(q,fx,fy+20,9,ch*.14,'#7d9466');flower(fx-8,fy+2,5,1);flower(fx+10,fy-6,5,2);}
-    x.restore();});}
- }
- // A thin varnish to settle the paint into the silk.
- x.globalCompositeOperation='multiply';x.fillStyle='rgba(244,232,206,.25)';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';
-},[1.1,1.1]);}
 /** Painting for the wall behind the bar (3:2). */
 export function paintingTexture(kind:Palette['painting']){return texture('painting'+kind,1600,1066,(x,w,h,r)=>{
  if(kind==='teal-botanical'){
@@ -254,8 +158,8 @@ export const glass=(color='#dfe8e6',opacity=.32)=>cached('glass'+color+opacity,(
 export const mirror=()=>cached('mirror',()=>new T.MeshStandardMaterial({color:'#cfd8d6',metalness:.95,roughness:.04,side:T.DoubleSide}));
 export const ceramic=(color:string)=>cached('ceramic'+color,()=>new T.MeshPhysicalMaterial({color,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.05}));
 // Silk: painted map over a fine linen weave, soft sheen at grazing angles.
-export const chinoiserie=()=>cached('chinoiserie',()=>{const weave=pbr('rough_linen',{period:.18});
- return new T.MeshPhysicalMaterial({map:chinoiserieTexture(),normalMap:weave.normalMap,normalScale:new T.Vector2(.35,.35),roughness:.62,metalness:0,sheen:.6,sheenColor:new T.Color('#f2dcb0'),sheenRoughness:.45});});
+/** Chinoiserie silk on the Indochine columns: the hand-painted MAP THẢM repeat (see photo.silk). */
+export const chinoiserie=()=>silk();
 export const bead=(color:string)=>cached('bead'+color,()=>new T.MeshStandardMaterial({map:beadTexture(color),roughness:.45,metalness:color===P().brass?.6:0}));
 export const shoji=()=>cached('shoji',()=>new T.MeshStandardMaterial({map:shojiTexture(),emissive:'#ffd9a0',emissiveMap:shojiTexture(),emissiveIntensity:1.1,roughness:.8}));
 export const cnc=()=>cached('cnc',()=>new T.MeshStandardMaterial({map:cncTexture(P().wood),alphaTest:.5,side:T.DoubleSide,roughness:.6}));

@@ -23,6 +23,15 @@ import numpy as np
 HERE = os.path.dirname(__file__)
 SRC = os.path.join(HERE, '..', 'assets', 'sample_assets', 'WhatsApp Unknown 2026-12-01 at 12.47.26 PM')
 OUT = os.path.join(HERE, '..', 'public', 'assets', 'photo')
+MAPS = os.path.join(HERE, '..', 'assets', 'sample_assets', 'MAP THẢM', 'MAP THẢM')
+
+
+def load_map(name):
+    """A pattern sheet from the MAP THẢM folder (cv2.imread cannot open non-ASCII paths on Windows)."""
+    im = cv2.imdecode(np.fromfile(os.path.join(MAPS, name), np.uint8), cv2.IMREAD_COLOR)
+    if im is None:
+        raise FileNotFoundError(name)
+    return im.astype(np.float32) / 255
 
 
 def load(rel):
@@ -164,6 +173,25 @@ def main():
         sk = sharpen(unwrap(cur, cx, rows), 0.4)
         save(name + '/diff.jpg', sk, 92)
         manifest[name] = {'size': [1, 1], 'maps': ['diff']}
+
+    # Chinoiserie silk for the Indochine columns (MAP THẢM, hand-painted repeat on gold grasscloth):
+    # lifted towards the pale gold of the heritage-suite columns, made to tile.
+    silk = load_map('leg_429999798_f62c55c260ea479ea3bb67d6c873e229_master.jpg')
+    silk = seamless(flatten(silk, 160), 0.1)
+    lum = silk.mean(2, keepdims=True)
+    silk = np.clip(silk * 0.72 + 0.28 * np.float32([0.62, 0.8, 0.9]) * (0.6 + lum), 0, 1)   # BGR pale gold
+    silk = sharpen(cv2.resize(silk, (1220, 1600), interpolation=cv2.INTER_LANCZOS4), 0.5, 1.4)
+    save('silk_chino/diff.jpg', silk, 92)
+    save('silk_chino/nor.jpg', normal_from(silk, 3))
+    manifest['silk_chino'] = {'size': [0.7, 0.92], 'maps': ['diff', 'nor']}
+
+    # Navy-and-gold bird carpet (MAP THẢM): the rug face inside its own edge, made to tile for the Royal rugs.
+    rug = load_map('Thảm hoa chim vàng trên nền chàm.png')[34:-34, 34:-34]
+    rug = seamless(flatten(rug, 220), 0.12)
+    rug = sharpen(cv2.resize(rug, (1366, 2048), interpolation=cv2.INTER_LANCZOS4), 0.35)
+    save('rug_birds/diff.jpg', rug, 92)
+    save('rug_birds/nor.jpg', normal_from(rug, 8))
+    manifest['rug_birds'] = {'size': [1.6, 2.4], 'maps': ['diff', 'nor']}
 
     # Mean linear albedo of each colour map: the runtime can retint a finish to an exact colour.
     for name, e in manifest.items():
