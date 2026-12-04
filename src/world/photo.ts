@@ -74,6 +74,10 @@ export const silkTeal=()=>cached('silkTeal',()=>new T.MeshPhysicalMaterial({map:
 export const blossomFabric=()=>cached('blossom',()=>new T.MeshPhysicalMaterial({map:photoMap('fabric_blossom'),normalMap:photoMap('fabric_blossom','nor'),normalScale:new T.Vector2(.5,.5),
  roughness:.85,sheen:.7,sheenColor:new T.Color('#6f86c4'),sheenRoughness:.6}));
 
+/** Gold-ground pine painting (MAP THẢM) for the Lumière bar wall, stretched once over its canvas. */
+export const art=()=>cached('art',()=>new T.MeshPhysicalMaterial({map:photoMap('art_pine','diff',[1,1]),roughness:.5,clearcoat:.3,clearcoatRoughness:.25}));
+export const artAspect=()=>SETS.art_pine.size[0]/SETS.art_pine.size[1];
+
 /** Landscape painting (gallery feature artwork), stretched once over its canvas. */
 export const landscape=()=>cached('landscape',()=>new T.MeshPhysicalMaterial({map:photoMap('landscape','diff',[1,1]),roughness:.55,clearcoat:.35,clearcoatRoughness:.3}));
 export const landscapeAspect=()=>SETS.landscape.size[0]/SETS.landscape.size[1];

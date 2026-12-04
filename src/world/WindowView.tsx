@@ -14,6 +14,7 @@ import {THEME} from '../data/themes';
 const VIEWS:Record<string,{url:string;intensity:number;turn:number}>={
  indochine:{url:'/assets/hdri/city_day.jpg',intensity:1.15,turn:.85},
  zen:{url:'/assets/hdri/city_night.jpg',intensity:.9,turn:.1},
+ luxe:{url:'/assets/hdri/city_night.jpg',intensity:1,turn:.35},
 };
 
 let cache:{url:string;tex:Promise<T.Texture>}|null=null;

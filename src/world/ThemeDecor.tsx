@@ -26,15 +26,21 @@ function Painting({wall,p}:{wall:PlanItem;p:Palette}){
  const pier=item('col_p22_door'),left=wall.x-wall.w/2,right=pier?pier.x-pier.w/2:wall.x+wall.w/2;
  // Indochine: the Vietnamese limestone-valley painting from the heritage gallery (the reference names it for
  // this frame); Zen: the ink-wash pines.
- const indo=p.painting==='teal-botanical';
- const W=Math.min(2.6,right-left-.3),H=W/(indo?photo.landscapeAspect():photo.muralAspect('pine_ink')),y=1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
- const art=indo?photo.landscape():photo.mural('pine_ink');
- const frame=indo?kit.wood():kit.wood(p.woodDark,.6);
+ // Lumière: the gold-ground pine painting (MAP THẢM) in a slim champagne-bronze frame.
+ const indo=p.painting==='teal-botanical',gold=p.painting==='gold-pine';
+ const aspect=indo?photo.landscapeAspect():gold?photo.artAspect():photo.muralAspect('pine_ink');
+ const W=Math.min(gold?1.95:2.6,right-left-.3),H=W/aspect,y=gold?1.92:1.85,face=wall.d/2,cx=(left+right)/2-wall.x;
+ const art=indo?photo.landscape():gold?photo.art():photo.mural('pine_ink');
+ const frame=indo?kit.wood():gold?kit.brass():kit.wood(p.woodDark,.6);
  // Stepped moulded frame: outer flat, raised ogee bead, inner slip, each rail mitred as four boxes.
  const rails=(inW:number,inH:number,bw:number,t:number,z:number)=>[[0,(inH+bw)/2,inW+2*bw,bw],[0,-(inH+bw)/2,inW+2*bw,bw],[(inW+bw)/2,0,bw,inH],[-(inW+bw)/2,0,bw,inH]].map(([x,yy,ww,hh],i)=>
   <mesh key={z+'-'+i} position={[x,y+yy,face+z]} geometry={kit.metricBox(ww,hh,t)} material={frame} castShadow/>);
  return <group position={[wall.x,0,wall.y]} rotation={[0,-wall.rot*Math.PI/180,0]}><group position={[cx,0,0]}>
-  {rails(W+.1,H+.1,.07,.04,.02)}{rails(W+.03,H+.03,.035,.06,.03)}{rails(W,H,.015,.045,.0225)}
+  {gold?<>{/* Gallery frame: a slim bronze moulding round a black shadow slip. */}
+   {rails(W+.05,H+.05,.022,.055,.035)}
+   {[[0,(H+.025)/2,W+.05,.025],[0,-(H+.025)/2,W+.05,.025],[(W+.025)/2,0,.025,H],[-(W+.025)/2,0,.025,H]].map(([x,yy,ww,hh],i)=>
+    <mesh key={'slip'+i} position={[x,y+yy,face+.02]} geometry={kit.metricBox(ww,hh,.03)} material={kit.paint('#121110',.6)}/>)}</>
+  :<>{rails(W+.1,H+.1,.07,.04,.02)}{rails(W+.03,H+.03,.035,.06,.03)}{rails(W,H,.015,.045,.0225)}</>}
   <mesh position={[0,y,face+.012]} geometry={kit.metricBox(W,H,.024)} material={frame}/>
   <mesh position={[0,y,face+.0245]} material={art}><planeGeometry args={[W,H]}/></mesh>
   {/* Brass picture lights. */}
@@ -53,7 +59,7 @@ function Medallion({at,radius}:{at:[number,number];radius:number}){
 
 function Rug({at,size,rot=0,round=false,p}:{at:[number,number];size:[number,number];rot?:number;round?:boolean;p:Palette}){
  const m=useMemo(()=>new T.MeshStandardMaterial({map:kit.rugTexture(round),roughness:.95,polygonOffset:true,polygonOffsetFactor:-8}),[round]);
- if(p.column==='chinoiserie')return <RoyalCarpet at={at} size={size} rot={rot} round={round}/>;
+ if(p.column==='chinoiserie'||p.column==='onyx')return <RoyalCarpet at={at} size={size} rot={rot} round={round}/>;
  return <group position={[at[0],0,at[1]]} rotation={[0,rot,0]}>
   <mesh position={[0,.014,0]} rotation={[-Math.PI/2,0,0]} material={m} receiveShadow raycast={()=>null}>{round?<circleGeometry args={[size[0]/2,72]}/>:<planeGeometry args={size}/>}</mesh>
  </group>;
@@ -66,15 +72,15 @@ function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number
  const [w,d]=size,band=.14,line=.022,pile=.016;
  const parts=useMemo(()=>{
   // Round rug: the blue hand-knotted pile with raised gold branches; rectangular rugs: navy bird-and-vine.
-  const id=round?'rug_blue':photo.CARPET,per=photo.photoSize(id);
+  const lumiere=PALETTE?.column==='onyx',id=round&&!lumiere?'rug_blue':photo.CARPET,per=photo.photoSize(id);
   const field0=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]],id);
   // Floor zones sit a few mm lower but carry polygon offsets down to about -9; stay ahead of them.
   const ahead=<M extends T.Material>(m:M,f:number)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=f;return m;};
-  const binding=ahead(new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8}),-14);
+  const binding=ahead(new T.MeshPhysicalMaterial({color:lumiere?'#141313':NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8}),-14);
   const guard=ahead(new T.MeshPhysicalMaterial({color:GOLD,roughness:.8,sheen:.6,sheenColor:new T.Color('#f2d9a0'),sheenRoughness:.6}),-16);
   const marble=ahead(kit.stone(INLAY_STONE).clone(),-12),vein=ahead(photo.portoro().clone(),-13),field=ahead(field0.clone(),-15);
   // The pile's side edge stays un-offset so it never paints over the rug face.
-  const side=new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8});
+  const side=new T.MeshPhysicalMaterial({color:lumiere?'#141313':NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8});
   if(round){
    const r=w/2,fieldGeo=new T.CircleGeometry(r-band,96);
    const ring=(a:number,b:number)=>kit.metricUV(new T.RingGeometry(r+a,r+b,128));

@@ -35,6 +35,9 @@ SETS = {
     'marble_01': '2k',                # stone tops, cladding
     'beige_wall_001': '1k',           # plaster walls and ceilings
     'leather_white': '1k',            # chair seats, bar stools
+    'herringbone_parquet': '2k',      # Lumière dining floor
+    'wool_boucle': '1k',              # Lumière lounge upholstery
+    'brown_leather': '1k',            # Lumière cognac leather chairs
 }
 MAPS = {'Diffuse': 'diff', 'nor_gl': 'nor', 'Rough': 'rough'}
 

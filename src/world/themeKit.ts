@@ -2,6 +2,7 @@ import * as T from 'three';
 import {PALETTE,type Palette} from '../data/themes';
 import {pbr} from './pbr';
 import {portoro,silk} from './photo';
+import * as luxe from './luxe';
 
 /* =====================================================================
  * Realistic themes: procedural CanvasTextures (wood grain, woven fabric, natural stone,
@@ -144,10 +145,13 @@ export const wood=(color=P().wood,rough=.5)=>cached('wood'+color+rough,()=>pbr(c
 /** Upholstery: velvet (default, with sheen), linen or wool herringbone. */
 export const fabric=(color:string,weave:'velvet'|'linen'|'wool'='velvet')=>cached('fabric'+color+weave,()=>weave==='velvet'
  ?pbr('velour_velvet',{color,roughness:.85,sheen:1,sheenColor:shadeHex(color,1.35),sheenRoughness:.45,normalScale:.8})
+ // Lumière wool is an ivory bouclé (looped yarn, deep relief).
+ :P().column==='onyx'&&weave==='wool'?pbr('wool_boucle',{color,roughness:.95,sheen:.5,sheenColor:shadeHex(color,1.15),sheenRoughness:.8,normalScale:1.2})
  :pbr(weave==='linen'?'rough_linen':'poly_wool_herringbone',{color,roughness:.9,sheen:.4,sheenColor:shadeHex(color,1.2),sheenRoughness:.7}));
 /** Polished natural stone (marble photo set tinted to the palette), honed under a clear coat. */
 // Black washroom stone is the Portoro marble cut from the theme photos.
-export const stone=(base=P().stone[0],_vein=P().stone[1],rough=.28,period=1.2,_tile=0)=>new T.Color(base).getHSL({h:0,s:0,l:0}).l<.12?portoro():cached(`stone${base}${rough}${period}`,()=>pbr('marble_01',{color:base,roughness:Math.max(.25,rough*1.4),period:period*1.25,clearcoat:.7,clearcoatRoughness:Math.max(.03,rough*.25)}));
+// Lumière: light stones are the Calacatta scan in its own colour.
+export const stone=(base=P().stone[0],_vein=P().stone[1],rough=.28,period=1.2,_tile=0)=>new T.Color(base).getHSL({h:0,s:0,l:0}).l<.12?portoro():P().column==='onyx'?luxe.calacatta(Math.max(1.2,period*1.3)):cached(`stone${base}${rough}${period}`,()=>pbr('marble_01',{color:base,roughness:Math.max(.25,rough*1.4),period:period*1.25,clearcoat:.7,clearcoatRoughness:Math.max(.03,rough*.25)}));
 /** Satin-brushed brass. */
 export const brass=()=>cached('brass',()=>pbr('brushed_steel',{color:P().brass,metalness:1,roughness:.26,normalScale:.25,period:.35}));
 /** Painted plaster: limewash relief from a real wall scan, tinted to the paint colour. */

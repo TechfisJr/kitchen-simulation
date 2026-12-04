@@ -9,6 +9,7 @@ import {useGame} from '../game/store';
 import {useShift} from '../service/sim';
 import {useLayoutEditor} from '../ui/LayoutEditor';
 import {REALISTIC,PALETTE} from '../data/themes';
+import * as luxe from './luxe';
 import * as kit from './themeKit';
 import {pbr} from './pbr';
 import {CEILING_HEIGHT} from '../data/realistic';
@@ -56,9 +57,10 @@ export function Architecture(){
  // Photographic PBR floors (grey detail × finish colour, real normal and roughness maps).
  const floors=useMemo(()=>{const P=PALETTE;return {
   kitchen:pbr('anti_skid_tiles',{color:'#8f9893',roughness:.78}),
-  oak:pbr('oak_wood_planks',{color:P?.floor??'#b48a5c',roughness:.45,clearcoat:.35,clearcoatRoughness:.2}),
-  walnut:pbr('oak_wood_planks',{color:P?.floorLounge??'#6b4932',roughness:.42,clearcoat:.4,clearcoatRoughness:.18}),
-  terrazzo:pbr('terrazzo_tiles',{color:P?.lobby[0]??'#e4ddcd',roughness:.3,clearcoat:.6,clearcoatRoughness:.06}),
+  // Lumière: herringbone oak in the dining room and lounge (70 mm blocks), Calacatta slabs in the lobby.
+  oak:P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floor,roughness:.4,clearcoat:.45,clearcoatRoughness:.15,period:2.4}):pbr('oak_wood_planks',{color:P?.floor??'#b48a5c',roughness:.45,clearcoat:.35,clearcoatRoughness:.2}),
+  walnut:P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floorLounge,roughness:.38,clearcoat:.5,clearcoatRoughness:.14,period:2.4}):pbr('oak_wood_planks',{color:P?.floorLounge??'#6b4932',roughness:.42,clearcoat:.4,clearcoatRoughness:.18}),
+  terrazzo:P?.column==='onyx'?luxe.calacatta(1.6):pbr('terrazzo_tiles',{color:P?.lobby[0]??'#e4ddcd',roughness:.3,clearcoat:.6,clearcoatRoughness:.06}),
   wc:pbr('interior_tiles',{color:P?.wcStone[0]??'#dcdcd6',roughness:.3,clearcoat:.5,clearcoatRoughness:.05}),
  } as Record<FloorKind,T.MeshPhysicalMaterial>;},[]);
  // Zones sit a hair above the base floor; offset each so they never z-fight.

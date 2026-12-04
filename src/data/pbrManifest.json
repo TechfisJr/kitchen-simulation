@@ -262,5 +262,62 @@
   ],
   "gray": 0.288,
   "roughMean": 0.6177
+ },
+ "herringbone_parquet": {
+  "size": [
+   3.4000000953674316,
+   3.4000000953674316
+  ],
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "maps": [
+   "diffg",
+   "nor",
+   "rough"
+  ],
+  "mean": [
+   0.2956,
+   0.164,
+   0.0759
+  ],
+  "gray": 0.1856,
+  "roughMean": 0.0981
+ },
+ "wool_boucle": {
+  "size": [
+   0.3147823709728821,
+   0.39010000228881836
+  ],
+  "author": "colormass, Rico Cilliers",
+  "maps": [
+   "diffg",
+   "nor",
+   "rough"
+  ],
+  "mean": [
+   0.2437,
+   0.2056,
+   0.1654
+  ],
+  "gray": 0.2108,
+  "roughMean": 0.6573
+ },
+ "brown_leather": {
+  "size": [
+   0.4000000059604645,
+   0.40000003576278687
+  ],
+  "author": "Rob Tuytel",
+  "maps": [
+   "diffg",
+   "nor",
+   "rough"
+  ],
+  "mean": [
+   0.0833,
+   0.0274,
+   0.0056
+  ],
+  "gray": 0.0377,
+  "roughMean": 0.6622
  }
 }

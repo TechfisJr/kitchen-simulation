@@ -16,6 +16,7 @@ import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
 import {stainless} from './pbr';
 import {grasscloth,silkTeal} from './photo';
+import * as luxe from './luxe';
 import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
 
@@ -53,6 +54,9 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
   // Indochine dining walls: walnut chair rail with a brass bead, and a dentil course under the crown cornice.
   const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
   const trims=useMemo(()=>{
+   if(p.column==='onyx'&&!wc&&!kitchen){const b:Piece[]=[[[0,.128,0],[it.w,.008,it.d+.026]]];
+    if(real)b.push([[0,h-.142,0],[it.w,.01,it.d+.02]]);
+    return {wood:real?[[[0,h-.115,0],[it.w,.055,it.d+.062]]] as Piece[]:[],brass:b,silk:[] as Piece[]};}
    if(p.column==='shoji'&&!wc&&!kitchen)return real?{wood:[[[0,h-.115,0],[it.w,.055,it.d+.062]],[[0,h-.151,0],[it.w,.016,it.d+.035]]] as Piece[],brass:[] as Piece[],silk:[] as Piece[]}:null;
    if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
    if(h>1.2){wood.push([[0,.9,0],[it.w,.045,it.d+.03]],[[0,.868,0],[it.w,.012,it.d+.018]]);brass.push([[0,.926,0],[it.w,.008,it.d+.036]]);}
@@ -132,7 +136,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   // Dark Zen (dark suite references): one tall sunk panel per face outlined by a fine bead, a stepped plinth,
   // and a capital of frieze, small dentils and a stepped cornice in the same charcoal timber.
   const zen=useMemo(()=>{
-   if(p.column==='chinoiserie'||(!real&&h<2))return null;
+   if(p.column!=='shoji'||(!real&&h<2))return null;
    const wood:Piece[]=[ring(W,D,.135,.018,.018),ring(W,D,.155,.01,.008)],dark:Piece[]=[ring(W,D,.065,.13,.012)],cornice:Piece[]=[];
    const top=real?h-.3:h-.08,y0=.26,ym=(y0+top)/2,ph=top-y0;
    wood.push(...onFaces(W,D,(len,put)=>{const a=len-.12;if(a<.1)return [];return [
@@ -146,6 +150,23 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    }
    return {wood,dark,cornice};
   },[W,D,h,real,p.column]);
+  // Lumière: black-and-gold onyx slabs between a stepped champagne-bronze plinth (with a recessed LED
+  // uplight) and an ivory cornice; slim bronze angles guard the four arrises.
+  const onyx=useMemo(()=>{
+   if(p.column!=='onyx'||(!real&&h<2))return null;
+   const top=real?h-.22:h,bronze:Piece[]=[ring(W,D,.06,.12,.03),ring(W,D,.13,.02,.018),ring(W,D,top+.012,.024,.02),ring(W,D,top+.04,.008,.012)];
+   for(const sx of [-1,1])for(const sz of [-1,1])bronze.push([[sx*(W/2+.002),(.14+top)/2,sz*(D/2+.002)],[.014,top-.14,.014]]);
+   const cornice:Piece[]=real?[ring(W,D,h-.16,.035,.006),ring(W,D,h-.11,.07,.03),ring(W,D,h-.04,.08,.055)]:[];
+   const led:Piece[]=[ring(W,D,.1435,.007,.005)];
+   return {bronze,cornice,led,top};
+  },[W,D,h,real,p.column]);
+  if(onyx)return <>
+   <MBox at={[0,(.14+onyx.top)/2,0]} size={[W,onyx.top-.14,D]} material={luxe.onyxBlack()}/>
+   {real&&<MBox at={[0,(onyx.top+h)/2,0]} size={[W,h-onyx.top,D]} material={kit.paint(p.cornice,.6)}/>}
+   <Trim parts={onyx.bronze} material={kit.brass()} castShadow/>
+   <Trim parts={onyx.led} material={kit.glow(p.lamp,3)}/>
+   {onyx.cornice.length>0&&<Trim parts={onyx.cornice} material={kit.paint(p.cornice,.55)}/>}
+   <pointLight position={[0,.4,0]} color={p.lamp} intensity={.6} distance={1.6} decay={2}/></>;
   // Cutaway (1.05 m) views: a clean timber-clad section with a dark cut cap, no wallpaper stub.
   if(!real&&h<2)return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,h-.006,0]} size={[W+.004,.012,D+.004]} material={kit.paint(p.woodDark,.8)} castShadow={false}/></>;

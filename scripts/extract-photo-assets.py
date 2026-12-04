@@ -216,6 +216,12 @@ def main():
     save('silk_teal/nor.jpg', normal_from(st, 3))
     manifest['silk_teal'] = {'size': [0.7, 0.92], 'maps': ['diff', 'nor']}
 
+    # Lumière: gold-ground pine painting (MAP THẢM), the landscape band through the trees and clouds.
+    art = load_map('2d62c4343f69bcb4634863ed93629de4.jpg')[560:1460, :]
+    art = sharpen(cv2.resize(art, (2160, 1800), interpolation=cv2.INTER_LANCZOS4), 0.25, 1.5)
+    save('art_pine/diff.jpg', art, 92)
+    manifest['art_pine'] = {'size': [1.2, 1.0], 'maps': ['diff']}
+
     # Mean linear albedo of each colour map: the runtime can retint a finish to an exact colour.
     for name, e in manifest.items():
         a = cv2.imread(os.path.join(OUT, name, 'diff.jpg'))[..., ::-1].astype(np.float32) / 255

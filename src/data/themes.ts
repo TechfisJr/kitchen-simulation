@@ -5,19 +5,22 @@ import {VERSION} from './versions';
  *  - 'original'  : SOLAVITA Gốc — the existing presentation, untouched (default).
  *  - 'indochine' : Bản thực tế · Warm Indochine Heritage (Theme 02, primary).
  *  - 'zen'       : Bản thực tế · Dark Oriental Zen (Theme 01, evening / executive night).
+ *  - 'luxe'      : Bản thực tế · Lumière (free design): black-and-gold onyx, Calacatta marble, herringbone oak,
+ *                  emerald velvet, cognac leather and champagne bronze under warm evening light.
  * The two realistic themes share one corrected floor (see realistic.ts) and differ only
  * in finishes and lighting. The plan is patched at load, so switching reloads the page
  * (navigation grids and the registry are built once at start-up).
  * Realistic themes exist only for the drawing revision they were checked against.
  * ===================================================================== */
 
-export type ThemeId='original'|'indochine'|'zen';
+export type ThemeId='original'|'indochine'|'zen'|'luxe';
 export interface Theme{id:ThemeId;short:string;label:string;realistic:boolean;description:string}
 
 export const THEMES:Theme[]=[
  {id:'original',short:'Gốc',label:'SOLAVITA Gốc',realistic:false,description:'Bản hiện tại, giữ nguyên hoàn toàn'},
  {id:'indochine',short:'Indochine',label:'Bản thực tế · Warm Indochine Heritage',realistic:true,description:'Gỗ óc chó ấm, đá kem, hoa lá Đông Dương · ban ngày'},
  {id:'zen',short:'Dark Zen',label:'Bản thực tế · Dark Oriental Zen',realistic:true,description:'Gỗ than chì, thủy mặc, đá đen vân vàng · ca tối 2700K'},
+ {id:'luxe',short:'Lumière',label:'Bản thực tế · Lumière',realistic:true,description:'Onyx đen vân vàng, đá Calacatta, sàn xương cá, nhung lục bảo, đồng champagne · tối 2700K'},
 ];
 
 export const THEME_KEY='solavita.theme';
@@ -55,9 +58,9 @@ export interface Palette{
  /** Rug field & border. */
  rug:[string,string];
  /** Decorative column treatment. */
- column:'chinoiserie'|'shoji';
+ column:'chinoiserie'|'shoji'|'onyx';
  /** Large painting on the wall behind the bar. */
- painting:'teal-botanical'|'ink-pine';
+ painting:'teal-botanical'|'ink-pine'|'gold-pine';
  /** Ceiling over the round table & flower table. */
  ceilingFeature:'flat'|'stepped-circle';
  /** Washroom mirror. */
@@ -88,6 +91,17 @@ export const PALETTES:Record<Exclude<ThemeId,'original'>,Palette>={
   tint:{walnut:'#6e6860',leather:'#b5a68c',stone:'#8f877a',brass:'#c9a978'},
   light:{sky:'#ffe2b8',ground:'#2a2420',hemi:.55,ambient:.1,key:'#ffcf94',keyIntensity:1.15,fill:'#9fb0d0',fillIntensity:.18,exposure:.98,env:.35,
    background:'radial-gradient(120% 90% at 50% 38%,#2a2621 0%,#171512 52%,#0a0908 100%)'},
+ },
+ luxe:{
+  wood:'#3b2a20',woodDark:'#1a1310',floor:'#9a7150',floorLounge:'#7a5638',lobby:['#efece6','#8f8a83'],
+  wall:'#ece5d8',grasscloth:'#d9d0c0',ceiling:'#f0ebe2',cornice:'#e6dccb',
+  stone:['#f1eee8','#8d8a85'],wcStone:['#16130f','#9a7a4a'],wcBorder:['#0f0d0a','#736250'],
+  fabric:'#1d4a3b',fabricAlt:'#ebe4d6',linen:'#ddd3c2',
+  accent:'#121212',brass:'#c4a36b',lamp:'#ffd3a0',rug:['#1b1b1d','#c4a36b'],
+  column:'onyx',painting:'gold-pine',ceilingFeature:'stepped-circle',mirror:'led-bars',
+  tint:{walnut:'#8c6f5c',leather:'#e0a56e',stone:'#ffffff',brass:'#ffeccc'},
+  light:{sky:'#ffe9cc',ground:'#2e231b',hemi:.75,ambient:.13,key:'#ffd9ab',keyIntensity:1.7,fill:'#b9c6e2',fillIntensity:.22,exposure:1.03,env:.55,
+   background:'radial-gradient(120% 90% at 50% 38%,#2d2721 0%,#171310 52%,#090807 100%)'},
  },
 };
 /** Palette of the active realistic theme (null for the original). */

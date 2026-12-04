@@ -13,3 +13,6 @@ marble_01: Rob Tuytel
 beige_wall_001: Dimitrios Savva, Rico Cilliers
 brushed_steel: procedural (this repo)
 leather_white: Rob Tuytel
+herringbone_parquet: Jenelle van Heerden, Sergej Majboroda
+wool_boucle: colormass, Rico Cilliers
+brown_leather: Rob Tuytel

@@ -18,6 +18,7 @@ import * as kit from './themeKit';
 import * as flora from './florals';
 import {pbr,stainless} from './pbr';
 import * as photo from './photo';
+import * as luxe from './luxe';
 import {CEILING_HEIGHT} from '../data/realistic';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
@@ -39,12 +40,13 @@ function themed(color:string):T.MeshStandardMaterial|null{
   case '#edf0d4':return kit.glow(p.lamp,2.4);       // table lamp globes
   case 'led':return kit.glow(p.lamp,2.8);
   case 'glass':return kit.glass();
+  case 'onyxlit':return luxe.onyxLit(p.lamp);
   case 'mirror':return kit.mirror();
   case 'accent':return kit.ceramic(p.accent);
   case 'porcelain':return kit.ceramic('#f3f1ec');
   case 'cushion':return kit.fabric(p.fabricAlt,'wool');
   // Accent scatter cushions: Indochine navy blossom cotton, Zen a plain wool in the accent tone.
-  case 'pillow':return p.column==='chinoiserie'?photo.blossomFabric():kit.fabric(p.accent,'wool');
+  case 'pillow':return p.column==='chinoiserie'?photo.blossomFabric():p.column==='onyx'?kit.fabric('#b8904f'):kit.fabric(p.accent,'wool');
   case 'wcstone':return kit.stone(p.wcStone[0],p.wcStone[1],.22);
  }
  return null;
@@ -251,11 +253,25 @@ function wineGlass(b:Builder,x:number,y:number,z:number){
 /** Realistic bar: veined stone top, walnut slats with brass bands, LED under the lip, real bar ware. */
 function barCounterReal(b:Builder,w:number,d:number,h:number){
  b.box([0,h-.03,.015],[w+.04,.06,d+.03],stone);b.box([0,(h-.06)/2+.06,0],[w-.06,h-.17,d-.12],dark);b.box([0,.05,0],[w-.12,.1,d-.22],dark);
+ if(PALETTE?.column==='onyx'){
+  // Lumière: honey-onyx front lit from behind, book-matched panels split by champagne-bronze joints,
+  // a bronze shadow rail under the Calacatta top and a bronze kick plate.
+  const fz=d/2-.05,fh=h-.2,fy=.11+fh/2,n=Math.max(2,Math.round((w-.1)/.62)),pw=(w-.1)/n;
+  b.box([0,fy,fz],[w-.1,fh,.024],'onyxlit');
+  for(let i=1;i<n;i++)b.box([-w/2+.05+i*pw,fy,fz+.014],[.012,fh,.008],gold);
+  b.box([0,h-.09,fz+.016],[w-.08,.02,.012],gold);b.box([0,.1,fz+.016],[w-.08,.02,.012],gold);b.box([0,.05,fz-.01],[w-.1,.1,.02],gold);
+  b.cyl([0,.22,d/2+.08],.022,.022,w-.2,gold,[0,0,Math.PI/2]);for(const x of [-w*.4,0,w*.4])b.box([x,.16,d/2+.04],[.03,.12,.08],gold);
+  barTop(b,w,d,h);return;
+ }
  // Reeded front: half-round walnut flutes.
  const n=Math.round((w-.1)/.045);for(let i=0;i<n;i++)b.add2(new T.CylinderGeometry(.021,.021,h-.2,14,1,false,-Math.PI/2,Math.PI),[-w/2+.08+i*(w-.16)/(n-1),(h-.06)/2+.05,d/2-.068],oak);
  for(const y of [.24,h-.2])b.box([0,y,d/2-.025],[w-.1,.025,.012],gold);
  b.box([0,h-.072,d/2-.035],[w-.16,.012,.02],'led');
  b.cyl([0,.22,d/2+.08],.022,.022,w-.2,gold,[0,0,Math.PI/2]);for(const x of [-w*.4,0,w*.4])b.box([x,.16,d/2+.04],[.03,.12,.08],gold);
+ barTop(b,w,d,h);
+}
+/** Staff shelf and the bar-top dressing: bottles, rocks glasses on a mat, wine stems, shaker. */
+function barTop(b:Builder,w:number,d:number,h:number){
  b.box([0,.9,-d/2+.2],[w-.12,.03,.32],steel);
  // Back-bar row of bottles, a bar mat of rocks glasses, wine stems and a Boston shaker.
  const kinds:BottleKind[]=['bordeaux','whisky','gin','burgundy','liqueur','champagne','cognac'];
@@ -524,8 +540,10 @@ function tint(root:T.Object3D,t?:{walnut:string;leather:string;stone:string;bras
    // Blender bakes the finish into the base-colour texture: start from its average, not the (white) factor.
    const c=m.color.clone().multiply(averageColor(m.map));if(t)c.multiply(new T.Color(t[key]));const hex='#'+c.getHexString();
    next=key==='walnut'?pbr('american_walnut_veneer',{color:hex,roughness:Math.max(.3,m.roughness),clearcoat:.35,clearcoatRoughness:.25,period:.6})
-    :key==='leather'?pbr('leather_white',{color:hex,roughness:Math.max(.35,m.roughness),sheen:.3,sheenColor:kit.shadeHex(hex,1.3),period:.4})
-    :key==='stone'?pbr('marble_01',{color:hex,roughness:.3,clearcoat:.7,clearcoatRoughness:.05,period:1})
+    // Lumière: cognac aniline leather and the Calacatta scan.
+    :key==='leather'?PALETTE?.column==='onyx'?pbr('brown_leather',{color:hex,roughness:Math.max(.4,m.roughness),sheen:.35,sheenColor:kit.shadeHex(hex,1.3),period:.45,clearcoat:.25,clearcoatRoughness:.4})
+     :pbr('leather_white',{color:hex,roughness:Math.max(.35,m.roughness),sheen:.3,sheenColor:kit.shadeHex(hex,1.3),period:.4})
+    :key==='stone'?PALETTE?.column==='onyx'?kit.stone():pbr('marble_01',{color:hex,roughness:.3,clearcoat:.7,clearcoatRoughness:.05,period:1})
     :pbr('brushed_steel',{color:hex,metalness:1,roughness:.26,normalScale:.25,period:.35});
    swapped.set(m,next);
   }
