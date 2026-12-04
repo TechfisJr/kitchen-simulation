@@ -65,8 +65,9 @@ const NAVY='#262a3d',GOLD='#b8995e',INLAY=.22,INLAY_STONE='#efe4cc';
 function RoyalCarpet({at,size,rot,round}:{at:[number,number];size:[number,number];rot:number;round:boolean}){
  const [w,d]=size,band=.14,line=.022,pile=.016;
  const parts=useMemo(()=>{
-  const per=photo.photoSize(photo.CARPET);
-  const field0=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]]);
+  // Round rug: the blue hand-knotted pile with raised gold branches; rectangular rugs: navy bird-and-vine.
+  const id=round?'rug_blue':photo.CARPET,per=photo.photoSize(id);
+  const field0=photo.carpet([(w-2*band)/per[0],(d-2*band)/per[1]],id);
   // Floor zones sit a few mm lower but carry polygon offsets down to about -9; stay ahead of them.
   const ahead=<M extends T.Material>(m:M,f:number)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=f;return m;};
   const binding=ahead(new T.MeshPhysicalMaterial({color:NAVY,roughness:.95,sheen:.5,sheenColor:new T.Color('#4a5278'),sheenRoughness:.8}),-14);

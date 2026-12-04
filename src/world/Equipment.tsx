@@ -15,7 +15,7 @@ import { useGame } from '../game/store';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as kit from './themeKit';
 import {stainless} from './pbr';
-import {grasscloth} from './photo';
+import {grasscloth,silkTeal} from './photo';
 import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
 
@@ -42,6 +42,8 @@ function MBox({at=[0,0,0],size,material,castShadow=true,rotation=[0,0,0]}:{at?:[
   return <mesh position={at} rotation={rotation} geometry={geometry} material={material} castShadow={castShadow} receiveShadow/>;
 }
 /** Washroom partitions (stone-clad in the realistic themes). */
+/** Partitions that carry a framed silk feature panel in Indochine. */
+const FEATURE_PANELS=new Set(['w_ne_screen']);
 const WC_WALLS=new Set(['w_33','w_34','w_35','w_36','w_37','w_38','w_39','w_43']);
 /** Realistic wall: theme paint (or washroom stone), timber skirting, crown cornice at full height. */
 function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
@@ -51,14 +53,21 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
   // Indochine dining walls: walnut chair rail with a brass bead, and a dentil course under the crown cornice.
   const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
   const trims=useMemo(()=>{
-   if(p.column==='shoji'&&!wc&&!kitchen)return real?{wood:[[[0,h-.115,0],[it.w,.055,it.d+.062]],[[0,h-.151,0],[it.w,.016,it.d+.035]]] as Piece[],brass:[] as Piece[]}:null;
+   if(p.column==='shoji'&&!wc&&!kitchen)return real?{wood:[[[0,h-.115,0],[it.w,.055,it.d+.062]],[[0,h-.151,0],[it.w,.016,it.d+.035]]] as Piece[],brass:[] as Piece[],silk:[] as Piece[]}:null;
    if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
    if(h>1.2){wood.push([[0,.9,0],[it.w,.045,it.d+.03]],[[0,.868,0],[it.w,.012,it.d+.018]]);brass.push([[0,.926,0],[it.w,.008,it.d+.036]]);}
    if(real){const n=Math.max(1,Math.floor(it.w/.045)),step=it.w/n;
     for(const s of [-1,1])for(let i=0;i<n;i++)wood.push([[-it.w/2+step*(i+.5),h-.142,s*(it.d/2+.011)],[.02,.032,.022]]);
     wood.push([[0,h-.165,0],[it.w,.014,it.d+.03]]);}
-   return {wood,brass};},[classic,h,real,it.w,it.d]);
-  return <>{trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+   // Lounge feature partition: a teal chinoiserie silk panel on each face, walnut frame and gilt fillet.
+   const silk:Piece[]=[];
+   if(FEATURE_PANELS.has(it.id)&&h>2){const y0=1.0,y1=h-(real?.3:.15),ym=(y0+y1)/2,ph=y1-y0,pw=it.w-.24;
+    for(const s of [-1,1]){const z=s*(it.d/2);
+     silk.push([[0,ym,z+s*.003],[pw,ph,.006]]);
+     wood.push([[0,y1+.025,z+s*.012],[pw+.1,.05,.024]],[[0,y0-.025,z+s*.012],[pw+.1,.05,.024]],[[-pw/2-.025,ym,z+s*.012],[.05,ph+.1,.024]],[[pw/2+.025,ym,z+s*.012],[.05,ph+.1,.024]]);
+     brass.push([[0,y1-.004,z+s*.008],[pw,.008,.01]],[[0,y0+.004,z+s*.008],[pw,.008,.01]],[[-pw/2+.004,ym,z+s*.008],[.008,ph,.01]],[[pw/2-.004,ym,z+s*.008],[.008,ph,.01]]);}}
+   return {wood,brass,silk};},[classic,h,real,it.w,it.d,it.id]);
+  return <>{trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}{trims.silk.length>0&&<Trim parts={trims.silk} material={silkTeal()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
    {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall. */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}

@@ -132,13 +132,13 @@ def main():
     save('pine_gold/diff.jpg', pine, 92)
     manifest['pine_gold'] = {'size': [2.1, 1.0], 'maps': ['diff']}
 
-    # Grasscloth: wall panel above the bedside lamp.
-    gc = warp(im, [[112, 522], [338, 522], [338, 862], [112, 862]], (226, 340))
-    gc = seamless(flatten(gc, 40), 0.08)
-    gc = cv2.resize(gc, (512, 768), interpolation=cv2.INTER_LANCZOS4)
+    # Grasscloth: the MAP THẢM close-up (flat, even light, real slub scale), made to tile.
+    gc = load_map('ca5a14710701a39933155c289118e2fb.jpg')
+    gc = seamless(flatten(gc, 120), 0.1)
+    gc = sharpen(cv2.resize(gc, (1024, 1462), interpolation=cv2.INTER_AREA), 0.3)
     save('grasscloth/diff.jpg', gc)
-    save('grasscloth/nor.jpg', normal_from(gc, 10))
-    manifest['grasscloth'] = {'size': [0.6, 0.9], 'maps': ['diff', 'nor']}
+    save('grasscloth/nor.jpg', normal_from(gc, 12))
+    manifest['grasscloth'] = {'size': [0.7, 1.0], 'maps': ['diff', 'nor']}
 
     # Ink-wash pine mural (Zen King bedroom); right side recedes, so its height is smaller.
     zen = load('01_Theme_Dark_Oriental_Zen/02_King_Deluxe/Bedroom/dark_king_bedroom_03.jpeg')
@@ -192,6 +192,29 @@ def main():
     save('rug_birds/diff.jpg', rug, 92)
     save('rug_birds/nor.jpg', normal_from(rug, 8))
     manifest['rug_birds'] = {'size': [1.6, 2.4], 'maps': ['diff', 'nor']}
+
+    # Second rug: blue hand-knotted pile with raised gold branches (round rug at the round table).
+    rb = load_map('1796105268090_1577407166341004338_3791953250818942537_ee0cdf06b58628289d9f0575dedbdd2b.jpg')
+    rb = seamless(flatten(rb, 200), 0.12)
+    rb = sharpen(cv2.resize(rb, (1108, 2000), interpolation=cv2.INTER_LANCZOS4), 0.3)
+    save('rug_blue/diff.jpg', rb, 92)
+    save('rug_blue/nor.jpg', normal_from(rb, 10))
+    manifest['rug_blue'] = {'size': [1.1, 2.0], 'maps': ['diff', 'nor']}
+
+    # Navy blossom cotton for the Indochine scatter cushions.
+    fb = load_map('e02455568bcaab83f983d8daf5527d2f.jpg')
+    fb = seamless(flatten(fb, 150), 0.1)
+    save('fabric_blossom/diff.jpg', fb, 92)
+    save('fabric_blossom/nor.jpg', normal_from(fb, 4))
+    manifest['fabric_blossom'] = {'size': [0.36, 0.64], 'maps': ['diff', 'nor']}
+
+    # Teal chinoiserie silk (same repeat as silk_chino on a teal ground) for the lounge feature panel.
+    st = load_map('leg_429999594_cf667a5eb82144309a36d234b6ee3ab7_master.jpg')
+    st = seamless(flatten(st, 160), 0.1)
+    st = sharpen(cv2.resize(st, (1220, 1600), interpolation=cv2.INTER_LANCZOS4), 0.5, 1.4)
+    save('silk_teal/diff.jpg', st, 92)
+    save('silk_teal/nor.jpg', normal_from(st, 3))
+    manifest['silk_teal'] = {'size': [0.7, 0.92], 'maps': ['diff', 'nor']}
 
     # Mean linear albedo of each colour map: the runtime can retint a finish to an exact colour.
     for name, e in manifest.items():

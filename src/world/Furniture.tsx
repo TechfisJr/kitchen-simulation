@@ -43,6 +43,8 @@ function themed(color:string):T.MeshStandardMaterial|null{
   case 'accent':return kit.ceramic(p.accent);
   case 'porcelain':return kit.ceramic('#f3f1ec');
   case 'cushion':return kit.fabric(p.fabricAlt,'wool');
+  // Accent scatter cushions: Indochine navy blossom cotton, Zen a plain wool in the accent tone.
+  case 'pillow':return p.column==='chinoiserie'?photo.blossomFabric():kit.fabric(p.accent,'wool');
   case 'wcstone':return kit.stone(p.wcStone[0],p.wcStone[1],.22);
  }
  return null;
@@ -186,7 +188,7 @@ function sofaRun(b:Builder,w:number,d:number,h:number,c1:string,c2:string,arms:b
   // Seat cushions with piped front edges; the back is channel-tufted (vertical flutes ~15 cm).
   for(let i=0;i<n;i++){const cx=x0+cw*(i+.5);b.soft([cx,seatH-.05,backT/2],[cw-.02,.16,d-backT-.02],c1);
    b.cyl([cx,seatH+.025,d/2-.012],.006,.006,cw-.06,c2,[0,0,Math.PI/2]);
-   if(i%2===0)b.pillow([cx+cw*.18,seatH+.17,-d/2+backT+.12],[.42,.42,.16],i%4?'accent':'cushion',[-.3,.15,0]);}
+   if(i%2===0)b.pillow([cx+cw*.18,seatH+.17,-d/2+backT+.12],[.42,.42,.16],i%4?'pillow':'cushion',[-.3,.15,0]);}
   const flutes=Math.max(2,Math.round((w-(arms?.24:0))/.15)),fw=(w-(arms?.24:0))/flutes,bh=h-seatH-.02;
   for(let i=0;i<flutes;i++)b.soft([x0+fw*(i+.5),(seatH+h)/2+.02,-d/2+backT/2+.05],[fw-.006,bh,backT+.02],c1,[-.14,0,0]);
   b.cyl([0,h+.005,-d/2+backT/2+.03],.008,.008,w-(arms?.24:0),c2,[0,0,Math.PI/2]);
@@ -206,7 +208,7 @@ function curvedBooth(b:Builder,it:PlanItem){
    const at=(r:number,y:number)=>[Math.cos(t)*r,y,Math.sin(t)*r];
    b.box(at(R-D/2,.16),[len*1.04,.2,D],linen2,[0,phi,0]);b.soft(at(R-D/2-.02,.36),[len*1.08,.14,D-.1],linen,[0,phi,0]);
    b.soft(at(R-.12,.66),[len*1.08,.5,.16],linen,[-.1,phi,0]);b.box(at(R-.02,.48),[len*1.06,.96,.05],oak,[0,phi,0]);
-   if(i%5===2)b.pillow(at(R-.26,.6),[.4,.4,.15],i%10===2?'accent':'cushion',[-.25,phi,0]);}
+   if(i%5===2)b.pillow(at(R-.26,.6),[.4,.4,.15],i%10===2?'pillow':'cushion',[-.25,phi,0]);}
   return;
  }
  // Arc of seat segments around the table centre; params.arc in drawing degrees (x→y), params.radius = back line.

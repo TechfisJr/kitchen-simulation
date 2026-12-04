@@ -34,8 +34,8 @@ function cached(key:string,make:()=>T.MeshPhysicalMaterial){let m=materials.get(
 /** Hand-tufted carpet: deep matt pile, the pattern raised by the normal map.
  * The face is the navy-and-gold bird-and-vine design from the MAP THẢM sheets. */
 export const CARPET:PhotoId='rug_birds';
-export const carpet=(repeat?:[number,number])=>cached('carpet'+repeat,()=>new T.MeshPhysicalMaterial({
- map:photoMap(CARPET,'diff',repeat),normalMap:photoMap(CARPET,'nor',repeat),normalScale:new T.Vector2(.8,.8),
+export const carpet=(repeat?:[number,number],id:PhotoId=CARPET)=>cached('carpet'+id+repeat,()=>new T.MeshPhysicalMaterial({
+ map:photoMap(id,'diff',repeat),normalMap:photoMap(id,'nor',repeat),normalScale:new T.Vector2(.8,.8),
  roughness:.95,sheen:.6,sheenColor:new T.Color('#3a4266'),sheenRoughness:.8,polygonOffset:true,polygonOffsetFactor:-8}));
 
 /** Polished Portoro marble (black with gold and white veins). */
@@ -66,6 +66,13 @@ export const vaseSkin=(id:SkinId)=>cached('skin'+id,()=>{
 /** Chinoiserie silk (MAP THẢM hand-painted repeat on gold grasscloth) for the Indochine columns; metric UVs. */
 export const silk=()=>cached('silk',()=>new T.MeshPhysicalMaterial({map:photoMap('silk_chino'),normalMap:photoMap('silk_chino','nor'),normalScale:new T.Vector2(.35,.35),
  color:new T.Color(1.08,1.06,1.02),roughness:.62,sheen:.6,sheenColor:new T.Color('#f2dcb0'),sheenRoughness:.45}));
+
+/** Teal chinoiserie silk (MAP THẢM) for the lounge feature panel; metric UVs. */
+export const silkTeal=()=>cached('silkTeal',()=>new T.MeshPhysicalMaterial({map:photoMap('silk_teal'),normalMap:photoMap('silk_teal','nor'),normalScale:new T.Vector2(.35,.35),
+ roughness:.6,sheen:.6,sheenColor:new T.Color('#9fc4bc'),sheenRoughness:.45}));
+/** Navy blossom cotton (MAP THẢM) for scatter cushions: printed weave with a soft sheen; metric UVs. */
+export const blossomFabric=()=>cached('blossom',()=>new T.MeshPhysicalMaterial({map:photoMap('fabric_blossom'),normalMap:photoMap('fabric_blossom','nor'),normalScale:new T.Vector2(.5,.5),
+ roughness:.85,sheen:.7,sheenColor:new T.Color('#6f86c4'),sheenRoughness:.6}));
 
 /** Landscape painting (gallery feature artwork), stretched once over its canvas. */
 export const landscape=()=>cached('landscape',()=>new T.MeshPhysicalMaterial({map:photoMap('landscape','diff',[1,1]),roughness:.55,clearcoat:.35,clearcoatRoughness:.3}));
