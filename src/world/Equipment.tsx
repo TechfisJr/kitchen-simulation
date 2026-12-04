@@ -165,8 +165,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    {real&&<MBox at={[0,(onyx.top+h)/2,0]} size={[W,h-onyx.top,D]} material={kit.paint(p.cornice,.6)}/>}
    <Trim parts={onyx.bronze} material={kit.brass()} castShadow/>
    <Trim parts={onyx.led} material={kit.glow(p.lamp,3)}/>
-   {onyx.cornice.length>0&&<Trim parts={onyx.cornice} material={kit.paint(p.cornice,.55)}/>}
-   <pointLight position={[0,.4,0]} color={p.lamp} intensity={.6} distance={1.6} decay={2}/></>;
+   {onyx.cornice.length>0&&<Trim parts={onyx.cornice} material={kit.paint(p.cornice,.55)}/>}</>;
   // Cutaway (1.05 m) views: a clean timber-clad section with a dark cut cap, no wallpaper stub.
   if(!real&&h<2)return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,h-.006,0]} size={[W+.004,.012,D+.004]} material={kit.paint(p.woodDark,.8)} castShadow={false}/></>;

@@ -57,7 +57,8 @@ export function RealismFX(){
  return <>
   <RealEnvironment/>
   <EffectComposer multisampling={0} enableNormalPass={false}>
-   <N8AO aoRadius={radius} distanceFalloff={1} intensity={person?2.6:4.5} aoSamples={quality==='high'?16:8} denoiseSamples={quality==='high'?8:4} halfRes={quality!=='high'} color={new T.Color('#1a140e')}/>
+   {/* Half resolution with depth-aware upsampling: a quarter of the AO cost, edges stay crisp. */}
+   <N8AO aoRadius={radius} distanceFalloff={1} intensity={person?2.6:4.5} aoSamples={quality==='high'?16:8} denoiseSamples={quality==='high'?8:4} halfRes color={new T.Color('#1a140e')}/>
    {/* Only true highlights (lamp shades, glints on steel) bloom; walls stay below the threshold. */}
    <Bloom mipmapBlur intensity={.22} luminanceThreshold={1.6} luminanceSmoothing={.3}/>
    <ToneMapping mode={ToneMappingMode.ACES_FILMIC}/>

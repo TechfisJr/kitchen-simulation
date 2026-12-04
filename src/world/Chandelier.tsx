@@ -4,6 +4,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {CEILING_HEIGHT} from '../data/realistic';
 import type {Palette} from '../data/themes';
 import * as kit from './themeKit';
+import {lodGlass} from './glassLod';
 
 /* =====================================================================
  * Two-tier cut-crystal chandelier with white candle shades (12 + 8 lights).
@@ -88,8 +89,8 @@ export function CrystalChandelier({at,p}:{at:[number,number];p:Palette}){
   put(P.crystal,lathe([[.03,0],[.07,-.01],[.085,.02],[.09,.05]],12),V(0,top-.06,0));
 
   // Lead crystal: partly transmissive with a cool body tint, so it reads against a pale ceiling too; facets flash.
-  const crystal=new T.MeshPhysicalMaterial({color:'#ffffff',roughness:0,metalness:.08,transmission:.72,thickness:.08,ior:1.7,dispersion:6,
-   attenuationColor:new T.Color('#cfd8e0'),attenuationDistance:.12,specularIntensity:1,iridescence:.3,iridescenceIOR:1.3,envMapIntensity:3.6,flatShading:true});
+  const crystal=lodGlass(new T.MeshPhysicalMaterial({color:'#ffffff',roughness:0,metalness:.08,transmission:.72,thickness:.08,ior:1.7,dispersion:6,
+   attenuationColor:new T.Color('#cfd8e0'),attenuationDistance:.12,specularIntensity:1,iridescence:.3,iridescenceIOR:1.3,envMapIntensity:3.6,flatShading:true}),.55);
   const shade=new T.MeshStandardMaterial({color:'#f6f1e6',emissive:new T.Color(p.lamp),emissiveIntensity:.55,roughness:.9,side:T.DoubleSide});
   const sleeve=new T.MeshStandardMaterial({color:'#f3eee4',emissive:new T.Color(p.lamp),emissiveIntensity:.12,roughness:.45});
   const mats:Record<keyof Parts,T.Material>={crystal,gold:kit.brass(),shade,sleeve,glow:kit.glow(p.lamp,3.2)};
@@ -100,6 +101,5 @@ export function CrystalChandelier({at,p}:{at:[number,number];p:Palette}){
  return <group position={[at[0],0,at[1]]}>
   <primitive object={root}/>
   <pointLight position={[0,lightY,0]} color={p.lamp} intensity={6} distance={8} decay={1.6}/>
-  <pointLight position={[0,lightY-.45,0]} color={p.lamp} intensity={1.2} distance={2.2} decay={2}/>
  </group>;
 }

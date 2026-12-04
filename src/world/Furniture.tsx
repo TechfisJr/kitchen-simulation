@@ -19,6 +19,7 @@ import * as flora from './florals';
 import {pbr,stainless} from './pbr';
 import * as photo from './photo';
 import * as luxe from './luxe';
+import {lodGlass} from './glassLod';
 import {CEILING_HEIGHT} from '../data/realistic';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
@@ -58,9 +59,9 @@ function special(color:string):T.MeshStandardMaterial|null{
  // Glaze: glossy clear coat over a slightly satin body, like fired porcelain.
  // Bottle glass ("bt:") and the drink inside ("lq:"): transmissive, tinted by absorption like real glass.
  if(color.startsWith('bt:')){const c=new T.Color(color.slice(3));const clear=c.getHSL({h:0,s:0,l:0}).l>.85;
-  return new T.MeshPhysicalMaterial({color:clear?'#ffffff':c.clone().lerp(new T.Color('#ffffff'),.12),transmission:clear?1:.9,roughness:.03,thickness:.01,ior:1.5,
-  attenuationColor:clear?new T.Color('#ffffff'):c,attenuationDistance:clear?Infinity:.035,specularIntensity:1,clearcoat:.6,clearcoatRoughness:.02,envMapIntensity:1.8});}
- if(color.startsWith('lq:')){const c=new T.Color(color.slice(3));return new T.MeshPhysicalMaterial({color:c.clone().lerp(new T.Color('#ffffff'),.15),transmission:.35,roughness:.08,thickness:.04,ior:1.36,attenuationColor:c,attenuationDistance:.08,emissive:c,emissiveIntensity:.12});}
+  return lodGlass(new T.MeshPhysicalMaterial({color:clear?'#ffffff':c.clone().lerp(new T.Color('#ffffff'),.12),transmission:clear?1:.9,roughness:.03,thickness:.01,ior:1.5,
+  attenuationColor:clear?new T.Color('#ffffff'):c,attenuationDistance:clear?Infinity:.035,specularIntensity:1,clearcoat:.6,clearcoatRoughness:.02,envMapIntensity:1.8}),clear?.3:.82);}
+ if(color.startsWith('lq:')){const c=new T.Color(color.slice(3));return lodGlass(new T.MeshPhysicalMaterial({color:c.clone().lerp(new T.Color('#ffffff'),.15),transmission:.35,roughness:.08,thickness:.04,ior:1.36,attenuationColor:c,attenuationDistance:.08,emissive:c,emissiveIntensity:.12}),.9);}
  if(color.startsWith('gl:')){const c=color.slice(3);return new T.MeshPhysicalMaterial({color:c==='accent'?PALETTE?.accent??'#2d4260':c,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.04});}
  return null;
 }
