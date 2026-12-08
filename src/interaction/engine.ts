@@ -15,7 +15,7 @@ export const terminal=(status:Status)=>['completed','failed','cancelled'].includ
 export interface Processor {approach?:(j:Job,position:Point)=>boolean;validate:(j:Job)=>string|null;commit:(j:Job)=>void;}
 export const processors=new Map<string,Processor>();
 
-export function registerProcessor(id:string,p:Processor){if(processors.has(id))throw Error('Processor đã đăng ký: '+id);processors.set(id,p);}
+export function registerProcessor(id:string,p:Processor){if(processors.has(id)&&!(import.meta as unknown as {hot?:unknown}).hot)throw Error('Processor đã đăng ký: '+id);processors.set(id,p);}
 interface SimState {config:InteractionConfig;bodies:Record<string,Body>;jobs:Job[];reservations:Record<string,string>;paused:Record<string,boolean>;events:ActionEvent[];time:number;revision:number;error:string;ready:boolean;showStudio:boolean;showTimeline:boolean;showAnchors:boolean;}
 export const useSimulation=create<SimState>(()=>({config:seedConfig(useContent.getState().pack),bodies:{},jobs:[],reservations:{},paused:{},events:[],time:0,revision:0,error:'',ready:false,showStudio:false,showTimeline:false,showAnchors:false}));
 const S=()=>useSimulation.getState();const G=()=>useGame.getState();

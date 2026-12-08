@@ -12,7 +12,8 @@ export const DOOR_HEAD=2.2;
 
 interface Patchable{id:string;catalogKey:string;x:number;y:number;w:number;d:number;h:number;rot:number;params?:Record<string,unknown>}
 
-/** Per-item overrides measured on the drawing (drawing metres, degrees). */
+/** Per-item overrides measured on the drawing (drawing metres, degrees).
+ *  Also straightens scan-skewed dining rows and pulls window consoles cleanly inside the sheer curtain line. */
 const OVERRIDES:Record<string,Partial<Patchable>>={
  // Fire stair 1: the JSON box runs into the void north of the core. On the drawing the
  // stair shaft spans x 0.30–3.55, y 0.72–2.68, with the half landing (0.75 m) on the west.
@@ -20,10 +21,38 @@ const OVERRIDES:Record<string,Partial<Patchable>>={
  // Men's double vanity: taps on the north side, users stand south of it, so the mirror
  // belongs on the north wall (the JSON turned it 180°).
  it_wc_lavabo_vip:{rot:0},
+ // Straighten the 5-table central banquet row (was staggered y=8.13..8.34 across 0.80 m touching tables).
+ tb_comm_1:{x:10.90,y:8.22,rot:0},
+ tb_comm_2:{x:11.70,y:8.22,rot:0},
+ tb_comm_3:{x:12.50,y:8.22,rot:0},
+ tb_comm_4:{x:13.30,y:8.22,rot:0},
+ tb_comm_5:{x:14.10,y:8.22,rot:0},
+ // Straighten the 3-table East window row cleanly inside the sheer-curtain clearance (was x=20.27..19.97).
+ tb_e1:{x:19.85,y:5.45,rot:0},
+ tb_e2:{x:19.85,y:7.80,rot:0},
+ tb_e3:{x:19.85,y:10.15,rot:0},
+ // Align the 2 diamond 45-degree dining tables onto one crisp vertical axis (was x=17.34 vs 16.93).
+ tb_diag_n:{x:17.15,y:5.75,rot:45},
+ tb_diag_s:{x:17.15,y:8.55,rot:45},
+ // Pull North banquette & its 2 paired tables clear of the North sheer curtain and align perfectly level.
+ it_banquette_n:{x:16.02,y:2.04,rot:0},
+ tb_banq_1:{x:14.95,y:2.86,rot:0},
+ tb_banq_2:{x:17.05,y:2.86,rot:0},
+ // Level West Sofa tables & South-West window tables cleanly.
+ tb_sofa_w1:{x:6.27,y:12.92,rot:0},
+ tb_sofa_w2:{x:8.45,y:12.92,rot:0},
+ tb_sw_1:{x:5.95,y:16.52,rot:0},
+ tb_sw_2:{x:8.50,y:16.52,rot:0},
+ // Pull NE decor console cleanly inside the East-bay sheer curtain; seat lobby hall console flush against w_37.
+ it_decor_ne:{x:21.52,y:2.60,rot:90},
+ it_hall_decor:{x:3.55,y:11.88,rot:180},
 };
 
+/** Legacy v10.14 planters that fall inside the v11.14 WC stall / corridor wall in realistic mode. */
+const REMOVED_IN_REALISTIC=new Set(['it_planter_vip_1','it_planter_vip_2','it_planter_decor']);
+
 export function realisticItems<T extends Patchable>(items:T[]):T[]{
- return items.map(it=>{
+ return items.filter(it=>!REMOVED_IN_REALISTIC.has(it.id)).map(it=>{
   let out=it;
   // Partitions run full height to the ceiling (the JSON stops them at 3.00 m).
   if(it.catalogKey==='partition_wall'||it.catalogKey==='column_square')out={...out,h:CEILING_HEIGHT};

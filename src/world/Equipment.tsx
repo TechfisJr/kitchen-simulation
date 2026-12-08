@@ -4,7 +4,7 @@ import {selectObject,resolveHit} from '../content/selection';
 import {useContent} from '../content/store';
 import {StaticBatch} from './StaticBatch';
 import { furnitureTypes } from './Furniture';
-import { useMemo, useRef } from 'react';
+import {useEffect, useMemo, useRef } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -19,6 +19,8 @@ import {grasscloth,silkTeal} from './photo';
 import * as luxe from './luxe';
 import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
+import {MOULDING,buildWallMouldingGeos,disposeMouldingGeos,pushBox,pushPearlLine,mergeOrNull} from './moulding';
+import {CarvedLotusMedallion} from './WallFixtures';
 
 const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
 const plainMaterials=new Map<string,THREE.MeshStandardMaterial>();
@@ -46,37 +48,67 @@ function MBox({at=[0,0,0],size,material,castShadow=true,rotation=[0,0,0]}:{at?:[
 /** Partitions that carry a framed silk feature panel in Indochine. */
 const FEATURE_PANELS=new Set(['w_ne_screen']);
 const WC_WALLS=new Set(['w_33','w_34','w_35','w_36','w_37','w_38','w_39','w_43']);
-/** Realistic wall: theme paint (or washroom stone), timber skirting, crown cornice at full height. */
+/** Realistic wall: unified Indochine walnut-framed grasscloth pano bays, 3D pearl bead,
+ *  stepped crown cornice & continuous 2700K ceiling cove LED (WC keeps stone + white LED cove). */
 function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
   const p=PALETTE!,wc=WC_WALLS.has(it.id);
-  // Indochine dining walls: woven grasscloth (Royal Indochine Gold photos); Zen keeps fine plaster.
   const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):p.column==='chinoiserie'?grasscloth(p.wall):kit.paint(p.wall);
-  // Indochine dining walls: walnut chair rail with a brass bead, and a dentil course under the crown cornice.
   const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
+  const M=MOULDING;
+
+  // Unified Indochine millwork & mouldings sharing the exact MOULDING datum with perimeter walls, lintels, columns & pelmets!
+  const classicMould=useMemo(()=>{
+   if(!classic)return null;
+   const isFeature=FEATURE_PANELS.has(it.id);
+   const isArtWall=it.id==='w_bar_back';
+   return buildWallMouldingGeos(it.w,it.d,h,{
+    faces:[-1,1],
+    panels:!isFeature&&!isArtWall,
+    acGrille:real&&!isFeature&&it.w>=1.55,
+    crown:real,
+    skirting:true,
+   });
+  },[classic,it.w,it.d,h,real,it.id]);
+  const prevMould=useRef(classicMould);
+  useEffect(()=>{if(prevMould.current&&prevMould.current!==classicMould)disposeMouldingGeos(prevMould.current);prevMould.current=classicMould;},[classicMould]);
+
   const trims=useMemo(()=>{
    if(p.column==='onyx'&&!wc&&!kitchen){const b:Piece[]=[[[0,.128,0],[it.w,.008,it.d+.026]]];
     if(real)b.push([[0,h-.142,0],[it.w,.01,it.d+.02]]);
     return {wood:real?[[[0,h-.115,0],[it.w,.055,it.d+.062]]] as Piece[]:[],brass:b,silk:[] as Piece[]};}
    if(p.column==='shoji'&&!wc&&!kitchen)return real?{wood:[[[0,h-.115,0],[it.w,.055,it.d+.062]],[[0,h-.151,0],[it.w,.016,it.d+.035]]] as Piece[],brass:[] as Piece[],silk:[] as Piece[]}:null;
-   if(!classic)return null;const wood:Piece[]=[],brass:Piece[]=[];
-   if(h>1.2){wood.push([[0,.9,0],[it.w,.045,it.d+.03]],[[0,.868,0],[it.w,.012,it.d+.018]]);brass.push([[0,.926,0],[it.w,.008,it.d+.036]]);}
-   if(real){const n=Math.max(1,Math.floor(it.w/.045)),step=it.w/n;
-    for(const s of [-1,1])for(let i=0;i<n;i++)wood.push([[-it.w/2+step*(i+.5),h-.142,s*(it.d/2+.011)],[.02,.032,.022]]);
-    wood.push([[0,h-.165,0],[it.w,.014,it.d+.03]]);}
-   // Lounge feature partition: a teal chinoiserie silk panel on each face, walnut frame and gilt fillet.
-   const silk:Piece[]=[];
-   if(FEATURE_PANELS.has(it.id)&&h>2){const y0=1.0,y1=h-(real?.3:.15),ym=(y0+y1)/2,ph=y1-y0,pw=it.w-.24;
+   if(!classic)return null;
+   // Lounge feature partition (w_ne_screen): full-height teal chinoiserie silk panel aligned with MOULDING datum!
+   const wood:Piece[]=[],brass:Piece[]=[],silk:Piece[]=[];
+   if(FEATURE_PANELS.has(it.id)&&h>2){
+    const y0=M.PANEL_BOT+.06,y1=real?M.FRIEZE_BOT-.06:h-.15,ym=(y0+y1)/2,ph=y1-y0,pw=it.w-.24;
     for(const s of [-1,1]){const z=s*(it.d/2);
      silk.push([[0,ym,z+s*.003],[pw,ph,.006]]);
-     wood.push([[0,y1+.025,z+s*.012],[pw+.1,.05,.024]],[[0,y0-.025,z+s*.012],[pw+.1,.05,.024]],[[-pw/2-.025,ym,z+s*.012],[.05,ph+.1,.024]],[[pw/2+.025,ym,z+s*.012],[.05,ph+.1,.024]]);
-     brass.push([[0,y1-.004,z+s*.008],[pw,.008,.01]],[[0,y0+.004,z+s*.008],[pw,.008,.01]],[[-pw/2+.004,ym,z+s*.008],[.008,ph,.01]],[[pw/2-.004,ym,z+s*.008],[.008,ph,.01]]);}}
-   return {wood,brass,silk};},[classic,h,real,it.w,it.d,it.id]);
-  return <>{trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}{trims.silk.length>0&&<Trim parts={trims.silk} material={silkTeal()}/>}</>}<MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
-   {!kitchen&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
-   {/* Washroom: dark stone floor border along the foot of the wall. */}
+     wood.push([[0,y1+.028,z+s*.012],[pw+.11,.056,.024]],[[0,y0-.028,z+s*.012],[pw+.11,.056,.024]],[[-pw/2-.028,ym,z+s*.012],[.056,ph+.11,.024]],[[pw/2+.028,ym,z+s*.012],[.056,ph+.11,.024]]);
+     brass.push([[0,y1-.005,z+s*.008],[pw,.008,.01]],[[0,y0+.005,z+s*.008],[pw,.008,.01]],[[-pw/2+.005,ym,z+s*.008],[.008,ph,.01]],[[pw/2-.005,ym,z+s*.008],[.008,ph,.01]]);}}
+   return wood.length||brass.length||silk.length?{wood,brass,silk}:null;
+  },[classic,h,real,it.w,it.d,it.id,p.column,wc,kitchen,M]);
+
+  return <>
+   {classicMould&&<>
+    {classicMould.wood&&<mesh geometry={classicMould.wood} material={kit.wood(p.cornice)} receiveShadow/>}
+    {classicMould.dark&&<mesh geometry={classicMould.dark} material={kit.wood(p.woodDark)} receiveShadow/>}
+    {classicMould.brass&&<mesh geometry={classicMould.brass} material={kit.brass()}/>}
+    {classicMould.led&&<mesh geometry={classicMould.led} material={kit.glow(p.lamp,2.5)}/>}
+   </>}
+   {trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}{trims.silk.length>0&&<Trim parts={trims.silk} material={silkTeal()}/>}</>}
+   <MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+   {!kitchen&&!classic&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
+   {/* Washroom: dark stone floor border along the foot of the wall + clean white stepped ceiling LED cove! */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
-   {real&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
-    {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}</>;
+   {real&&wc&&<>
+    <MBox at={[0,h-.045,0]} size={[it.w+.01,.085,it.d+.075]} material={kit.paint('#f2ece0',.65)} castShadow={false}/>
+    <MBox at={[0,h-.095,0]} size={[it.w+.006,.028,it.d+.045]} material={kit.paint('#e5dfd2',.65)} castShadow={false}/>
+    <MBox at={[0,M.COVE_LED_Y,0]} size={[it.w+.01,.014,it.d+.105]} material={kit.glow(p.lamp,2.4)} castShadow={false}/>
+   </>}
+   {real&&!classic&&!wc&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
+    {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}
+  </>;
 }
 type Piece=[[number,number,number],[number,number,number]];
 /** Many small mouldings in one material, merged into a single mesh (UVs in metres). */
@@ -102,15 +134,16 @@ const ring=(W:number,D:number,y:number,tall:number,out:number):Piece=>[[0,y,0],[
  * dentil course and stepped cornice under the ceiling.
  * Dark Zen: charcoal timber with panel grooves and shoji linen sconces on the two long faces. */
 function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
-  const p=PALETTE!,W=it.w+.03,D=it.d+.03,base=Math.min(h,.95);
+  const p=PALETTE!,W=it.w+.03,D=it.d+.03,base=Math.min(h,.92),M=MOULDING;
   const trims=useMemo(()=>{
    if(p.column!=='chinoiserie'||(!real&&h<2))return null;
-   const silkTop=real?h-.3:h,Ww=W+.02,Dw=D+.02;
-   const wood:Piece[]=[ring(W,D,.155,.02,.04),ring(W,D,base-.03,.016,.032),ring(W,D,base+.032,.028,.045)];
-   const dark:Piece[]=[ring(W,D,.07,.14,.05)];
+   const silkTop=real?M.FRIEZE_BOT:h,Ww=W+.02,Dw=D+.02;
+   const wood:Piece[]=[ring(W,D,M.SKIRT_CAP_Y,.02,.038),ring(W,D,base-.03,.016,.032),ring(W,D,base+.032,.028,.042)];
+   const dark:Piece[]=[ring(W,D,M.SKIRT_H/2,M.SKIRT_H,.048)];
    const brass:Piece[]=[];
+   const led:Piece[]=[];
    // Wainscot: a bolection frame (four mitred strips) round a raised field on every face.
-   const py0=.24,py1=base-.1,ph=py1-py0,pm=(py0+py1)/2;
+   const py0=.22,py1=base-.1,ph=py1-py0,pm=(py0+py1)/2;
    wood.push(...onFaces(Ww,Dw,(len,put)=>{const a=len-.16;if(a<.08)return [];return [
     put(0,py1,0,a,.026,.016),put(0,py0,0,a,.026,.016),put(-a/2+.013,pm,0,.026,ph,.016),put(a/2-.013,pm,0,.026,ph,.016),
     put(0,pm,0,a-.1,ph-.1,.012)];}));
@@ -123,16 +156,28 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    }
    const cornice:Piece[]=[];
    if(real){
-    wood.push(ring(W,D,h-.25,.1,.015),ring(W,D,h-.143,.02,.06));
-    brass.push(ring(W,D,h-.195,.012,.024));
-    // Dentil course under the bed moulding.
-    wood.push(...onFaces(W,D,(len,put)=>{const out:Piece[]=[],n=Math.max(2,Math.floor((len+.04)/.045)),step=(len+.04)/n;
-     for(let i=0;i<n;i++)out.push(put(-(len+.04)/2+step*(i+.5),h-.17,.015,.02,.032,.022));return out;}));
-    cornice.push(ring(W,D,h-.1,.07,.1),ring(W,D,h-.035,.07,.08));
-    brass.push(ring(W,D,h-.064,.01,.106));
+    // Aligned 100% with MOULDING datum: frieze (2.74->3.00), 3D pearl collar (3.024), stepped crown (3.072/3.132), 2700K cove LED (3.182)!
+    const fMid=(M.FRIEZE_BOT+M.FRIEZE_TOP)/2,fH=M.FRIEZE_TOP-M.FRIEZE_BOT;
+    wood.push(ring(W,D,fMid,fH,.016),ring(W,D,M.FRIEZE_BOT-.006,.02,.034));
+    brass.push(ring(W,D,M.CROWN_LOW_Y-.026,.008,.046));
+    cornice.push(ring(W,D,M.CROWN_LOW_Y,.048,.056),ring(W,D,M.CROWN_HIGH_Y,.056,.088));
+    led.push(ring(W,D,M.COVE_LED_Y,.014,.104));
    }
-   return {wood,dark,brass,cornice,silkTop};
-  },[W,D,h,base,real,p.column]);
+   return {wood,dark,brass,cornice,led,silkTop};
+  },[W,D,h,base,real,p.column,M]);
+  // 3D pearl bead collar wrapping all 4 column faces at exact MOULDING.BEAD_Y (3.024 m)
+  const pearlCollar=useMemo(()=>{
+   if(!trims||!real)return null;
+   const list:THREE.BufferGeometry[]=[];
+   const ox=W/2+.032,oz=D/2+.032;
+   pushPearlLine(list,-ox,oz,ox,oz,M.BEAD_Y);
+   pushPearlLine(list,-ox,-oz,ox,-oz,M.BEAD_Y);
+   pushPearlLine(list,ox,-oz,ox,oz,M.BEAD_Y);
+   pushPearlLine(list,-ox,-oz,-ox,oz,M.BEAD_Y);
+   return mergeOrNull(list);
+  },[trims,real,W,D,M]);
+  const prevPearl=useRef(pearlCollar);
+  useEffect(()=>{if(prevPearl.current&&prevPearl.current!==pearlCollar)prevPearl.current.dispose();prevPearl.current=pearlCollar;},[pearlCollar]);
   // Dark Zen (dark suite references): one tall sunk panel per face outlined by a fine bead, a stepped plinth,
   // and a capital of frieze, small dentils and a stepped cornice in the same charcoal timber.
   const zen=useMemo(()=>{
@@ -179,7 +224,9 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    <Trim parts={trims.wood} material={kit.wood()}/>
    <Trim parts={trims.dark} material={kit.wood(p.woodDark)}/>
    <Trim parts={trims.brass} material={kit.brass()}/>
-   {trims.cornice.length>0&&<Trim parts={trims.cornice} material={kit.paint(p.cornice,.55)}/>}</>;}
+   {pearlCollar&&<mesh geometry={pearlCollar} material={kit.wood(p.cornice)} receiveShadow/>}
+   {trims.cornice.length>0&&<Trim parts={trims.cornice} material={kit.wood(p.cornice)}/>}
+   {trims.led.length>0&&<Trim parts={trims.led} material={kit.glow(p.lamp,2.5)}/>}</>;}
   const sconce=h>2.3;
   return <>
    <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
@@ -190,14 +237,128 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
     <MBox at={[0,0,-.02]} size={[.2,.66,.05]} material={kit.wood(p.woodDark)} castShadow={false}/>
     <mesh position={[0,0,.008]} material={kit.shoji()}><planeGeometry args={[.16,.6]}/></mesh></group>)}</>;
 }
-/** Realistic CNC "flower of life" screen laminated in frosted glass, walnut frame. */
+/** 3-Bay Imperial Olive-Moss Quatrefoil Lattice Screen (ref: 05_Theme_Imperial_Indochine_Olive_Gold):
+ *  Lower raised-panel olive dado (0..0.94 m) with carved lotus reliefs + upper frosted glass
+ *  laminated with TRUE 3D geometric 4-lobe quatrefoil ("hoa thị") latticework + matching MOULDING crown. */
 function ScreenReal({it,h}:{it:PlanItem;h:number}){
-  const p=PALETTE!,cnc=useMemo(()=>{const t=kit.cncTexture(p.wood).clone();t.needsUpdate=true;t.repeat.set((it.w-.1)/.36,(h-.12)/.36);
-   return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.55});},[it.w,h,p.wood]);
-  return <>{[-1,1].map(s=><MBox key={'p'+s} at={[s*(it.w/2-.03),h/2,0]} size={[.06,h,it.d]} material={kit.wood()}/>)}
-   <MBox at={[0,h-.03,0]} size={[it.w,.06,it.d]} material={kit.wood()}/><MBox at={[0,.03,0]} size={[it.w,.06,it.d]} material={kit.wood(p.woodDark)}/>
-   <mesh position={[0,h/2,0]} material={cnc} castShadow><planeGeometry args={[it.w-.1,h-.12]}/></mesh>
-   {[-1,1].map(s=><mesh key={'g'+s} position={[0,h/2,s*(it.d/2-.012)]} material={kit.glass('#eef2ee',.28)}><planeGeometry args={[it.w-.1,h-.12]}/></mesh>)}</>;
+  const p=PALETTE!,classic=p.column==='chinoiserie',M=MOULDING;
+  const full=h>=M.H-.05;
+  const frameColor=classic?'#465332':p.wood; // Imperial Olive-Moss for Indochine!
+  const latticeColor=classic?'#262e1c':p.woodDark;
+  const bays=Math.max(2,Math.round(it.w/.48));
+  const bayW=it.w/bays;
+  const dadoH=Math.min(h*.45,.94);
+  const topY=full?M.FRIEZE_BOT:h-.06;
+
+  const geos=useMemo(()=>{
+   const frame:THREE.BufferGeometry[]=[];
+   const dark:THREE.BufferGeometry[]=[];
+   const lattice:THREE.BufferGeometry[]=[];
+   const led:THREE.BufferGeometry[]=[];
+   const D=it.d;
+
+   // Continuous skirting & top header rail
+   pushBox(dark,0,M.SKIRT_H/2,0,it.w+.01,M.SKIRT_H,D+.024);
+   pushBox(frame,0,dadoH,0,it.w,.065,D+.016);
+   pushBox(frame,0,topY+.03,0,it.w,.06,D+.016);
+
+   // Vertical stile posts dividing into 3 crisp bays
+   for(let i=0;i<=bays;i++){
+    const px=-it.w/2+i*bayW;
+    const sw=i===0||i===bays?.055:.048;
+    const cx=i===0?px+sw/2:i===bays?px-sw/2:px;
+    pushBox(frame,cx,topY/2,0,sw,topY,D);
+   }
+
+   // Lower solid olive raised-panel dado inside each bay (0.13 -> 0.90 m)
+   const py0=M.SKIRT_H+.01,py1=dadoH-.03,ph=py1-py0,pm=(py0+py1)/2;
+   for(let i=0;i<bays;i++){
+    const cx=-it.w/2+(i+.5)*bayW,pw=bayW-.075;
+    if(ph>.15&&pw>.12){
+     pushBox(frame,cx,pm,0,pw,ph,D*.78);
+     for(const s of [-1,1]){
+      const fz=s*(D*.39+.008);
+      // Recessed bolection frame + raised center panel
+      pushBox(frame,cx,py1-.035,fz,pw-.05,.022,.016);
+      pushBox(frame,cx,py0+.035,fz,pw-.05,.022,.016);
+      pushBox(frame,cx-(pw-.05)/2+.011,pm,fz,.022,ph-.07,.016);
+      pushBox(frame,cx+(pw-.05)/2-.011,pm,fz,.022,ph-.07,.016);
+      pushBox(dark,cx,pm,fz+.004*s,pw-.11,ph-.13,.012);
+     }
+    }
+   }
+
+   // Upper 3D geometric quatrefoil ("hoa thị 4 cánh") latticework inside each bay!
+   const gBot=dadoH+.035,gTop=topY-.005,gH=gTop-gBot;
+   if(gH>.35){
+    const rows=Math.max(2,Math.round(gH/.32));
+    const cellH=gH/rows;
+    const lobeProtoRaw=new THREE.TorusGeometry(.052,.0085,6,14);
+    const lobeProto=lobeProtoRaw.index?lobeProtoRaw.toNonIndexed():lobeProtoRaw;
+    if(lobeProto!==lobeProtoRaw)lobeProtoRaw.dispose();
+
+    for(let i=0;i<bays;i++){
+     const cx=-it.w/2+(i+.5)*bayW,gw=bayW-.065;
+     // Slender center vertical & horizontal mullions per bay
+     pushBox(lattice,cx,(gBot+gTop)/2,0,.014,gH,.024);
+     for(let r=0;r<=rows;r++){
+      const ry=gBot+r*cellH;
+      if(r>0&&r<rows)pushBox(lattice,cx,ry,0,gw,.014,.024);
+      if(r<rows){
+       const cy=ry+cellH*.5;
+       // 4-lobe quatrefoil rosette centered in each cell!
+       for(const [dx,dy] of [[0,.048],[0,-.048],[.048,0],[-.048,0]] as const){
+        const g=lobeProto.clone();
+        g.translate(cx+dx,cy+dy,0);
+        lattice.push(g);
+       }
+      }
+     }
+    }
+    lobeProto.dispose();
+   }
+
+   // Top crown header aligned seamlessly to MOULDING datum (frieze + 3D pearl bead + crown + 2700K LED cove!)
+   if(full){
+    const fMid=(M.FRIEZE_BOT+M.FRIEZE_TOP)/2,fH=M.FRIEZE_TOP-M.FRIEZE_BOT;
+    pushBox(frame,0,fMid,0,it.w+.01,fH,D+.02);
+    pushBox(frame,0,M.CROWN_LOW_Y,0,it.w+.02,.048,D+.085);
+    pushBox(frame,0,M.CROWN_HIGH_Y,0,it.w+.03,.056,D+.145);
+    for(const s of [-1,1]){
+     if(classic)pushPearlLine(frame,-it.w/2+.02,s*(D/2+.032),it.w/2-.02,s*(D/2+.032),M.BEAD_Y);
+     pushBox(led,0,M.COVE_LED_Y,s*(D/2+.062),it.w+.01,.014,.024);
+    }
+   }
+
+   return {
+    frame:mergeOrNull(frame),
+    dark:mergeOrNull(dark),
+    lattice:mergeOrNull(lattice),
+    led:mergeOrNull(led),
+   };
+  },[it.w,it.d,h,full,classic,bays,bayW,dadoH,topY,M]);
+  const prevGeos=useRef(geos);
+  useEffect(()=>{if(prevGeos.current&&prevGeos.current!==geos){prevGeos.current.frame?.dispose();prevGeos.current.dark?.dispose();prevGeos.current.lattice?.dispose();prevGeos.current.led?.dispose();}prevGeos.current=geos;},[geos]);
+
+  const gBot=dadoH+.035,gTop=topY-.005,gH=Math.max(.05,gTop-gBot);
+  return <>
+   {geos.frame&&<mesh geometry={geos.frame} material={kit.wood(frameColor,.48)} castShadow receiveShadow/>}
+   {geos.dark&&<mesh geometry={geos.dark} material={kit.wood(latticeColor,.45)} receiveShadow/>}
+   {geos.lattice&&<mesh geometry={geos.lattice} material={kit.wood(latticeColor,.38)} castShadow/>}
+   {geos.led&&<mesh geometry={geos.led} material={kit.glow(p.lamp,2.5)}/>}
+   {/* Carved lotus relief ornaments centered on both faces of the 3 olive dado panels! */}
+   {classic&&dadoH>.65&&Array.from({length:bays},(_,i)=>{
+    const cx=-it.w/2+(i+.5)*bayW;
+    return <group key={'lt'+i}>
+     <CarvedLotusMedallion position={[cx,.54,it.d*.41]} rotY={0} scale={.58} color={frameColor}/>
+     <CarvedLotusMedallion position={[cx,.54,-it.d*.41]} rotY={Math.PI} scale={.58} color={frameColor}/>
+    </group>;
+   })}
+   {/* Translucent laminated glass planes enclosing the 3D quatrefoil lattice */}
+   {[-1,1].map(s=><mesh key={'g'+s} position={[0,gBot+gH/2,s*(it.d/2-.018)]} material={kit.glass('#eef2ea',.24)}>
+    <planeGeometry args={[it.w-.08,gH]}/>
+   </mesh>)}
+  </>;
 }
 function Cylinder({at=[0,0,0],radius=.1,depth=.04,color=dark,rotation=[0,0,0]}:{at?:[number,number,number],radius?:number,depth?:number,color?:string,rotation?:[number,number,number]}){
   return <mesh position={at} rotation={rotation} castShadow><cylinderGeometry args={[radius,radius,depth,16]}/><meshStandardMaterial color={color} metalness={.58} roughness={.28}/></mesh>
@@ -339,12 +500,37 @@ function Wall({it}:{it:PlanItem}){
    {real?<><Box at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/><Box at={[0,h-.11,0]} size={[it.w+.005,.04,it.d+.05]} color={'#e6dcc8'} metalness={0} roughness={.8} castShadow={false}/></>
    :<Box at={[0,h+.015,0]} size={[it.w+.01,.03,it.d+.02]} color={cap} metalness={.15} roughness={.5}/>}</>
 }
-/** Realistic floor: wall closing the opening above a door head up to the ceiling. */
+/** Realistic floor: wall closing the opening above a door head up to the ceiling,
+ *  carrying the EXACT matching MOULDING frieze, wooden AC louver grille, 3D pearl bead, crown & 2700K LED cove! */
 function Lintel({it}:{it:PlanItem}){
   const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1,h=CEILING_HEIGHT-DOOR_HEAD-.03;
-  if(PALETTE&&!kitchen)return <><MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={PALETTE.column==='chinoiserie'?grasscloth(PALETTE.wall):kit.paint(PALETTE.wall)}/>
-   <MBox at={[0,DOOR_HEAD+.05,0]} size={[it.w+.11,.04,.19]} material={kit.wood()} castShadow={false}/>
-   <MBox at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} material={kit.paint(PALETTE.cornice,.55)} castShadow={false}/></>;
+  const p=PALETTE,classic=!!p&&p.column==='chinoiserie'&&!kitchen;
+  const crown=useMemo(()=>{
+   if(!classic)return null;
+   return buildWallMouldingGeos(it.w+.10,.15,CEILING_HEIGHT,{
+    faces:[-1,1],
+    panels:false,
+    acGrille:it.w>=1.0,
+    crown:true,
+    skirting:false,
+   });
+  },[classic,it.w]);
+  const prevCrown=useRef(crown);
+  useEffect(()=>{if(prevCrown.current&&prevCrown.current!==crown)disposeMouldingGeos(prevCrown.current);prevCrown.current=crown;},[crown]);
+
+  if(p&&!kitchen)return <>
+   <MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={classic?grasscloth(p.wall):kit.paint(p.wall)}/>
+   {/* Stepped over-door cornice hood matching reference suite entry doors! */}
+   <MBox at={[0,DOOR_HEAD+.04,0]} size={[it.w+.22,.052,.21]} material={kit.wood(p.woodDark)} castShadow={false}/>
+   <MBox at={[0,DOOR_HEAD+.082,0]} size={[it.w+.28,.038,.25]} material={kit.wood(p.cornice)} castShadow={false}/>
+   {crown?<>
+    {crown.wood&&<mesh geometry={crown.wood} material={kit.wood(p.cornice)} receiveShadow/>}
+    {crown.dark&&<mesh geometry={crown.dark} material={kit.wood(p.woodDark)} receiveShadow/>}
+    {crown.brass&&<mesh geometry={crown.brass} material={kit.brass()}/>}
+    {crown.led&&<mesh geometry={crown.led} material={kit.glow(p.lamp,2.5)}/>}
+   </>
+   :<MBox at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} material={kit.paint(p.cornice,.55)} castShadow={false}/>}
+  </>;
   return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>
    <Box at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/></>;
 }
@@ -368,29 +554,42 @@ function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;ope
  </>;
 }
 function SlidingLeaf({x,w,h,open,dir,z}:{x:number;w:number;h:number;open:boolean;dir:number;z:number}){
- // Sliding timber leaf: moves along the wall line instead of swinging.
+ // Sliding timber leaf: moves along the wall line instead of swinging; realistic themes get recessed vertical brass pulls.
  const g=useRef<THREE.Group>(null);
  useFrame((_,dt)=>{if(g.current)g.current.position.x=THREE.MathUtils.damp(g.current.position.x,x+(open?dir*w*.92:0),7,dt);});
  return <group ref={g} position={[x,0,z]} userData={{batchSkip:true,componentId:'door'}}>
-  <Box at={[0,h/2,0]} size={[w-.02,h-.02,.04]} color={'#b78a58'} metalness={.02} roughness={.6}/>
-  {Array.from({length:Math.max(2,Math.round(w/.12))},(_,i)=><Box key={i} at={[-w/2+.06+i*(w-.12)/(Math.max(2,Math.round(w/.12))-1),h/2,.024]} size={[.02,h-.12,.008]} color={'#8f6a40'} metalness={0} roughness={.6} castShadow={false}/>)}
-  <Box at={[-dir*(w/2-.07),Math.min(h*.8,1),.03]} size={[.02,.3,.02]} color={'#b99a58'} metalness={.6}/>
+  <Box at={[0,h/2,0]} size={[w-.02,h-.02,.045]} color={'#b78a58'} metalness={.02} roughness={.6}/>
+  {Array.from({length:Math.max(2,Math.round(w/.12))},(_,i)=><Box key={i} at={[-w/2+.06+i*(w-.12)/(Math.max(2,Math.round(w/.12))-1),h/2,.026]} size={[.02,h-.14,.008]} color={'#8f6a40'} metalness={0} roughness={.6} castShadow={false}/>)}
+  {[-1,1].map(s=><Box key={s} at={[-dir*(w/2-.085),Math.min(h*.8,1.05),s*.028]} size={[.026,.36,.012]} color={'#b99a58'} metalness={.72} roughness={.26}/>)}
+ </group>;
+}
+function DoorArchitrave({w,h}:{w:number;h:number}){
+ // 3-step moulded dark walnut casing + skirting-height plinth blocks matching reference suite entry doors!
+ const p=PALETTE!;
+ return <group>
+  {[-1,1].map(side=><group key={side}>
+   <MBox at={[side*(w/2+.052),h/2,0]} size={[.095,h,.18]} material={kit.wood(p.woodDark)} castShadow={false}/>
+   <MBox at={[side*(w/2+.095),h/2,0]} size={[.024,h,.205]} material={kit.wood(p.cornice)} castShadow={false}/>
+   <MBox at={[side*(w/2+.058),MOULDING.SKIRT_H/2+.006,0]} size={[.115,MOULDING.SKIRT_H+.012,.215]} material={kit.wood(p.woodDark)} castShadow={false}/>
+  </group>)}
  </group>;
 }
 function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
  const wallMode=useWallMode(),cut=wallMode!=='full',h=wallMode==='plan'?.16:wallMode==='cut'?1.02:2.2;
  const double=it.catalogKey==='door_double';
+ const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
+ const fancyArch=!!PALETTE&&!cut&&!kitchen;
  if(it.style==='sliding'){
   // Leaves part from the centre and stack beside the opening; a slim floor track marks it.
-  return <>{[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
-   {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>}
-   <Box at={[0,.006,0]} size={[it.w,.012,.05]} color={'#8d969a'} metalness={.5} roughness={.4} castShadow={false}/>
+  return <>{fancyArch?<DoorArchitrave w={it.w} h={h}/>:[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
+   {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.14]} color={'#826340'}/>}
+   <Box at={[0,.006,0]} size={[it.w,.012,.05]} color={fancyArch?'#b99a58':'#8d969a'} metalness={.65} roughness={.32} castShadow={false}/>
    {double?<><SlidingLeaf x={-it.w/4} w={it.w/2} h={h} open={open} dir={-1} z={.03}/><SlidingLeaf x={it.w/4} w={it.w/2} h={h} open={open} dir={1} z={-.03}/></>:<SlidingLeaf x={0} w={it.w} h={h} open={open} dir={1} z={.03}/>}</>;
  }
  return <>
-  {[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
-  {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.13]} color={'#826340'}/>}
+  {fancyArch?<DoorArchitrave w={it.w} h={h}/>:[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
+  {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.14]} color={'#826340'}/>}
   <PassageLeaf x={-it.w/2} w={double?it.w/2:it.w} h={h} side={1} open={open} cut={cut} swing={doorSwing(it)}/>
   {double&&<PassageLeaf x={it.w/2} w={it.w/2} h={h} side={-1} open={open} cut={cut} swing={doorSwing(it)}/>}
  </>;

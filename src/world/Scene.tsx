@@ -21,7 +21,8 @@ import {selectObject} from '../content/selection';
 import {plan,expand} from '../data/layout';
 import {THEME,PALETTE} from '../data/themes';
 import {ThemeDecor} from './ThemeDecor';
-import {RealismFX} from './RealismFX';
+import {RealismFX,useRealism} from './RealismFX';
+import {useLightingMode,getLightingPreset} from './lightingMode';
 import {WindowView} from './WindowView';
 /** Realistic themes: warm fills over the dining room, lounge, sofa and bar (drawing metres). */
 const DINING_FILLS=[expand(17.5,7),expand(16.5,3.5),expand(12.5,15),expand(7.5,14.5),expand(8,10)];
@@ -36,24 +37,34 @@ import {Architecture} from './Architecture';
 import {Chefs} from './Chef';
 function Lighting(){
  const {gl,scene}=useThree();const quality=useGame(s=>s.quality);
+ const lightingMode=useLightingMode(s=>s.mode);
+ const realismOn=useRealism(s=>s.on);
+ const preset=getLightingPreset(lightingMode);
  const shadow=useRef({key:'',pose:'',until:1,next:0});
  useEffect(()=>{gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;return()=>{gl.shadowMap.autoUpdate=true;};},[gl]);
+ useEffect(()=>{gl.shadowMap.needsUpdate=true;},[gl,lightingMode]);
  useFrame(({clock})=>{
-  const g=useGame.getState(),t=clock.elapsedTime,key=g.camera+g.revision+g.quality,pose=g.chefs.map(c=>c.position.join(',')).join('|');
+  const g=useGame.getState(),t=clock.elapsedTime,key=g.camera+g.revision+g.quality+lightingMode,pose=g.chefs.map(c=>c.position.join(',')).join('|');
   if(key!==shadow.current.key){shadow.current.key=key;shadow.current.until=t+1;}
   if(pose!==shadow.current.pose){shadow.current.pose=pose;shadow.current.until=t+.2;}
   if(t<shadow.current.until&&t>=shadow.current.next){gl.shadowMap.needsUpdate=true;shadow.current.next=t+.08;}
  });
- useEffect(()=>{const pmrem=new T.PMREMGenerator(gl),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=PALETTE?PALETTE.light.env:.55;room.dispose();pmrem.dispose();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=PALETTE?PALETTE.light.exposure:1.08;return()=>{scene.environment=null;env.dispose();};},[gl,scene]);
+ useEffect(()=>{const pmrem=new T.PMREMGenerator(gl),room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();return()=>{scene.environment=null;env.dispose();};},[gl,scene]);
+ useEffect(()=>{
+  if(!realismOn){
+   scene.environmentIntensity=preset.env;
+   gl.toneMapping=PALETTE?T.AgXToneMapping:T.ACESFilmicToneMapping;
+   gl.toneMappingExposure=preset.exposure;
+  }
+ },[gl,scene,preset.env,preset.exposure,realismOn]);
  const cx=plan.room.width/2,cz=plan.room.depth/2;
- // Warm key from the south-west façade, cool fill from the opposite side, plus kitchen task lights.
- // Realistic themes: palette light (Indochine warm daylight, Dark Zen 2700K evening) plus warm dining fills.
- const L=PALETTE?.light;
- return <><hemisphereLight args={[L?.sky||'#fff6ea',L?.ground||'#6f6454',L?.hemi??.95]}/><ambientLight intensity={L?.ambient??.18}/>
-  {PALETTE&&DINING_FILLS.map((p,i)=><pointLight key={'f'+i} position={[p[0],2.7,p[1]]} intensity={PALETTE!.ceilingFeature==='stepped-circle'?3.2:1.6} distance={7.5} decay={1.6} color={PALETTE!.lamp}/>)}
-  <directionalLight position={[cx-9,24,cz+12]} target-position={[cx,0,cz]} intensity={L?.keyIntensity??2.4} color={L?.key||'#ffefd6'} castShadow={quality==='high'} shadow-mapSize={[2048,2048]} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-camera-far={70} shadow-bias={-.0004} shadow-normalBias={.03} shadow-radius={4}/>
-  <directionalLight position={[cx+14,12,cz-10]} intensity={L?.fillIntensity??.45} color={L?.fill||'#cfe0ff'}/>
-  {KITCHEN_LIGHTS.map((p,i)=><pointLight key={i} position={[p[0],2.6,p[1]]} intensity={3.2} distance={5.5} decay={1.6} color="#f4f7ff"/>)}
+ const high=quality==='high';
+ const lampColor=PALETTE?.lamp||'#ffdca6';
+ return <><hemisphereLight args={[preset.sky,preset.ground,preset.hemi]}/><ambientLight intensity={preset.ambient}/>
+  {preset.diningFill>0&&DINING_FILLS.map((p,i)=><pointLight key={'f'+i} position={[p[0],2.72,p[1]]} intensity={preset.diningFill} distance={8.5} decay={1.75} color={lampColor}/>)}
+  <directionalLight position={PALETTE?[cx+13,18,cz+14]:[cx-9,24,cz+12]} target-position={[cx,0,cz]} intensity={preset.keyIntensity} color={preset.key} castShadow={high} shadow-mapSize={high?[4096,4096]:[2048,2048]} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={11} shadow-camera-bottom={-11} shadow-camera-far={65} shadow-bias={-.00025} shadow-normalBias={.022} shadow-radius={3.2}/>
+  <directionalLight position={PALETTE?[cx-12,11,cz-10]:[cx+14,12,cz-10]} intensity={preset.fillIntensity} color={preset.fill}/>
+  {KITCHEN_LIGHTS.map((p,i)=><pointLight key={i} position={[p[0],2.6,p[1]]} intensity={preset.kitchenFill} distance={5.5} decay={1.6} color={lightingMode==='dark'?'#fff2e0':'#f4f7ff'}/>)}
  </>;
 }
 function PathPreview(){

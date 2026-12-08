@@ -3,9 +3,12 @@ import {useFrame} from '@react-three/fiber';
 import * as T from 'three';
 import {plan} from '../data/layout';
 import {useGame} from '../game/store';
+import {REALISTIC} from '../data/themes';
 export function GroundShadows(){
  const mesh=useMemo(()=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d')!,gradient=ctx.createRadialGradient(32,32,3,32,32,32);gradient.addColorStop(0,'rgba(0,0,0,.26)');gradient.addColorStop(.5,'rgba(0,0,0,.13)');gradient.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+  // Realistic themes use normal-aware N8AO + Cycles baked GI lightmaps, so keep soft contact discs subtle.
+  const peak=REALISTIC?.14:.26,mid=REALISTIC?.07:.13;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d')!,gradient=ctx.createRadialGradient(32,32,3,32,32,32);gradient.addColorStop(0,`rgba(20,14,8,${peak})`);gradient.addColorStop(.5,`rgba(20,14,8,${mid})`);gradient.addColorStop(1,'rgba(20,14,8,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
   const fixtures=plan.items.filter(i=>!['partition_wall','column_square','door_single','door_double','floor_drain','exhaust_hood','heating_lamp_ceiling'].includes(i.catalogKey));
   const geometry=new T.PlaneGeometry(1,1),material=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false});
   const m=new T.InstancedMesh(geometry,material,fixtures.length+2),dummy=new T.Object3D();dummy.rotation.x=-Math.PI/2;

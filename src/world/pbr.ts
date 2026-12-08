@@ -19,7 +19,7 @@ function texture(id:string,map:string,period:[number,number],srgb:boolean){
  const key=`${id}/${map}/${period[0]}x${period[1]}`;let t=textures.get(key);
  if(!t){
   t=loader.load(`/assets/pbr/${id}/${map}.jpg`);
-  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/period[0],1/period[1]);t.anisotropy=8;
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/period[0],1/period[1]);t.anisotropy=16;
   if(srgb)t.colorSpace=T.SRGBColorSpace;
   textures.set(key,t);
  }

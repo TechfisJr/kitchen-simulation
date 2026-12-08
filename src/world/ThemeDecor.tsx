@@ -1,12 +1,14 @@
 import {useMemo} from 'react';
 import * as T from 'three';
-import {plan,type PlanItem} from '../data/layout';
+import {plan,localPoint,toWorldRotation,type PlanItem} from '../data/layout';
 import {PALETTE,type Palette} from '../data/themes';
 import {CEILING_HEIGHT} from '../data/realistic';
 import * as kit from './themeKit';
 import * as photo from './photo';
 import {useWallMode,useCeiling} from './realView';
 import {CrystalChandelier} from './Chandelier';
+import {HeroDecorGLB} from './HeroDecorGLB';
+import {WallFixtures} from './WallFixtures';
 
 /* =====================================================================
  * Realistic themes: decorative pieces that are not plan items.
@@ -128,13 +130,18 @@ function SteppedCeiling({at,radius,p}:{at:[number,number];radius:number;p:Palett
 export function ThemeDecor(){
  const wallMode=useWallMode(),ceiling=useCeiling(),p=PALETTE;
  if(!p)return null;
- const full=wallMode==='full',back=item('w_bar_back'),flower=item('pdf_flower_table'),round=item('tb_round'),l1=item('tb_lounge_1'),l2=item('tb_lounge_2');
+ const full=wallMode==='full',back=item('w_bar_back'),flower=item('pdf_flower_table'),round=item('tb_round'),sofa=item('it_lounge_sofa'),l1=item('tb_lounge_1'),l2=item('tb_lounge_2');
+ // Align the Lounge rug directly to it_lounge_sofa's exact 45-degree symmetry axis (centered between col_4a & col_p23)!
+ const loungeRugAt=sofa?localPoint(sofa,0,.62):l1&&l2?[(l1.x+l2.x)/2,(l1.y+l2.y)/2] as [number,number]:null;
+ const loungeRugRot=sofa?toWorldRotation(sofa.rot):Math.PI/4;
  return <group>
   {full&&back&&<Painting wall={back} p={p}/>}
   {flower&&<Medallion at={[flower.x,flower.y]} radius={1.15}/>}
   {full&&flower&&<CrystalChandelier at={[flower.x,flower.y]} p={p}/>}
-  {l1&&l2&&<Rug at={[(l1.x+l2.x)/2+.25,(l1.y+l2.y)/2+.25]} size={[3.4,2.3]} rot={Math.PI/4} p={p}/>}
+  {loungeRugAt&&<Rug at={loungeRugAt} size={[3.15,2.05]} rot={loungeRugRot} p={p}/>}
   {round&&<Rug at={[round.x,round.y]} size={[2.5,2.5]} round p={p}/>}
   {ceiling&&p.ceilingFeature==='stepped-circle'&&<>{round&&<SteppedCeiling at={[round.x,round.y]} radius={1.05} p={p}/>}{flower&&<SteppedCeiling at={[flower.x,flower.y]} radius={.95} p={p}/>}</>}
+  <HeroDecorGLB/>
+  <WallFixtures/>
  </group>;
 }

@@ -13,17 +13,33 @@ import {useView} from './mode';
 import {useShift} from '../service/sim';
 import { useProgress } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Suspense } from 'react';
+import { Component, Suspense, type ReactNode } from 'react';
 import { Scene } from '../world/Scene';
 import { registerPlanItems } from '../game/registry';
 import { plan } from '../data/layout';
 import { useGame } from '../game/store';
 import {PALETTE} from '../data/themes';
+import {useLightingMode,getLightingPreset} from '../world/lightingMode';
 import {RealismToggle} from './RealismToggle';
 
 registerPlanItems(plan.items);
 initSimulation();
 
+class CanvasErrorBoundary extends Component<{children:ReactNode},{error:string|null}>{
+ state={error:null as string|null};
+ static getDerivedStateFromError(error:Error){return {error:error?.message||String(error)};}
+ componentDidCatch(error:Error){console.error('SOLAVITA 3D Error:',error);}
+ render(){
+  if(this.state.error)return <div style={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'#1b1814',color:'#f4e8d2',padding:24,textAlign:'center',zIndex:40}}>
+   <div style={{maxWidth:520,padding:20,borderRadius:12,background:'rgba(0,0,0,.55)',border:'1px solid rgba(255,255,255,.16)'}}>
+    <h3 style={{margin:'0 0 8px'}}>Không thể hiển thị khung cảnh 3D</h3>
+    <p style={{margin:'0 0 14px',opacity:.85,fontSize:13,wordBreak:'break-word'}}>{this.state.error}</p>
+    <button onClick={()=>location.reload()} style={{padding:'8px 16px',borderRadius:8,border:'none',background:'#d6aa60',color:'#1b140b',fontWeight:600,cursor:'pointer'}}>Tải lại trang</button>
+   </div>
+  </div>;
+  return this.props.children;
+ }
+}
 
 export function App(){
   useShellShortcuts();
@@ -31,13 +47,17 @@ export function App(){
   const selected=useGame(s=>s.selected),message=useGame(s=>s.message);
   const actionStudio=useSimulation(s=>s.showStudio);const contentMode=useContent(s=>s.mode),setMode=useContent(s=>s.setMode),contentErrors=useContent(s=>s.errors);
   const quality=useGame(s=>s.quality);
+  const lightingMode=useLightingMode(s=>s.mode);
+  const bg=getLightingPreset(lightingMode).background||(PALETTE?PALETTE.light.background:undefined);
   const {active:loading}=useProgress();
   const view=useView(s=>s.view),editing=useLayoutEditor(s=>s.active),shiftOn=useShift(s=>s.active),placing=useShift(s=>s.placing);
   return <main className={`game-shell view-${view} cam-${camera} ${(camera==='first'||camera==='third'?'immersive ':'')+(selected||editing?'has-selection ':'')+(contentMode==='studio'?'studio-mode ':'')+(placing?'placing ':'')}`}>
-    <div className="viewport" style={PALETTE?{background:PALETTE.light.background}:undefined}>
-      <Canvas onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?(camera==='first'||camera==='third'?.85:[1,1.4]):.8} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
-        <Suspense fallback={null}><Scene /></Suspense>
-      </Canvas>
+    <div className="viewport" style={bg?{background:bg}:undefined}>
+      <CanvasErrorBoundary>
+        <Canvas onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?[1,1.5]:.9} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
+          <Suspense fallback={null}><Scene /></Suspense>
+        </Canvas>
+      </CanvasErrorBoundary>
       {loading&&<div className="loading"><div className="loading-mark">S</div><span>Đang mở bếp SOLAVITA…</span></div>}
       <div className="vignette" />
       <RealismToggle/>

@@ -21,7 +21,7 @@ export function photoMap(id:PhotoId,map:'diff'|'nor'='diff',repeat?:[number,numb
  let t=cache.get(key);
  if(!t){
   t=loader.load(`/assets/photo/${id}/${map}.jpg`);
-  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(r[0],r[1]);t.anisotropy=8;
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(r[0],r[1]);t.anisotropy=16;
   if(map==='diff')t.colorSpace=T.SRGBColorSpace;
   cache.set(key,t);
  }
@@ -56,7 +56,7 @@ export const muralAspect=(id:'pine_gold'|'pine_ink')=>SETS[id].size[0]/SETS[id].
  * (the ~100° strip mirrored four times) and v from foot to rim. */
 export type SkinId='vase_kutani'|'vase_satsuma'|'vase_bronze';
 export const vaseSkin=(id:SkinId)=>cached('skin'+id,()=>{
- const t=loader.load(`/assets/photo/${id}/diff.jpg`);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ const t=loader.load(`/assets/photo/${id}/diff.jpg`);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;
  t.wrapS=T.MirroredRepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.repeat.set(4,1);
  return id==='vase_bronze'
   ?new T.MeshPhysicalMaterial({map:t,roughness:.5,metalness:.35,clearcoat:.3,clearcoatRoughness:.4})

@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {useEffect,useRef} from 'react';
 import {useThree} from '@react-three/fiber';
 import {EffectComposer,N8AO,Bloom,SMAA,ToneMapping,Vignette,BrightnessContrast,HueSaturation} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
@@ -6,7 +6,7 @@ import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import * as T from 'three';
 import {create} from 'zustand';
 import {useGame} from '../game/store';
-import {PALETTE} from '../data/themes';
+import {useLightingMode,getLightingPreset} from './lightingMode';
 
 /* =====================================================================
  * "Ảnh thật" demo: real interior HDRI reflections, screen-space ambient
@@ -29,9 +29,13 @@ export const useRealism=create<{on:boolean;toggle:()=>void}>((set,get)=>({on:ini
 // Neutralised copy (scripts/neutralize-hdri.py): warm originals turn stainless steel bronze.
 const HDRI='/assets/hdri/interior_neutral_1k.hdr';
 
-/** Swaps the generic RoomEnvironment for a real interior HDRI while the demo is on. */
-function RealEnvironment(){
+/** Swaps the generic RoomEnvironment for a real interior HDRI while the demo is on.
+ *  Env intensity updates immediately on Light/Dark toggles without reloading the HDR file. */
+function RealEnvironment({envIntensity}:{envIntensity:number}){
  const {gl,scene}=useThree();
+ const intensityRef=useRef(envIntensity);
+ intensityRef.current=envIntensity;
+
  useEffect(()=>{
   let disposed=false,tex:T.Texture|null=null;
   const prev={env:scene.environment,intensity:scene.environmentIntensity,rot:scene.environmentRotation.clone(),tone:gl.toneMapping};
@@ -40,31 +44,38 @@ function RealEnvironment(){
   new HDRLoader().load(HDRI,hdr=>{
    if(disposed){hdr.dispose();return;}
    const pmrem=new T.PMREMGenerator(gl);tex=pmrem.fromEquirectangular(hdr).texture;hdr.dispose();pmrem.dispose();
-   scene.environment=tex;scene.environmentIntensity=(PALETTE?PALETTE.light.env:.55)*1.25;scene.environmentRotation.set(0,Math.PI*.35,0);
+   scene.environment=tex;scene.environmentIntensity=intensityRef.current;scene.environmentRotation.set(0,Math.PI*.35,0);
   });
   return()=>{disposed=true;scene.environment=prev.env;scene.environmentIntensity=prev.intensity;scene.environmentRotation.copy(prev.rot);gl.toneMapping=prev.tone;tex?.dispose();};
  },[gl,scene]);
+
+ useEffect(()=>{
+  scene.environmentIntensity=envIntensity;
+ },[scene,envIntensity]);
+
  return null;
 }
 
 export function RealismFX(){
  const on=useRealism(s=>s.on),quality=useGame(s=>s.quality),camera=useGame(s=>s.camera);
+ const lightingMode=useLightingMode(s=>s.mode);
  if(!on)return null;
+ const preset=getLightingPreset(lightingMode);
  const person=camera==='first'||camera==='third';
- // Radius in metres: tight in person views, wider for the whole-floor overview.
- const radius=person?.55:1.1;
- const exposure=PALETTE?PALETTE.light.exposure:1.08;
+ const high=quality==='high';
+ // Tight crevice radius in eye-level views, full-res AO + 4x MSAA in high mode to eliminate distant shimmer & wood noise.
+ const radius=person?.38:.85;
  return <>
-  <RealEnvironment/>
-  <EffectComposer multisampling={0} enableNormalPass={false}>
-   {/* Half resolution with depth-aware upsampling: a quarter of the AO cost, edges stay crisp. */}
-   <N8AO aoRadius={radius} distanceFalloff={1} intensity={person?2.6:4.5} aoSamples={quality==='high'?16:8} denoiseSamples={quality==='high'?8:4} halfRes color={new T.Color('#1a140e')}/>
-   {/* Only true highlights (lamp shades, glints on steel) bloom; walls stay below the threshold. */}
-   <Bloom mipmapBlur intensity={.22} luminanceThreshold={1.6} luminanceSmoothing={.3}/>
-   <ToneMapping mode={ToneMappingMode.ACES_FILMIC}/>
-   <BrightnessContrast brightness={(exposure-1)*.12} contrast={.08}/>
-   <HueSaturation saturation={.08}/>
-   <Vignette offset={.32} darkness={.42}/>
+  <RealEnvironment envIntensity={preset.env}/>
+  <EffectComposer multisampling={high?4:0} enableNormalPass={false}>
+   <N8AO aoRadius={radius} distanceFalloff={.85} intensity={person?1.45:2.25} aoSamples={high?16:8} denoiseSamples={high?8:4} denoiseRadius={high?8:10} halfRes={!high} color={new T.Color('#1b140d')}/>
+   {/* High threshold in Light mode prevents milky haze on stone/walls; softer glow in Dark mode highlights lamps & chandelier. */}
+   <Bloom mipmapBlur intensity={preset.bloomIntensity} luminanceThreshold={preset.bloomThreshold} luminanceSmoothing={.28}/>
+   {/* AgX Filmic tone mapping matching Blender 5.2 Cycles dynamic range & golden highlight roll-off. */}
+   <ToneMapping mode={ToneMappingMode.AGX}/>
+   <BrightnessContrast brightness={(preset.exposure-1)*.12} contrast={preset.contrast}/>
+   <HueSaturation saturation={preset.saturation}/>
+   <Vignette offset={.34} darkness={preset.vignette}/>
    <SMAA/>
   </EffectComposer>
  </>;

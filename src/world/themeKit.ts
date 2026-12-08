@@ -23,7 +23,7 @@ const textures=new Map<string,T.Texture>();
 function texture(key:string,w:number,h:number,draw:(x:CanvasRenderingContext2D,w:number,h:number,r:()=>number)=>void,period:[number,number]|null,opts:{srgb?:boolean}={}){
  const hit=textures.get(key);if(hit)return hit;
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d')!;draw(x,w,h,rng(seedOf(key)));
- const t=new T.CanvasTexture(c);if(opts.srgb!==false)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ const t=new T.CanvasTexture(c);if(opts.srgb!==false)t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;
  if(period){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/period[0],1/period[1]);}
  textures.set(key,t);return t;
 }

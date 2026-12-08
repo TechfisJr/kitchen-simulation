@@ -4,19 +4,16 @@ import {useGame} from '../game/store';
 
 /* =====================================================================
  * Dynamic resolution, only in the smooth mode (quality 'low', the dynamic-shadow toggle off).
- * The default 'high' mode keeps the full pixel ratio: dropping to ~60 % on an integrated GPU made
- * the image soft and put aliasing stripes on wood grain, wallpaper and slatted fronts.
- * In smooth mode the mean frame time is checked each second: below ~28 fps the scale steps
- * down, above ~50 fps it steps back up toward the full pixel ratio.
+ * The default 'high' mode keeps native crisp pixel ratio (1.0..1.5) across ALL cameras
+ * including first/third person eye-level views so distant woodwork, chairs and mouldings stay sharp.
  * ===================================================================== */
 
-const MIN=.7,STEP=.1,SLOW=1/28,FAST=1/50;
+const MIN=.75,STEP=.1,SLOW=1/28,FAST=1/50;
 
 /** Same pixel ratio the Canvas asks for (src/ui/App.tsx) before any scaling. */
-function basePixelRatio(quality:string,camera:string){
- if(quality!=='high')return .8;
- if(camera==='first'||camera==='third')return .85;
- return Math.min(Math.max(window.devicePixelRatio||1,1),1.4);
+function basePixelRatio(quality:string){
+ if(quality!=='high')return .9;
+ return Math.min(Math.max(window.devicePixelRatio||1,1),1.5);
 }
 
 export function AdaptiveResolution(){
@@ -26,7 +23,7 @@ export function AdaptiveResolution(){
   const s=st.current,g=useGame.getState();
   if(g.quality==='high'){
    // Leaving smooth mode: hand the full pixel ratio back.
-   if(s.scale!==1){s.scale=1;s.sum=s.n=0;s.hold=3;setDpr(basePixelRatio(g.quality,g.camera));}
+   if(s.scale!==1){s.scale=1;s.sum=0;s.n=0;s.hold=3;setDpr(basePixelRatio(g.quality));}
    return;
   }
   if(dt>.5)return; // loading hitches and tab switches say nothing about steady speed
@@ -35,7 +32,7 @@ export function AdaptiveResolution(){
   if(s.hold>0)s.hold--;
   else if(avg>SLOW&&s.scale>MIN){s.scale=Math.max(MIN,s.scale-STEP);s.hold=2;}
   else if(avg<FAST&&s.scale<1){s.scale=Math.min(1,s.scale+STEP);s.hold=4;}
-  const target=basePixelRatio(g.quality,g.camera)*s.scale;
+  const target=basePixelRatio(g.quality)*s.scale;
   // Also re-applies after the Canvas resets its own dpr on a camera or quality change.
   if(Math.abs(state.viewport.dpr-target)>.01)setDpr(target);
  });

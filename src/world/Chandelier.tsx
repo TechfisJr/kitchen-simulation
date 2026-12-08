@@ -5,6 +5,7 @@ import {CEILING_HEIGHT} from '../data/realistic';
 import type {Palette} from '../data/themes';
 import * as kit from './themeKit';
 import {lodGlass} from './glassLod';
+import {useLightingMode,getLightingPreset} from './lightingMode';
 
 /* =====================================================================
  * Two-tier cut-crystal chandelier with white candle shades (12 + 8 lights).
@@ -54,6 +55,8 @@ function arm(P:Parts,a:number,from:[number,number],to:[number,number],dip:number
 }
 
 export function CrystalChandelier({at,p}:{at:[number,number];p:Palette}){
+ const lightingMode=useLightingMode(s=>s.mode);
+ const intensity=getLightingPreset(lightingMode).chandelierIntensity;
  const {root,lightY}=useMemo(()=>{
   const P:Parts={crystal:[],gold:[],shade:[],sleeve:[],glow:[]};
   const y0=2.4,yUp=y0+.34,yCrown=y0+.68,top=CEILING_HEIGHT;
@@ -100,6 +103,6 @@ export function CrystalChandelier({at,p}:{at:[number,number];p:Palette}){
  },[p.lamp]);
  return <group position={[at[0],0,at[1]]}>
   <primitive object={root}/>
-  <pointLight position={[0,lightY,0]} color={p.lamp} intensity={6} distance={8} decay={1.6}/>
+  <pointLight position={[0,lightY,0]} color={p.lamp} intensity={intensity} distance={9} decay={1.6}/>
  </group>;
 }

@@ -78,7 +78,7 @@ export const PALETTES:Record<Exclude<ThemeId,'original'>,Palette>={
   accent:'#2d4260',brass:'#b08d57',lamp:'#ffd9a0',rug:['#2d4260','#e9e1cf'],
   column:'chinoiserie',painting:'teal-botanical',ceilingFeature:'flat',mirror:'quatrefoil',
   tint:{walnut:'#f2dccb',leather:'#fff6e8',stone:'#ffffff',brass:'#fff1d8'},
-  light:{sky:'#fff3e0',ground:'#7a6650',hemi:1.05,ambient:.2,key:'#ffe9c8',keyIntensity:2.5,fill:'#e8eeff',fillIntensity:.4,exposure:1.1,env:.6,
+  light:{sky:'#fff1db',ground:'#544332',hemi:.46,ambient:.05,key:'#ffe5bc',keyIntensity:2.95,fill:'#d7e3ff',fillIntensity:.22,exposure:1.08,env:.72,
    background:'radial-gradient(120% 90% at 50% 38%,#5a5246 0%,#3a342c 48%,#1d1a16 100%)'},
  },
  zen:{

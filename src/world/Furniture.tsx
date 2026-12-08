@@ -458,7 +458,7 @@ function build(it:PlanItem,models:Models){
  }else if(k==='display_island'){if(REALISTIC)displayIslandReal(b,w,d,h);else displayIsland(b,w,d,h);
  }else if(k==='dining_table_2'&&it.style==='coffee'){
   const th=.42;b.box([0,th-.03,0],[w,.06,d],oak);b.box([0,th-.07,0],[w-.06,.03,d-.06],dark);for(const sx of [-1,1])for(const sz of [-1,1])b.box([sx*(w/2-.07),(th-.07)/2,sz*(d/2-.07)],[.04,th-.07,.04],dark);
-  b.cyl([w*.2,th+.05,0],.06,.05,.1,'#d9c6a0');b.cyl([-w*.18,th+.012,.05],.1,.09,.014,'#f7f0dc');
+  if(!REALISTIC){b.cyl([w*.2,th+.05,0],.06,.05,.1,'#d9c6a0');b.cyl([-w*.18,th+.012,.05],.1,.09,.014,'#f7f0dc');}
  }else if(it.style==='built_in'){builtInCabinet(b,w,d,h);
  }else if(k==='credenza_sideboard'||k==='waiter_station'||k==='reception_cashier'){
   b.box([0,h*.46,-d*.45],[w*.96,h*.88,.04],oak);for(const x of [-w*.46,w*.46])b.box([x,h*.46,0],[.04,h*.88,d*.94],oak);b.box([0,h*.2,0],[w*.92,.03,d*.9],oak);b.box([0,h-.025,0],[w,.05,d],cream);
@@ -466,7 +466,7 @@ function build(it:PlanItem,models:Models){
   if(k==='reception_cashier'){b.box([0,h+.045,0],[.28,.035,.2],dark);b.box([0,h+.22,-.05],[.31,.27,.035],dark);b.box([0,h+.22,-.028],[.26,.21,.006],'#67877e');}
   else if(REALISTIC)flora.orchidPot(b,w*.27,h+.01,0,floralPalette(FLORAL_VASE().soft),.8);
   else plant(b,w*.27,h+.01,0,.45);
- }else if(k==='planter_divider'){if(REALISTIC)flora.plantedUrn(b,0,0,0,floralPalette(FLORAL_VASE().stone),h);else plant(b,0,0,0,.9);}
+ }else if(k==='planter_divider'){if(!REALISTIC)plant(b,0,0,0,.9);}
  else if(k==='vented_shelf_4tier'){
   for(const x of [-w*.46,w*.46])for(const z of [-d*.44,d*.44])b.box([x,h/2,z],[.026,h,.026],steel);
   for(let level=0;level<4;level++){const y=.13+level*(h-.2)/3;b.box([0,y,0],[w,.025,d],steel);for(let n=0;n<3;n++)b.cyl([-w*.25+n*w*.25,y+.035,0],.10,.10,.035,cream);}
@@ -500,6 +500,16 @@ function lavaboReal(b:Builder,w:number,d:number,h:number,kind:'quatrefoil'|'led-
    const frame=new T.ExtrudeGeometry(sh(mw/2),{depth:.035,bevelEnabled:false,curveSegments:10});b.add2(frame,[x,1.55,-d/2+.005],oak);
    b.add2(new T.ShapeGeometry(sh(mw/2-.045),10),[x,1.55,-d/2+.042],'mirror');
   }else{b.box([x,1.55,-d/2+.015],[mw-.1,.8,.02],'mirror');for(const s of [-1,1])b.box([x+s*(mw/2-.03),1.55,-d/2+.02],[.03,.8,.03],'led');}}
+ // Imperial Indochine washroom brass cylinder sconces centered between double mirrors (or flanking single mirror)!
+ if(kind==='quatrefoil'){
+  const sconceXs=n>=2?Array.from({length:n-1},(_,j)=>-w/2+w*(j+1)/n):[-w/2+.08,w/2-.08];
+  for(const sx of sconceXs){
+   b.cyl([sx,1.62,-d/2+.015],.034,.038,.02,gold,[Math.PI/2,0,0]);
+   b.cyl([sx,1.62,-d/2+.048],.007,.007,.065,gold,[Math.PI/2,0,0]);
+   b.cyl([sx,1.59,-d/2+.08],.009,.006,.09,gold);
+   b.cyl([sx,1.69,-d/2+.08],.042,.046,.16,'#edf0d4');
+  }
+ }
 }
 /** Realistic floor: U-shaped fire stair, 20 risers in two flights of 10 with a half landing.
  * Flight 1 climbs from the +x end along the -z half; the landing spans the -x end; flight 2
