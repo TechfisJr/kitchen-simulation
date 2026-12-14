@@ -1,6 +1,6 @@
 # SOLAVITA SAMPLE THEMES — MASTER COMPARISON & SWAPPING BLUEPRINT
 
-> Tài liệu tổng hợp đối chiếu trực tiếp **3 Theme thiết kế 3D** cùng **1 Bộ tư liệu ảnh chụp thực tế vật liệu–gốm–tranh** từ toàn bộ **65 ảnh mẫu** (62 ảnh duy nhất + 3 ảnh trùng) — phục vụ cho việc dựng **hệ thống chuyển đổi Theme (Theme Switcher / Material Preset / Prop & Artwork Library)**.
+> Tài liệu tổng hợp đối chiếu trực tiếp **4 Theme thiết kế 3D** cùng **1 Bộ tư liệu ảnh chụp thực tế vật liệu–gốm–tranh** từ toàn bộ **90 ảnh mẫu** (87 ảnh duy nhất + 3 ảnh trùng) — phục vụ cho việc dựng **hệ thống chuyển đổi Theme (Theme Switcher / Material Preset / Prop & Artwork Library)**.
 
 ---
 
@@ -12,6 +12,7 @@
 | **`02_Theme_Warm_Indochine_Heritage/`** | *Render 3D* · Di sản Đông Dương ấm áp · Gỗ óc chó, Đá kem & Hoa lá | `01_Corner_Suite` (13) · `02_Twin_Room` (8) = **21 ảnh** | [THEME_DESCRIPTION.md](./02_Theme_Warm_Indochine_Heritage/THEME_DESCRIPTION.md) |
 | **`03_Theme_Royal_Indochine_Gold/`** | *Render 3D* · Đông Dương Hoàng Gia · Tranh tùng nhũ vàng, Thảm hoa lá & Đá đen tân cổ điển | `01_King_Deluxe` (6 — đối xứng 1:1 với King Deluxe Theme 01) = **6 ảnh** | [THEME_DESCRIPTION.md](./03_Theme_Royal_Indochine_Gold/THEME_DESCRIPTION.md) |
 | **`04_Real_References_Heritage_Gallery/`** | *Ảnh chụp thực tế* · Tủ gỗ óc chó nguyên khối, Bộ gốm sứ & đồ đồng cổ, Tranh phong cảnh Việt Nam | `Display_Cabinets_Ceramics` (3) · `Feature_Artwork` (1) = **4 ảnh** | [REFERENCE_DESCRIPTION.md](./04_Real_References_Heritage_Gallery/REFERENCE_DESCRIPTION.md) |
+| **`05_Theme_Imperial_Indochine_Olive_Gold/`** | *Render 3D* · Đông Dương Hoàng Gia Rêu Cổ · Vách & tủ hoa thị xanh rêu ô-liu, Cột lụa Chinoiserie, Tranh đồng quê Việt Nam, Thảm chim hoa navy–vàng & Phòng tắm Portoro | `01_Grand_Corner_Suite_Lattice` (14) · `02_Panoramic_Suite_Landscape_Mural` (11) = **25 ảnh** | [THEME_DESCRIPTION.md](./05_Theme_Imperial_Indochine_Olive_Gold/THEME_DESCRIPTION.md) |
 | **`_duplicates/`** | Ảnh trùng lặp tuyệt đối về byte (tách riêng để dữ liệu sạch) | **3 ảnh** (`dup_indochine_suite_lounge_01..03.jpeg`) | Đối chiếu gốc tại [theme_index.json](./theme_index.json) |
 
 ---
@@ -48,3 +49,5 @@
    - Hợp cho phòng VIP cao cấp nhất, tiệc chiêu đãi hoàng gia hoặc sự kiện tối trang trọng — nổi bật bằng ánh nhũ vàng, xanh navy cung đình, họa tiết chạm khắc Đông Dương và phòng tắm đá đen vân vàng kết hợp đồ đồng cổ.
 4. **Bộ Tư Liệu Thực Tế — `04_Real_References_Heritage_Gallery` (Chuẩn Mộc, Gốm Cổ & Tranh Phong Cảnh):**
    - Dùng làm tham chiếu thi công/texture thực tế cho **gỗ óc chó nguyên khối, phào răng cưa, bộ gốm Satsuma/Imari/coban/ngọc lam, bình đồng cổ patina** (áp trực tiếp cho **Đảo trưng bày `3.41 m`**) và **bức tranh phong cảnh núi đá vôi – đồng lúa Việt Nam** (áp cho **`KHUNG TRANH LỚN`**).
+5. **Theme Phục vụ 05 — `Imperial Indochine Olive & Gold` (Flagship Grand Suite / Signature Heritage):**
+   - Bản hoàn thiện cao cấp nhất kết hợp tinh hoa của Theme 02 & Theme 03 cùng sắc nhấn **xanh rêu ô-liu cổ điển (`#465332`)** trên vách kính lưới hoa thị, tủ áo chạm hoa thị, rèm & gối tựa; tích hợp sẵn **2 cột lụa Chinoiserie**, **tranh đồng quê Việt Nam khổ lớn**, **bàn trà gỗ nu – ghế gấm chim công** và **phòng tắm đá đen Portoro lavabo đôi chân cong**.

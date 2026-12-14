@@ -1,6 +1,6 @@
 {
-  "total_files": 65,
-  "unique_images": 62,
+  "total_files": 90,
+  "unique_images": 87,
   "duplicates": 3,
   "themes": {
     "01_Theme_Dark_Oriental_Zen": {
@@ -34,6 +34,14 @@
       "categories": {
         "Display_Cabinets_Ceramics": 3,
         "Feature_Artwork": 1
+      }
+    },
+    "05_Theme_Imperial_Indochine_Olive_Gold": {
+      "label": "Imperial Indochine Olive & Gold (Gỗ gụ phào hạt tròn · Vách kính & Tủ hoa thị xanh rêu ô-liu · Cột lụa Chinoiserie · Tranh đồng quê Việt Nam · Thảm chim hoa navy-vàng · Phòng tắm đá đen Portoro)",
+      "count": 25,
+      "rooms": {
+        "01_Grand_Corner_Suite_Lattice": 14,
+        "02_Panoramic_Suite_Landscape_Mural": 11
       }
     }
   },
@@ -362,6 +370,131 @@
       "original": "1796267507449_114635613345687206_5799804120284994892_7f01a025e5863cb1a5ae56a26e417f5f.jpg",
       "moved_to": "04_Real_References_Heritage_Gallery/Feature_Artwork/gallery_landscape_painting_01.jpg",
       "hash": "8016396260a711a0"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.28 PM (3).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bedroom/imperial_lattice_bedroom_01_angle_right.jpeg",
+      "hash": "47267986a9586bfa"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.29 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bedroom/imperial_lattice_bedroom_02_front_symmetric.jpeg",
+      "hash": "334011d4c8f7e044"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.29 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bedroom/imperial_lattice_bedroom_03_window_view.jpeg",
+      "hash": "1be3c3da1c291e0c"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.30 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_01_study_tea_front.jpeg",
+      "hash": "26824b251ed48420"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.27 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_02_desk_corridor.jpeg",
+      "hash": "4e10ebf90728d0ae"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.30 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_03_tea_to_bath.jpeg",
+      "hash": "fd005cdcfec8810f"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.28 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_04_tv_minibar.jpeg",
+      "hash": "40cde72eb7697ae0"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.28 PM (2).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_05_curved_hall.jpeg",
+      "hash": "5da3f03f2558d94a"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.29 PM (2).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_06_wardrobe_hall.jpeg",
+      "hash": "1c68dc198360e754"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.30 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Lounge_Study/imperial_lattice_lounge_07_entry_foyer.jpeg",
+      "hash": "c9616e8c19357e67"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.28 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bathroom/imperial_lattice_bath_01_double_vanity.jpeg",
+      "hash": "6533d4b28d294c05"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.31 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bathroom/imperial_lattice_bath_02_tub_vanity_overview.jpeg",
+      "hash": "146fd77cf11188a7"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.27 PM (2).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bathroom/imperial_lattice_bath_03_tub_shower_view.jpeg",
+      "hash": "d0165039888e2673"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.27 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/01_Grand_Corner_Suite_Lattice/Bathroom/imperial_lattice_bath_04_wc_niche.jpeg",
+      "hash": "da3b9f58b0b73a76"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.42 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bedroom/imperial_mural_bedroom_01_front_symmetric.jpeg",
+      "hash": "4fda6b20ccdb183b"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.41 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bedroom/imperial_mural_bedroom_02_angle_left.jpeg",
+      "hash": "51b791310abda4db"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.40 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bedroom/imperial_mural_bedroom_03_to_tv_island.jpeg",
+      "hash": "bcc75981f673c96d"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.43 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bedroom/imperial_mural_bedroom_04_window_to_tv.jpeg",
+      "hash": "29016ad81b9b0823"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.40 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bedroom/imperial_mural_bedroom_05_to_study_window.jpeg",
+      "hash": "5d1c615fd95e7a8f"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.41 PM (2).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Lounge_Entry/imperial_mural_lounge_01_curved_bay_tea.jpeg",
+      "hash": "e08040646fdfd5d4"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.42 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Lounge_Entry/imperial_mural_lounge_02_entry_foyer.jpeg",
+      "hash": "3a0afda5f3b9c0ed"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.39 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Wardrobe_Corridor/imperial_mural_wardrobe_01_olive_doors.jpeg",
+      "hash": "19115fe3817f901d"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.37 AM/WhatsApp Image 2026-12-07 at 1.33.42 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Wardrobe_Corridor/imperial_mural_wardrobe_02_corridor_to_bath.jpeg",
+      "hash": "5a195f1eedbeab5f"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.41 PM.jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bathroom/imperial_mural_bath_01_tub_shower_view.jpeg",
+      "hash": "dd59fd0de8a11984"
+    },
+    {
+      "original": "WhatsApp Unknown 2026-12-08 at 8.01.54 AM/WhatsApp Image 2026-12-07 at 1.33.39 PM (1).jpeg",
+      "moved_to": "05_Theme_Imperial_Indochine_Olive_Gold/02_Panoramic_Suite_Landscape_Mural/Bathroom/imperial_mural_bath_02_single_vanity_wc.jpeg",
+      "hash": "d0e0cfaf56dac47f"
     }
   ]
 }
