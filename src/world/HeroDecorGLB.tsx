@@ -31,14 +31,21 @@ function prepClone(scene:T.Object3D,pos:[number,number,number],rotY=0,scale=1){
   if(o instanceof T.Mesh){
    o.castShadow=true;
    o.receiveShadow=true;
-   // Ensure alpha-cutout botanical leaves render double-sided cleanly without depth sorting glitches!
+   // Ensure alpha-cutout botanical leaves write depth cleanly so curtains & skybox never paint over them!
    const mats=Array.isArray(o.material)?o.material:[o.material];
    for(const m of mats){
-    if(m instanceof T.MeshStandardMaterial&&m.transparent){
-     m.alphaTest=Math.max(m.alphaTest,.35);
-     m.transparent=false;
-     m.side=T.DoubleSide;
-     m.needsUpdate=true;
+    if(m instanceof T.MeshStandardMaterial){
+     const isAlphaLeaf=m.transparent||m.alphaTest>0||/pachira.*leaves/i.test(m.name);
+     if(isAlphaLeaf){
+      m.alphaTest=Math.max(m.alphaTest,.4);
+      m.transparent=false;
+      m.depthWrite=true;
+      m.side=T.DoubleSide;
+      if(/pachira.*leaves/i.test(m.name)){
+       m.color.setRGB(1.35,1.45,1.25);
+      }
+      m.needsUpdate=true;
+     }
     }
    }
   }

@@ -3,9 +3,9 @@ import {body} from '../interaction/engine';
 import {selectObject,resolveHit} from '../content/selection';
 import {useContent} from '../content/store';
 import {StaticBatch} from './StaticBatch';
-import { furnitureTypes } from './Furniture';
-import {useEffect, useMemo, useRef } from 'react';
-import { RoundedBox } from '@react-three/drei';
+import { furnitureTypes, prepFohGlb } from './Furniture';
+import {Suspense, useEffect, useMemo, useRef } from 'react';
+import { RoundedBox, useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -537,7 +537,21 @@ function Lintel({it}:{it:PlanItem}){
 function Generic({it}:{it:PlanItem}){
   return <><CounterFrame it={it} solid={!['neutral_table','soiled_dish_table'].includes(it.catalogKey)}/><Box at={[0,it.h*.5,it.d*.49]} size={[it.w*.8,it.h*.53,.017]} color={dark}/></>
 }
-function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;open:boolean;side:number;cut:boolean;swing:number}){
+const FOH_DOOR_GLB={
+ sliding:'/assets/furniture/door_sliding_leaf_indochine.glb',
+ single:'/assets/furniture/door_single_leaf_indochine.glb',
+};
+function FohDoorLeafGlb({kind,scale,position=[0,0,0],rotY=0}:{kind:'sliding'|'single';scale:[number,number,number];position?:[number,number,number];rotY?:number}){
+ const gltf=useGLTF(FOH_DOOR_GLB[kind]);
+ const model=useMemo(()=>{
+  prepFohGlb(gltf.scene);
+  const c=gltf.scene.clone(true);
+  c.traverse(m=>{if(m instanceof THREE.Mesh){m.castShadow=m.userData.noShadow?false:true;m.receiveShadow=true;m.userData.sharedGeometry=true;}});
+  return c;
+ },[gltf]);
+ return <primitive object={model} position={position} rotation={[0,rotY,0]} scale={scale}/>;
+}
+function PassageLeaf({x,w,h,open,side,cut,swing,fancy}:{x:number;w:number;h:number;open:boolean;side:number;cut:boolean;swing:number;fancy?:boolean}){
  const pivot=useRef<THREE.Group>(null);
  useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-side*swing*Math.PI/2:0,9,dt);});
  // Swing arc drawn on the floor like the CAD symbol, so cutaway views read as a plan rather than loose slabs.
@@ -545,24 +559,32 @@ function PassageLeaf({x,w,h,open,side,cut,swing}:{x:number;w:number;h:number;ope
  return <>
   {cut&&<mesh position={[x,.014,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[w-.03,w,28,1,start,Math.abs(phi)]}/><meshBasicMaterial color={'#b98d58'} transparent opacity={.55} depthWrite={false}/></mesh>}
   <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*Math.PI/2:0,0]}>
-   <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.04]} color={'#d2b48a'} metalness={.02} roughness={.62}/>
-   <Box at={[side*(w-.016),h/2,0]} size={[.012,h-.02,.044]} color={'#a3804f'} metalness={.02} roughness={.6}/>
-   {!cut&&<><Box at={[side*w/2,1.45,.022]} size={[w*.5,.9,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/><Box at={[side*w/2,.55,.022]} size={[w*.5,.62,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/></>}
-   <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
-   <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,-.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
+   {fancy?<Suspense fallback={null}><FohDoorLeafGlb kind='single' position={[side*w/2,0,0]} rotY={side>0?0:Math.PI} scale={[(w-.018)/.85,h/2.2,1]}/></Suspense>
+   :<>
+    <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.04]} color={'#d2b48a'} metalness={.02} roughness={.62}/>
+    <Box at={[side*(w-.016),h/2,0]} size={[.012,h-.02,.044]} color={'#a3804f'} metalness={.02} roughness={.6}/>
+    {!cut&&<><Box at={[side*w/2,1.45,.022]} size={[w*.5,.9,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/><Box at={[side*w/2,.55,.022]} size={[w*.5,.62,.006]} color={'#c4a57a'} metalness={.02} roughness={.6}/></>}
+    <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
+    <Box at={[side*(w-.09),cut?Math.min(h*.8,.98):.98,-.045]} size={[.13,.018,.022]} color={'#b99a58'} metalness={.6}/>
+   </>}
   </group>
  </>;
 }
-function SlidingLeaf({x,w,h,open,dir,z}:{x:number;w:number;h:number;open:boolean;dir:number;z:number}){
- // Sliding timber leaf: moves along the wall line instead of swinging; realistic themes get recessed vertical brass pulls.
+function SlidingLeaf({x,w,h,open,dir,z,fancy}:{x:number;w:number;h:number;open:boolean;dir:number;z:number;fancy?:boolean}){
+ // Sliding timber leaf: moves along the wall line instead of swinging; FOH realistic themes get Indochine glass & brass lattice GLB.
  const g=useRef<THREE.Group>(null);
  useFrame((_,dt)=>{if(g.current)g.current.position.x=THREE.MathUtils.damp(g.current.position.x,x+(open?dir*w*.92:0),7,dt);});
  return <group ref={g} position={[x,0,z]} userData={{batchSkip:true,componentId:'door'}}>
-  <Box at={[0,h/2,0]} size={[w-.02,h-.02,.045]} color={'#b78a58'} metalness={.02} roughness={.6}/>
-  {Array.from({length:Math.max(2,Math.round(w/.12))},(_,i)=><Box key={i} at={[-w/2+.06+i*(w-.12)/(Math.max(2,Math.round(w/.12))-1),h/2,.026]} size={[.02,h-.14,.008]} color={'#8f6a40'} metalness={0} roughness={.6} castShadow={false}/>)}
-  {[-1,1].map(s=><Box key={s} at={[-dir*(w/2-.085),Math.min(h*.8,1.05),s*.028]} size={[.026,.36,.012]} color={'#b99a58'} metalness={.72} roughness={.26}/>)}
+  {fancy?<Suspense fallback={null}><FohDoorLeafGlb kind='sliding' rotY={dir<0?0:Math.PI} scale={[(w-.012)/1.05,h/2.2,1]}/></Suspense>
+  :<>
+   <Box at={[0,h/2,0]} size={[w-.02,h-.02,.045]} color={'#b78a58'} metalness={.02} roughness={.6}/>
+   {Array.from({length:Math.max(2,Math.round(w/.12))},(_,i)=><Box key={i} at={[-w/2+.06+i*(w-.12)/(Math.max(2,Math.round(w/.12))-1),h/2,.026]} size={[.02,h-.14,.008]} color={'#8f6a40'} metalness={0} roughness={.6} castShadow={false}/>)}
+   {[-1,1].map(s=><Box key={s} at={[-dir*(w/2-.085),Math.min(h*.8,1.05),s*.028]} size={[.026,.36,.012]} color={'#b99a58'} metalness={.72} roughness={.26}/>)}
+  </>}
  </group>;
 }
+useGLTF.preload(FOH_DOOR_GLB.sliding);
+useGLTF.preload(FOH_DOOR_GLB.single);
 function DoorArchitrave({w,h}:{w:number;h:number}){
  // 3-step moulded dark walnut casing + skirting-height plinth blocks matching reference suite entry doors!
  const p=PALETTE!;
@@ -585,13 +607,13 @@ function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
   return <>{fancyArch?<DoorArchitrave w={it.w} h={h}/>:[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
    {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.14]} color={'#826340'}/>}
    <Box at={[0,.006,0]} size={[it.w,.012,.05]} color={fancyArch?'#b99a58':'#8d969a'} metalness={.65} roughness={.32} castShadow={false}/>
-   {double?<><SlidingLeaf x={-it.w/4} w={it.w/2} h={h} open={open} dir={-1} z={.03}/><SlidingLeaf x={it.w/4} w={it.w/2} h={h} open={open} dir={1} z={-.03}/></>:<SlidingLeaf x={0} w={it.w} h={h} open={open} dir={1} z={.03}/>}</>;
+   {double?<><SlidingLeaf x={-it.w/4} w={it.w/2} h={h} open={open} dir={-1} z={.03} fancy={fancyArch}/><SlidingLeaf x={it.w/4} w={it.w/2} h={h} open={open} dir={1} z={-.03} fancy={fancyArch}/></>:<SlidingLeaf x={0} w={it.w} h={h} open={open} dir={1} z={.03} fancy={fancyArch}/>}</>;
  }
  return <>
   {fancyArch?<DoorArchitrave w={it.w} h={h}/>:[-1,1].map(side=><Box key={side} at={[side*(it.w/2+.018),h/2,0]} size={[.045,h,.13]} color={'#826340'} metalness={.1}/>)}
   {!(REALISTIC&&cut)&&<Box at={[0,h+(cut?.012:0),0]} size={[it.w+.08,cut?.024:.06,.14]} color={'#826340'}/>}
-  <PassageLeaf x={-it.w/2} w={double?it.w/2:it.w} h={h} side={1} open={open} cut={cut} swing={doorSwing(it)}/>
-  {double&&<PassageLeaf x={it.w/2} w={it.w/2} h={h} side={-1} open={open} cut={cut} swing={doorSwing(it)}/>}
+  <PassageLeaf x={-it.w/2} w={double?it.w/2:it.w} h={h} side={1} open={open} cut={cut} swing={doorSwing(it)} fancy={fancyArch}/>
+  {double&&<PassageLeaf x={it.w/2} w={it.w/2} h={h} side={-1} open={open} cut={cut} swing={doorSwing(it)} fancy={fancyArch}/>}
  </>;
 }
 function Vent({it,y}:{it:PlanItem;y:number}){return <>{Array.from({length:7},(_,i)=><Box key={i} at={[-it.w*.34+i*it.w*.113,y,it.d*.495]} size={[it.w*.065,.055,.009]} color={dark}/>)}</>;}

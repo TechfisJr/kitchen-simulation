@@ -9,10 +9,10 @@ import {useGame} from '../game/store';
 import {useLightingMode,getLightingPreset} from './lightingMode';
 
 /* =====================================================================
- * "Ảnh thật" demo: real interior HDRI reflections, screen-space ambient
- * occlusion (contact darkening in corners, under tables and equipment),
- * soft bloom on lamps, AgX tone mapping and light grading.
- * Toggle with the viewport button, the F key, or ?fx=1 / ?fx=0.
+ * "Ảnh thật" realism pass:
+ *  - Real neutralised interior HDRI reflections (linear HDR PMREM)
+ *  - Full-res N8AO crevice darkening, AgX Filmic tone mapping, soft Bloom
+ *  - Toggle with the viewport button, the F key, or ?fx=1 / ?fx=0.
  * ===================================================================== */
 
 const KEY='solavita.realism';
@@ -29,7 +29,7 @@ export const useRealism=create<{on:boolean;toggle:()=>void}>((set,get)=>({on:ini
 // Neutralised copy (scripts/neutralize-hdri.py): warm originals turn stainless steel bronze.
 const HDRI='/assets/hdri/interior_neutral_1k.hdr';
 
-/** Swaps the generic RoomEnvironment for a real interior HDRI while the demo is on.
+/** Swaps the generic RoomEnvironment for a real interior HDRI while the realism pass is on.
  *  Env intensity updates immediately on Light/Dark toggles without reloading the HDR file. */
 function RealEnvironment({envIntensity}:{envIntensity:number}){
  const {gl,scene}=useThree();
@@ -37,16 +37,27 @@ function RealEnvironment({envIntensity}:{envIntensity:number}){
  intensityRef.current=envIntensity;
 
  useEffect(()=>{
-  let disposed=false,tex:T.Texture|null=null;
+  let disposed=false,rt:T.WebGLRenderTarget|null=null;
   const prev={env:scene.environment,intensity:scene.environmentIntensity,rot:scene.environmentRotation.clone(),tone:gl.toneMapping};
   // Post chain does the tone mapping; the renderer must output linear HDR.
   gl.toneMapping=T.NoToneMapping;
   new HDRLoader().load(HDRI,hdr=>{
    if(disposed){hdr.dispose();return;}
-   const pmrem=new T.PMREMGenerator(gl);tex=pmrem.fromEquirectangular(hdr).texture;hdr.dispose();pmrem.dispose();
-   scene.environment=tex;scene.environmentIntensity=intensityRef.current;scene.environmentRotation.set(0,Math.PI*.35,0);
+   const pmrem=new T.PMREMGenerator(gl);
+   rt=pmrem.fromEquirectangular(hdr);
+   hdr.dispose();pmrem.dispose();
+   scene.environment=rt.texture;
+   scene.environmentIntensity=intensityRef.current;
+   scene.environmentRotation.set(0,Math.PI*.35,0);
   });
-  return()=>{disposed=true;scene.environment=prev.env;scene.environmentIntensity=prev.intensity;scene.environmentRotation.copy(prev.rot);gl.toneMapping=prev.tone;tex?.dispose();};
+  return()=>{
+   disposed=true;
+   scene.environment=prev.env;
+   scene.environmentIntensity=prev.intensity;
+   scene.environmentRotation.copy(prev.rot);
+   gl.toneMapping=prev.tone;
+   rt?.dispose();
+  };
  },[gl,scene]);
 
  useEffect(()=>{

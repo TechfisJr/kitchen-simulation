@@ -1,108 +1,65 @@
-import {useEffect,useMemo,useRef} from 'react';
+import {Suspense,useMemo} from 'react';
+import {useGLTF} from '@react-three/drei';
 import * as T from 'three';
 import {PALETTE} from '../data/themes';
 import {plan,localPoint,toWorldRotation} from '../data/layout';
 import * as kit from './themeKit';
 import {useWallMode} from './realView';
+import {prepFohGlb} from './Furniture';
 
 /* =====================================================================
- * Bespoke Heritage Fixtures from Reference Folders 04_ & 05_:
- *  1. Brass Cylinder Wall Sconces (flanking KHUNG TRANH LỚN, lobby console & entry)
- *  2. Slender Antique Brass Standing Floor Lamps (open circular ring base,
- *     curved slender stem, glowing cream silk cylindrical shade — Lounge & Sofa)
- *  3. Sculpted 3D Walnut Lotus Medallion Reliefs flanking the bar-back landscape painting
+ * D03 · Bespoke Indochine Heritage Accent Fixtures (Cycles-audited GLBs):
+ *  1. BrassWallSconce (x6): cast antique brass swan-arm sconce + 24-pleat silk shade
+ *  2. BrassFloorLamp  (x3): marble & brass arc standing lamp + 32-pleat silk shade
+ *  3. CarvedLotusMedallion (x2): 3D carved dark-walnut lotus reliefs
  * ===================================================================== */
 
-/** Antique brass wall sconce with glowing cream silk-linen cylindrical shade. */
-export function BrassWallSconce({position,rotY=0,scale=1}:{position:[number,number,number];rotY?:number;scale?:number}){
- const p=PALETTE!;
- const shadeMat=useMemo(()=>new T.MeshPhysicalMaterial({
-  color:'#f7f0e2',
-  emissive:new T.Color(p.lamp),
-  emissiveIntensity:1.55,
-  roughness:.75,
-  sheen:.6,
-  sheenColor:new T.Color('#fff5e0'),
-  side:T.DoubleSide,
- }),[p.lamp]);
- const prevShade=useRef(shadeMat);
- useEffect(()=>{if(prevShade.current&&prevShade.current!==shadeMat)prevShade.current.dispose();prevShade.current=shadeMat;},[shadeMat]);
+const SCONCE_URL='/assets/furniture/wall_sconce_indochine.glb';
+const FLOOR_LAMP_URL='/assets/furniture/floor_lamp_indochine.glb';
 
+function cloneLamp(scene:T.Object3D,lampColor:string,castShadow:boolean){
+ prepFohGlb(scene);
+ const clone=scene.clone(true);
+ const col=new T.Color(lampColor);
+ clone.traverse(o=>{
+  if(!(o instanceof T.Mesh))return;
+  o.castShadow=castShadow;
+  o.receiveShadow=castShadow;
+  o.raycast=()=>{};
+  const m=o.material;
+  if(m instanceof T.MeshStandardMaterial&&m.name.includes('Pleated_Silk_Shade')){
+   m.side=T.DoubleSide;m.emissive=col;m.emissiveIntensity=2.05;
+  }
+ });
+ return clone;
+}
+
+function BrassWallSconceInner({position,rotY=0,scale=1}:{position:[number,number,number];rotY?:number;scale?:number}){
+ const p=PALETTE!;
+ const gltf=useGLTF(SCONCE_URL);
+ const model=useMemo(()=>cloneLamp(gltf.scene,p.lamp,false),[gltf,p.lamp]);
  return <group position={position} rotation={[0,rotY,0]} scale={scale} raycast={()=>null}>
-  {/* Stepped antique brass backplate */}
-  <mesh position={[0,0,.012]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <cylinderGeometry args={[.042,.048,.024,20]}/>
-  </mesh>
-  {/* Horizontal arm & vertical drop finial */}
-  <mesh position={[0,0,.055]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <cylinderGeometry args={[.008,.008,.085,12]}/>
-  </mesh>
-  <mesh position={[0,-.035,.095]} material={kit.brass()}>
-   <cylinderGeometry args={[.011,.007,.11,12]}/>
-  </mesh>
-  {/* Warm glowing cylindrical cream silk shade */}
-  <mesh position={[0,.085,.095]} material={shadeMat}>
-   <cylinderGeometry args={[.056,.062,.21,24,1,true]}/>
-  </mesh>
-  {/* Top & bottom brass shade trim rings + warm inner bulb core */}
-  <mesh position={[0,.19,.095]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <torusGeometry args={[.056,.0045,8,24]}/>
-  </mesh>
-  <mesh position={[0,-.02,.095]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <torusGeometry args={[.062,.0045,8,24]}/>
-  </mesh>
-  <mesh position={[0,.065,.095]} material={kit.glow(p.lamp,3.2)}>
-   <sphereGeometry args={[.024,12,10]}/>
-  </mesh>
+  <primitive object={model}/>
  </group>;
 }
 
-/** Slender antique brass standing floor lamp with open ring base & cylindrical silk shade (ref: 05_ lounge). */
-function BrassFloorLamp({position,rotY=0}:{position:[number,number,number];rotY?:number}){
- const p=PALETTE!;
- const shadeMat=useMemo(()=>new T.MeshPhysicalMaterial({
-  color:'#f6efe0',
-  emissive:new T.Color(p.lamp),
-  emissiveIntensity:1.35,
-  roughness:.78,
-  sheen:.65,
-  sheenColor:new T.Color('#fff4de'),
-  side:T.DoubleSide,
- }),[p.lamp]);
- const prevShade=useRef(shadeMat);
- useEffect(()=>{if(prevShade.current&&prevShade.current!==shadeMat)prevShade.current.dispose();prevShade.current=shadeMat;},[shadeMat]);
+/** Antique brass swan-arm wall sconce with glowing 24-pleat cream silk shade. */
+export function BrassWallSconce(props:{position:[number,number,number];rotY?:number;scale?:number}){
+ return <Suspense fallback={null}><BrassWallSconceInner {...props}/></Suspense>;
+}
 
+function BrassFloorLampInner({position,rotY=0}:{position:[number,number,number];rotY?:number}){
+ const p=PALETTE!;
+ const gltf=useGLTF(FLOOR_LAMP_URL);
+ const model=useMemo(()=>cloneLamp(gltf.scene,p.lamp,true),[gltf,p.lamp]);
  return <group position={position} rotation={[0,rotY,0]} raycast={()=>null}>
-  {/* Open circular brushed brass ring base resting flush on floor */}
-  <mesh position={[0,.012,0]} rotation={[Math.PI/2,0,0]} material={kit.brass()} castShadow>
-   <torusGeometry args={[.165,.011,10,32]}/>
-  </mesh>
-  {/* Rear collar + slender vertical brass stem (1.64 m tall) */}
-  <mesh position={[0,.83,-.165]} material={kit.brass()} castShadow>
-   <cylinderGeometry args={[.009,.011,1.64,12]}/>
-  </mesh>
-  {/* Smooth cantilevered top arm reaching over shade center */}
-  <mesh position={[0,1.65,-.082]} rotation={[Math.PI/2,0,0]} material={kit.brass()} castShadow>
-   <cylinderGeometry args={[.0085,.0085,.17,12]}/>
-  </mesh>
-  <mesh position={[0,1.59,0]} material={kit.brass()}>
-   <cylinderGeometry args={[.008,.008,.12,12]}/>
-  </mesh>
-  {/* Tall cylindrical silk-linen shade */}
-  <mesh position={[0,1.40,0]} material={shadeMat} castShadow>
-   <cylinderGeometry args={[.128,.135,.35,28,1,true]}/>
-  </mesh>
-  <mesh position={[0,1.575,0]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <torusGeometry args={[.128,.005,8,28]}/>
-  </mesh>
-  <mesh position={[0,1.225,0]} rotation={[Math.PI/2,0,0]} material={kit.brass()}>
-   <torusGeometry args={[.135,.005,8,28]}/>
-  </mesh>
-  {/* Inner diffuser bulb */}
-  <mesh position={[0,1.38,0]} material={kit.glow(p.lamp,3.0)}>
-   <sphereGeometry args={[.04,12,10]}/>
-  </mesh>
+  <primitive object={model}/>
  </group>;
+}
+
+/** Slender antique brass & marble arc floor lamp with glowing 32-pleat cream silk drum shade. */
+function BrassFloorLamp(props:{position:[number,number,number];rotY?:number}){
+ return <Suspense fallback={null}><BrassFloorLampInner {...props}/></Suspense>;
 }
 
 /** Layered 3D carved dark-walnut lotus medallion relief (ref: imperial_mural_bedroom_01 flanking panels). */
@@ -118,7 +75,6 @@ export function CarvedLotusMedallion({position,rotY=0,scale=1,color}:{position:[
   [.128,-.004,-1.12,.032], // Outer right scroll
  ];
  return <group position={position} rotation={[0,rotY,0]} scale={scale} raycast={()=>null}>
-  {/* Curved base cradle */}
   <mesh position={[0,-.016,.008]} material={mat}>
    <boxGeometry args={[.22,.018,.016]}/>
   </mesh>
@@ -196,3 +152,6 @@ export function WallFixtures(){
   {floorLamps.map((fl,i)=><BrassFloorLamp key={i} position={fl.pos} rotY={fl.rotY}/>)}
  </group>;
 }
+
+useGLTF.preload(SCONCE_URL);
+useGLTF.preload(FLOOR_LAMP_URL);

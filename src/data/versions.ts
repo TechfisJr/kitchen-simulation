@@ -68,9 +68,9 @@ export const VERSIONS:PlanVersion[]=[
    {kind:'kitchen',rect:[6.98,3.33,11.3,6.07]},
    {kind:'kitchen',rect:[12.05,1.3,13.95,3.5]},
    {kind:'kitchen',rect:[4.75,3.33,5.8,5.6]},
-   {kind:'walnut',rect:[5.6,11.6,9.3,18.1]},
+   {kind:'walnut',rect:[5.30,11.6,9.3,18.30]},
    {kind:'walnut',rect:[9.3,12.4,15.2,18.4]},
-   {kind:'wc',rect:[.3,10.2,5.3,18.2]},
+   {kind:'wc',rect:[.3,10.2,5.27,18.25]},
   ],
   // Widened aisles, on lines that cross no equipment, table or seat (checked against this revision,
   // drawing and realistic items alike):

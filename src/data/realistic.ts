@@ -18,9 +18,12 @@ const OVERRIDES:Record<string,Partial<Patchable>>={
  // Fire stair 1: the JSON box runs into the void north of the core. On the drawing the
  // stair shaft spans x 0.30–3.55, y 0.72–2.68, with the half landing (0.75 m) on the west.
  it_stairs_exit:{x:1.925,y:1.70,w:3.25,d:1.96,params:{landing:.75}},
- // Men's double vanity: taps on the north side, users stand south of it, so the mirror
- // belongs on the north wall (the JSON turned it 180°).
- it_wc_lavabo_vip:{rot:0},
+ // Men's double vanity: taps on the north side, mirror on north wall; fit width cleanly inside the 0.88 m niche (col_wc_pier 4.33 .. w_29 5.21).
+ it_wc_lavabo_vip:{x:4.77,w:.86,rot:0},
+ // Extend east WC wall w_29 south to the perimeter glazing (y=11.90..18.30 per CAD blueprint) so Women's WC is fully enclosed.
+ w_29:{y:15.10,w:6.40},
+ // Seat Women's toilet cistern flush against the inner face of w_29 (x=5.21) with zero poke-through into dining room.
+ it_wc_toilet_women:{x:4.84},
  // Straighten the 5-table central banquet row (was staggered y=8.13..8.34 across 0.80 m touching tables).
  tb_comm_1:{x:10.90,y:8.22,rot:0},
  tb_comm_2:{x:11.70,y:8.22,rot:0},
@@ -41,7 +44,7 @@ const OVERRIDES:Record<string,Partial<Patchable>>={
  // Level West Sofa tables & South-West window tables cleanly.
  tb_sofa_w1:{x:6.27,y:12.92,rot:0},
  tb_sofa_w2:{x:8.45,y:12.92,rot:0},
- tb_sw_1:{x:5.95,y:16.52,rot:0},
+ tb_sw_1:{x:6.05,y:16.52,rot:0},
  tb_sw_2:{x:8.50,y:16.52,rot:0},
  // Pull NE decor console cleanly inside the East-bay sheer curtain; seat lobby hall console flush against w_37.
  it_decor_ne:{x:21.52,y:2.60,rot:90},
