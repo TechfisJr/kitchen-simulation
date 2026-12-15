@@ -11,3 +11,6 @@ backups/
 
 # Python bytecode caches
 __pycache__/
+
+# Rendered videos (too large for GitHub; kept locally)
+reports/*.mp4
