@@ -13,7 +13,7 @@ import {useView} from './mode';
 import {useShift} from '../service/sim';
 import { useProgress } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Component, Suspense, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useRef, type ReactNode } from 'react';
 import { Scene } from '../world/Scene';
 import { registerPlanItems } from '../game/registry';
 import { plan } from '../data/layout';
@@ -21,9 +21,15 @@ import { useGame } from '../game/store';
 import {PALETTE} from '../data/themes';
 import {useLightingMode,getLightingPreset} from '../world/lightingMode';
 import {RealismToggle} from './RealismToggle';
+import {FLOOR} from '../data/building';
+import {TravelUI} from '../travel/TravelUI';
+import {arrive} from '../travel/travel';
+
+const BuildingView=lazy(()=>import('./BuildingView'));
 
 registerPlanItems(plan.items);
 initSimulation();
+arrive();
 
 class CanvasErrorBoundary extends Component<{children:ReactNode},{error:string|null}>{
  state={error:null as string|null};
@@ -51,22 +57,26 @@ export function App(){
   const bg=getLightingPreset(lightingMode).background||(PALETTE?PALETTE.light.background:undefined);
   const {active:loading}=useProgress();
   const view=useView(s=>s.view),editing=useLayoutEditor(s=>s.active),shiftOn=useShift(s=>s.active),placing=useShift(s=>s.placing);
+  // The floor scene pauses behind the building view, and is not built at all until a floor is opened.
+  const building=view==='building',opened=useRef(!building);if(!building)opened.current=true;
   return <main className={`game-shell view-${view} cam-${camera} ${(camera==='first'||camera==='third'?'immersive ':'')+(selected||editing?'has-selection ':'')+(contentMode==='studio'?'studio-mode ':'')+(placing?'placing ':'')}`}>
     <div className="viewport" style={bg?{background:bg}:undefined}>
-      <CanvasErrorBoundary>
-        <Canvas onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?[1,1.5]:.9} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
+      {opened.current&&<div style={{position:'absolute',inset:0,visibility:building?'hidden':undefined}}><CanvasErrorBoundary>
+        <Canvas frameloop={building?'never':'always'} onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?[1,1.5]:.9} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
           <Suspense fallback={null}><Scene /></Suspense>
         </Canvas>
-      </CanvasErrorBoundary>
-      {loading&&<div className="loading"><div className="loading-mark">S</div><span>Đang mở bếp SOLAVITA…</span></div>}
+      </CanvasErrorBoundary></div>}
+      {building&&<CanvasErrorBoundary><Suspense fallback={null}><BuildingView/></Suspense></CanvasErrorBoundary>}
+      {loading&&!building&&<div className="loading"><div className="loading-mark">S</div><span>Đang mở {FLOOR.name} · {FLOOR.purpose}…</span></div>}
       <div className="vignette" />
-      <RealismToggle/>
+      {!building&&<RealismToggle/>}
       <header className="top-bar"><TopBar/></header>
       {view==='explore'&&<><Breadcrumb/><LeftRail/><ToolBar/><FirstPersonHUD/></>}
-      <div className="map-dock"><Minimap/><ZoomBar/></div>
+      {!building&&<><div className="map-dock"><Minimap/><ZoomBar/></div>
       {contentMode!=='studio'&&<CameraDock/>}
-      <div className="status-line"><span className="status-dot"/>{message}</div>
+      <div className="status-line"><span className="status-dot"/>{message}</div></>}
       {view==='explore'&&<>{editing?<LayoutEditorPanel/>:<ObjectInspector/>}<ActionHUD/><ActionTimeline/></>}
+      <TravelUI/>
       {view==='shift'&&<><ShiftPanel/>{editing?<LayoutEditorPanel/>:shiftOn&&<StationCard/>}</>}
       {contentMode==='studio'&&(actionStudio?<ActionStudio/>:<><ObjectStudio/><button className="action-studio-launch" onClick={()=>useSimulation.setState({showStudio:true})}>Action Studio →</button></>)}
       {contentErrors.length>0&&contentMode==='play'&&<button className="content-error" onClick={()=>setMode('studio')}>Cấu hình chưa hợp lệ · mở Studio để xem lỗi</button>}

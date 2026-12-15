@@ -2,6 +2,7 @@ import {VERSION,VERSIONS,PLAN_VERSION_KEY,type PlanVersion} from './versions';
 export {VERSION,VERSIONS,type PlanVersion};
 import {REALISTIC} from './themes';
 import {realisticItems,realisticWalls} from './realistic';
+import {IS_RESTAURANT} from './building';
 
 export interface PlanItem {
   id: string; catalogKey: string; name: string;
@@ -17,14 +18,15 @@ export interface PlanItem {
 }
 export interface FloorPlan {
   id: string; name: string; scale: number;
-  room: { width: number; depth: number; height: number; walls: [number, number][]; doors: unknown[] };
+  room: { width: number; depth: number; height: number; walls: [number, number][]; doors: unknown[]; /** Kind of the outline edge that starts at walls[i] (floors drawn by FloorShell). */ edges?: string[] };
   items: PlanItem[];
   flows: { id: string; type: string; name: string; points: [number, number][] }[];
 }
 
 const source = VERSION.data as unknown as FloorPlan;
 // Realistic themes use the drawing-corrected floor (realistic.ts); the original theme uses the JSON as is.
-const original:FloorPlan = REALISTIC ? {...source,items:realisticItems(source.items),room:{...source.room,walls:realisticWalls(source.room.walls)}} : source;
+// The corrections are those of floor 3; other floors are digitised at their final geometry.
+const original:FloorPlan = REALISTIC&&IS_RESTAURANT ? {...source,items:realisticItems(source.items),room:{...source.room,walls:realisticWalls(source.room.walls)}} : source;
 
 /**
  * Space expansion ("giãn không gian").
@@ -154,5 +156,6 @@ export function validatePlan() {
   return { sourceCount: original.items.length, pdfAddedCount:pdfAdditions.length, mappedCount: ids.size, sliceCount: sliceItems.length, errors };
 }
 
-// WC vestibule opens away from its narrow internal approach; presentation assumption.
+// These open away from their narrow internal approach (presentation assumption): the WC vestibule of
+// floor 3, and the goods-lift vestibule of floor 1, whose leaf would otherwise block fire stair 1.
 export const doorSwing = (it:PlanItem) => it.id==='door_wc_vest' ? -1 : 1;

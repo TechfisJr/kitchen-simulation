@@ -13,6 +13,8 @@ import { sliceItems, doorSwing, toWorld, toWorldRotation, contract, type PlanIte
 import { entities } from '../game/registry';
 import { useGame } from '../game/store';
 import {REALISTIC,PALETTE} from '../data/themes';
+import {FLOOR} from '../data/building';
+import {MainGlazedDoor} from './floorParts';
 import * as kit from './themeKit';
 import {stainless} from './pbr';
 import {grasscloth,silkTeal} from './photo';
@@ -47,13 +49,17 @@ function MBox({at=[0,0,0],size,material,castShadow=true,rotation=[0,0,0]}:{at?:[
 /** Washroom partitions (stone-clad in the realistic themes). */
 /** Partitions that carry a framed silk feature panel in Indochine. */
 const FEATURE_PANELS=new Set(['w_ne_screen']);
-const WC_WALLS=new Set(['w_33','w_34','w_35','w_36','w_37','w_38','w_39','w_43']);
+const WC_WALLS=new Set(FLOOR.stoneWalls);
+/** Utility area (kitchen on floor 3, office and stairs on floor 1): plain painted walls, no millwork. */
+const plainArea=(x:number,y:number)=>!!FLOOR.plainAt?.(x,y);
+/** Themes with framed plaster panels, frieze and crown on the guest-side walls. */
+const panelled=(column:string)=>column==='chinoiserie'||column==='noir';
 /** Realistic wall: unified Indochine walnut-framed grasscloth pano bays, 3D pearl bead,
  *  stepped crown cornice & continuous 2700K ceiling cove LED (WC keeps stone + white LED cove). */
 function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
   const p=PALETTE!,wc=WC_WALLS.has(it.id);
-  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):p.column==='chinoiserie'?grasscloth(p.wall):kit.paint(p.wall);
-  const classic=p.column==='chinoiserie'&&!wc&&!kitchen;
+  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):panelled(p.column)?grasscloth(p.wall):kit.paint(p.wall);
+  const classic=panelled(p.column)&&!wc&&!kitchen;
   const M=MOULDING;
 
   // Unified Indochine millwork & mouldings sharing the exact MOULDING datum with perimeter walls, lintels, columns & pelmets!
@@ -98,12 +104,12 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
    </>}
    {trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}{trims.silk.length>0&&<Trim parts={trims.silk} material={silkTeal()}/>}</>}
    <MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
-   {!kitchen&&!classic&&<MBox at={[0,.06,0]} size={[it.w,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
+   {!kitchen&&!classic&&<MBox at={[0,.06,0]} size={[it.w+.004,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall + clean white stepped ceiling LED cove! */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
    {real&&wc&&<>
-    <MBox at={[0,h-.045,0]} size={[it.w+.01,.085,it.d+.075]} material={kit.paint('#f2ece0',.65)} castShadow={false}/>
-    <MBox at={[0,h-.095,0]} size={[it.w+.006,.028,it.d+.045]} material={kit.paint('#e5dfd2',.65)} castShadow={false}/>
+    <MBox at={[0,h-.045,0]} size={[it.w+.01,.085,it.d+.075]} material={p.column==='noir'?kit.wood(p.cornice):kit.paint('#f2ece0',.65)} castShadow={false}/>
+    <MBox at={[0,h-.095,0]} size={[it.w+.006,.028,it.d+.045]} material={p.column==='noir'?kit.wood(p.woodDark):kit.paint('#e5dfd2',.65)} castShadow={false}/>
     <MBox at={[0,M.COVE_LED_Y,0]} size={[it.w+.01,.014,it.d+.105]} material={kit.glow(p.lamp,2.4)} castShadow={false}/>
    </>}
    {real&&!classic&&!wc&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
@@ -128,6 +134,8 @@ function onFaces(W:number,D:number,f:(len:number,put:(u:number,y:number,out:numb
   return all;
 }
 /** A moulding ring round a W x D column: `out` beyond the face on every side. */
+/** Column cores stop this far under the ceiling so their top never shares a plane with the cornice cap. */
+const CAP_GAP=.008;
 const ring=(W:number,D:number,y:number,tall:number,out:number):Piece=>[[0,y,0],[W+out*2,tall,D+out*2]];
 /** Realistic decorative column. Indochine (after the heritage suite): stepped plinth, bolection-moulded wainscot
  * panels, chair rail with a brass bead, chinoiserie silk framed by walnut stiles and a gilt fillet, then a frieze,
@@ -181,7 +189,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   // Dark Zen (dark suite references): one tall sunk panel per face outlined by a fine bead, a stepped plinth,
   // and a capital of frieze, small dentils and a stepped cornice in the same charcoal timber.
   const zen=useMemo(()=>{
-   if(p.column!=='shoji'||(!real&&h<2))return null;
+   if((p.column!=='shoji'&&p.column!=='noir')||(!real&&h<2))return null;
    const wood:Piece[]=[ring(W,D,.135,.018,.018),ring(W,D,.155,.01,.008)],dark:Piece[]=[ring(W,D,.065,.13,.012)],cornice:Piece[]=[];
    const top=real?h-.3:h-.08,y0=.26,ym=(y0+top)/2,ph=top-y0;
    wood.push(...onFaces(W,D,(len,put)=>{const a=len-.12;if(a<.1)return [];return [
@@ -207,7 +215,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
   },[W,D,h,real,p.column]);
   if(onyx)return <>
    <MBox at={[0,(.14+onyx.top)/2,0]} size={[W,onyx.top-.14,D]} material={luxe.onyxBlack()}/>
-   {real&&<MBox at={[0,(onyx.top+h)/2,0]} size={[W,h-onyx.top,D]} material={kit.paint(p.cornice,.6)}/>}
+   {real&&<MBox at={[0,(onyx.top+h-CAP_GAP)/2,0]} size={[W,h-CAP_GAP-onyx.top,D]} material={kit.paint(p.cornice,.6)}/>}
    <Trim parts={onyx.bronze} material={kit.brass()} castShadow/>
    <Trim parts={onyx.led} material={kit.glow(p.lamp,3)}/>
    {onyx.cornice.length>0&&<Trim parts={onyx.cornice} material={kit.paint(p.cornice,.55)}/>}</>;
@@ -218,7 +226,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    <MBox at={[0,base/2,0]} size={[W+.02,base,D+.02]} material={kit.wood()}/>
    <MBox at={[0,base,0]} size={[W+.03,.035,D+.03]} material={kit.bead(p.brass)} castShadow={false}/>
    {top>base+.05&&<MBox at={[0,(base+top)/2,0]} size={[W,top-base,D]} material={kit.chinoiserie()}/>}
-   {real&&<MBox at={[0,(top+h)/2,0]} size={[W,h-top,D]} material={kit.wood()}/>}
+   {real&&<MBox at={[0,(top+h-CAP_GAP)/2,0]} size={[W,h-CAP_GAP-top,D]} material={kit.wood()}/>}
    {/* Walnut corner stiles frame each silk face like the panelled columns in the heritage suite. */}
    {top>base+.05&&[[-1,-1],[-1,1],[1,-1],[1,1]].map(([sx,sz])=><MBox key={`st${sx}${sz}`} at={[sx*(W/2-.012),(base+top)/2,sz*(D/2-.012)]} size={[.055,top-base,.055]} material={kit.wood()}/>)}
    <Trim parts={trims.wood} material={kit.wood()}/>
@@ -229,7 +237,7 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    {trims.led.length>0&&<Trim parts={trims.led} material={kit.glow(p.lamp,2.5)}/>}</>;}
   const sconce=h>2.3;
   return <>
-   <MBox at={[0,h/2,0]} size={[W,h,D]} material={kit.wood(p.wood,.6)}/>
+   <MBox at={[0,(h-(zen?.cornice.length?CAP_GAP:0))/2,0]} size={[W,h-(zen?.cornice.length?CAP_GAP:0),D]} material={kit.wood(p.wood,.6)}/>
    <MBox at={[0,.06,0]} size={[W+.02,.12,D+.02]} material={kit.wood(p.woodDark)} castShadow={false}/>
    {zen&&<><Trim parts={zen.wood} material={kit.wood(p.wood,.6)}/><Trim parts={zen.dark} material={kit.wood(p.woodDark)}/>
     {zen.cornice.length>0&&<Trim parts={zen.cornice} material={kit.paint(p.cornice,.55)}/>}</>}
@@ -462,7 +470,7 @@ function Wall({it}:{it:PlanItem}){
   const h=wallMode==='plan'?.18:wallMode==='cut'?Math.min(it.h,it.catalogKey==='column_square'?1.25:1.05):it.h;
   // Realistic floor at full height: the wall meets the ceiling under a crown cornice instead of a cap.
   const real=REALISTIC&&wallMode==='full'&&h>=CEILING_HEIGHT-.01;
-  const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
+  const [sx,sy]=contract(it.x,it.y),kitchen=plainArea(sx,sy);
   const column=it.catalogKey==='column_square';
   const body=column?'#d9d2c4':kitchen?'#e4e8e5':'#ece5d6',cap=kitchen?'#a9b1ae':'#b7a68a';
   if(PALETTE){
@@ -503,8 +511,8 @@ function Wall({it}:{it:PlanItem}){
 /** Realistic floor: wall closing the opening above a door head up to the ceiling,
  *  carrying the EXACT matching MOULDING frieze, wooden AC louver grille, 3D pearl bead, crown & 2700K LED cove! */
 function Lintel({it}:{it:PlanItem}){
-  const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1,h=CEILING_HEIGHT-DOOR_HEAD-.03;
-  const p=PALETTE,classic=!!p&&p.column==='chinoiserie'&&!kitchen;
+  const [sx,sy]=contract(it.x,it.y),kitchen=plainArea(sx,sy),h=CEILING_HEIGHT-DOOR_HEAD-.03;
+  const p=PALETTE,classic=!!p&&panelled(p.column)&&!kitchen;
   const crown=useMemo(()=>{
    if(!classic)return null;
    return buildWallMouldingGeos(it.w+.10,.15,CEILING_HEIGHT,{
@@ -519,7 +527,7 @@ function Lintel({it}:{it:PlanItem}){
   useEffect(()=>{if(prevCrown.current&&prevCrown.current!==crown)disposeMouldingGeos(prevCrown.current);prevCrown.current=crown;},[crown]);
 
   if(p&&!kitchen)return <>
-   <MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} material={classic?grasscloth(p.wall):kit.paint(p.wall)}/>
+   <MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.08,h,.146]} material={classic?grasscloth(p.wall):kit.paint(p.wall)}/>
    {/* Stepped over-door cornice hood matching reference suite entry doors! */}
    <MBox at={[0,DOOR_HEAD+.04,0]} size={[it.w+.22,.052,.21]} material={kit.wood(p.woodDark)} castShadow={false}/>
    <MBox at={[0,DOOR_HEAD+.082,0]} size={[it.w+.28,.038,.25]} material={kit.wood(p.cornice)} castShadow={false}/>
@@ -531,8 +539,8 @@ function Lintel({it}:{it:PlanItem}){
    </>
    :<MBox at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} material={kit.paint(p.cornice,.55)} castShadow={false}/>}
   </>;
-  return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.09,h,.15]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>
-   <Box at={[0,CEILING_HEIGHT-.045,0]} size={[it.w+.09,.09,.23]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/></>;
+  return <><Box at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.08,h,.146]} color={kitchen?'#e4e8e5':'#ece5d6'} metalness={0} roughness={.85}/>
+   <Box at={[0,CEILING_HEIGHT-.042,0]} size={[it.w+.09,.09,.23]} color={'#f3ede0'} metalness={0} roughness={.8} castShadow={false}/></>;
 }
 function Generic({it}:{it:PlanItem}){
   return <><CounterFrame it={it} solid={!['neutral_table','soiled_dish_table'].includes(it.catalogKey)}/><Box at={[0,it.h*.5,it.d*.49]} size={[it.w*.8,it.h*.53,.017]} color={dark}/></>
@@ -551,14 +559,16 @@ function FohDoorLeafGlb({kind,scale,position=[0,0,0],rotY=0}:{kind:'sliding'|'si
  },[gltf]);
  return <primitive object={model} position={position} rotation={[0,rotY,0]} scale={scale}/>;
 }
+/** Open leaves stop just short of 90° (a door stop), so they never lie in the plane of the wall beside them. */
+const OPEN_ANGLE=Math.PI*.48;
 function PassageLeaf({x,w,h,open,side,cut,swing,fancy}:{x:number;w:number;h:number;open:boolean;side:number;cut:boolean;swing:number;fancy?:boolean}){
  const pivot=useRef<THREE.Group>(null);
- useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-side*swing*Math.PI/2:0,9,dt);});
+ useFrame((_,dt)=>{if(pivot.current)pivot.current.rotation.y=THREE.MathUtils.damp(pivot.current.rotation.y,open?-side*swing*OPEN_ANGLE:0,9,dt);});
  // Swing arc drawn on the floor like the CAD symbol, so cutaway views read as a plan rather than loose slabs.
- const phi=-side*swing*Math.PI/2,theta0=side>0?0:Math.PI,start=Math.min(theta0,theta0+phi);
+ const phi=-side*swing*OPEN_ANGLE,theta0=side>0?0:Math.PI,start=Math.min(theta0,theta0+phi);
  return <>
   {cut&&<mesh position={[x,.014,0]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[w-.03,w,28,1,start,Math.abs(phi)]}/><meshBasicMaterial color={'#b98d58'} transparent opacity={.55} depthWrite={false}/></mesh>}
-  <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*Math.PI/2:0,0]}>
+  <group userData={{batchSkip:true,componentId:'door'}} ref={pivot} position={[x,0,0]} rotation={[0,open?-side*swing*OPEN_ANGLE:0,0]}>
    {fancy?<Suspense fallback={null}><FohDoorLeafGlb kind='single' position={[side*w/2,0,0]} rotY={side>0?0:Math.PI} scale={[(w-.018)/.85,h/2.2,1]}/></Suspense>
    :<>
     <Box at={[side*w/2,h/2,0]} size={[w-.025,h-.02,.04]} color={'#d2b48a'} metalness={.02} roughness={.62}/>
@@ -599,8 +609,9 @@ function DoorArchitrave({w,h}:{w:number;h:number}){
 function PassageDoor({it,open}:{it:PlanItem;open:boolean}){
  // Cutaway door height follows the cut walls (1.05 m overview, 0.16 m plan) so openings read flush.
  const wallMode=useWallMode(),cut=wallMode!=='full',h=wallMode==='plan'?.16:wallMode==='cut'?1.02:2.2;
+ if(it.style==='main_glazed')return <MainGlazedDoor it={it} open={open}/>;
  const double=it.catalogKey==='door_double';
- const [sx,sy]=contract(it.x,it.y),kitchen=sx>4.6&&sx<14&&sy<6.1;
+ const [sx,sy]=contract(it.x,it.y),kitchen=plainArea(sx,sy);
  const fancyArch=!!PALETTE&&!cut&&!kitchen;
  if(it.style==='sliding'){
   // Leaves part from the centre and stack beside the opening; a slim floor track marks it.
@@ -660,7 +671,7 @@ export function Equipment(){
     if(['exhaust_hood','heating_lamp_ceiling'].includes(it.catalogKey)&&wallMode!=='full')return null;
     return <group key={it.id} name={it.id} position={toWorld(it.x,it.y,it.elevation||0)} rotation={[0,toWorldRotation(it.rot),0]} onClick={e=>handleClick(e,it.id)}>
       {it.catalogKey.startsWith('door_')?<PassageDoor it={it} open={open}/>:['combi_oven_compact','dishwasher_hood_type','under_counter_washer','ice_maker_bin'].includes(it.catalogKey)?<Appliance it={it} open={open}/>:isChiller?<Chiller it={it} open={open}/>:isSink?<Sink it={it}/>:isCooking?<Cooktop it={it}/>:it.catalogKey==='exhaust_hood'?<Hood it={it}/>:it.catalogKey==='storage_counter'?<Chiller it={it} open={open}/>:it.catalogKey==='stone_pass_counter'?<PassCounter it={it}/>:it.catalogKey==='floor_drain'?<Drain it={it}/>:isWall?<Wall it={it}/>:<Generic it={it}/>}
-      {REALISTIC&&wallMode==='full'&&it.catalogKey.startsWith('door_')&&<Lintel it={it}/>}
+      {REALISTIC&&wallMode==='full'&&it.catalogKey.startsWith('door_')&&it.style!=='main_glazed'&&<Lintel it={it}/>}
       {selected===it.id&&(it.elevation||0)<1.25&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]}><ringGeometry args={[Math.max(it.w,it.d)*.56,Math.max(it.w,it.d)*.58,40]}/><meshBasicMaterial color={'#f2c67c'} transparent opacity={.9} side={THREE.DoubleSide}/></mesh>}
     </group>
   })}</StaticBatch>

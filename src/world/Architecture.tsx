@@ -21,6 +21,17 @@ import {useLightingMode,getLightingPreset} from './lightingMode';
 import {loadSolavitaLightmaps,applyPlanarUV1,applyWallRectUV1,type LightmapSet} from './lightmaps';
 import {MOULDING,buildWallMouldingGeos,disposeMouldingGeos,pushBox,mergeOrNull} from './moulding';
 
+/** The ceiling is drawn as two skins: its underside (BackSide) exactly at the ceiling height, and a top skin a
+ *  little higher for the overview with the ceiling closed. One double-sided plane at 3.20 m shared its depth with
+ *  every wall, column and lintel top and striped wherever they met. */
+export const CEILING_SKIN=.012;
+const tops=new Map<string,T.MeshStandardMaterial>();
+export function ceilingTop(color:string){
+ let m=tops.get(color);
+ if(!m){m=new T.MeshStandardMaterial({color,roughness:.95});tops.set(color,m);}
+ return m;
+}
+
 /* ---------- Floor finishes ----------
  * Geometry UVs are world metres; the PBR sets (src/world/pbr.ts) repeat at their real size. */
 type FloorKind='kitchen'|'oak'|'terrazzo'|'walnut'|'wc';
@@ -32,10 +43,10 @@ function rectShape([x0,y0,x1,y1]:[number,number,number,number]){
  const [a,b]=expand(x0,y0),[c,d]=expand(x1,y1);const s=new T.Shape();s.moveTo(a,-b);s.lineTo(c,-b);s.lineTo(c,-d);s.lineTo(a,-d);s.closePath();return s;
 }
 /** ShapeGeometry UVs are shape coordinates, i.e. world metres; flip v so textures read north-up. */
-function metricGeometry(shape:T.Shape){const g=new T.ShapeGeometry(shape);const uv=g.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setY(i,-uv.getY(i));return g;}
+export function metricGeometry(shape:T.Shape){const g=new T.ShapeGeometry(shape);const uv=g.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setY(i,-uv.getY(i));return g;}
 
 /** Point-in-polygon on the room outline (world x/z). */
-function inside(poly:[number,number][],x:number,z:number){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
+export function inside(poly:[number,number][],x:number,z:number){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 /** Realistic floor: recessed pinhole downlights on a light grid across the closed ceiling. */
 function Downlights(){
  const mesh=useMemo(()=>{
@@ -124,8 +135,16 @@ function SolidPerimeterMoulding({length,height,panels}:{length:number;height:num
  </group>;
 }
 
+/** Click on the floor: walk there, or drop the thing being placed. Shared by every floor shell. */
+export const floorClick=(e:any)=>{if(e.delta>5)return;e.stopPropagation();
+  // Layout editor: click the floor to drop the selected equipment there.
+  const editor=useLayoutEditor.getState();if(editor.active){if(editor.selected)editor.placeAt(e.point.x,e.point.z);return;}
+  // Shift: the floor is used to place a spill; characters are driven by the simulation.
+  const shift=useShift.getState();if(shift.placing==='spill'){shift.inject({t:0,type:'spill',at:[e.point.x,e.point.z]});return;}if(shift.active){selectObject(null);return;}
+  selectObject(null);if(useContent.getState().mode==='play')useGame.getState().moveTo([e.point.x,e.point.z]);};
+
 export function Architecture(){
- const move=useGame(s=>s.moveTo);const wallMode=useWallMode(),ceiling=useCeiling(),realismOn=useRealism(s=>s.on);const cut=wallMode!=='full';
+ const wallMode=useWallMode(),ceiling=useCeiling(),realismOn=useRealism(s=>s.on);const cut=wallMode!=='full';
  const lightingMode=useLightingMode(s=>s.mode);
  const lightPreset=getLightingPreset(lightingMode);
  // Realistic floor at full height: walls rise exactly to the 3.20 m ceiling, with a crown cornice.
@@ -157,7 +176,7 @@ export function Architecture(){
  // Indochine walls: woven grasscloth (from the Royal Indochine Gold photos); Zen keeps fine plaster.
  const plaster=useMemo(()=>{
   const wallBase=PALETTE?.column==='chinoiserie'?grasscloth(PALETTE.wall):kit.paint(PALETTE?.wall??'#efe8da',.88);
-  const ceilBase=pbr('beige_wall_001',{color:PALETTE?.ceiling??'#ece6d8',roughness:.95,normalScale:.3,side:T.DoubleSide});
+  const ceilBase=pbr('beige_wall_001',{color:PALETTE?.ceiling??'#ece6d8',roughness:.95,normalScale:.3,side:T.BackSide});
   if(!useLm)return {wall:wallBase,ceiling:ceilBase};
   const wall=wallBase.clone();wall.lightMap=lm!.walls;wall.lightMapIntensity=lightPreset.lightMapWalls;
   const ceiling=ceilBase.clone();ceiling.lightMap=lm!.ceiling;ceiling.lightMapIntensity=lightPreset.lightMapCeiling;
@@ -175,12 +194,7 @@ export function Architecture(){
   :{wall:'#efe8da',cornice:'#f3ede0',corniceLow:'#e6dcc8',ceiling:'#ece6d8',skirting:'#4a4136',brass:'#a48752',lamp:'#ffe1a1'};
  const zoneGeometry=useMemo(()=>ZONES.map(z=>{const g=metricGeometry(rectShape(z.rect));applyPlanarUV1(g,lm?.meta.width??plan.room.width,lm?.meta.depth??plan.room.depth);return {kind:z.kind,geometry:g};}),[lm]);
  const boundary=plan.room.walls;
- const click=(e:any)=>{if(e.delta>5)return;e.stopPropagation();
-  // Layout editor: click the floor to drop the selected equipment there.
-  const editor=useLayoutEditor.getState();if(editor.active){if(editor.selected)editor.placeAt(e.point.x,e.point.z);return;}
-  // Shift: the floor is used to place a spill; characters are driven by the simulation.
-  const shift=useShift.getState();if(shift.placing==='spill'){shift.inject({t:0,type:'spill',at:[e.point.x,e.point.z]});return;}if(shift.active){selectObject(null);return;}
-  selectObject(null);if(useContent.getState().mode==='play')move([e.point.x,e.point.z]);};
+ const click=floorClick;
  const wallH=wallMode==='plan'?.16:wallMode==='cut'?1.05:3.2;
  const wallGeos=useMemo(()=>boundary.map((a,i)=>{
   const b=boundary[(i+1)%boundary.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -197,6 +211,8 @@ export function Architecture(){
   {real&&<FloorTransitions/>}
   {real&&<GlazedCurtainRibbon boundary={boundary} height={wallH}/>}
   {ceiling&&<mesh geometry={floor} position={[0,REALISTIC?CEILING_HEIGHT:3.22,0]} rotation={[-Math.PI/2,0,0]}><primitive object={plaster.ceiling} attach="material"/></mesh>}
+  {/* Seen from above (overview, ceiling closed) the slab shows its own top, held clear of the wall and column tops at 3.20 m. */}
+  {ceiling&&<mesh geometry={floor} position={[0,(REALISTIC?CEILING_HEIGHT:3.22)+CEILING_SKIN,0]} rotation={[-Math.PI/2,0,0]} material={ceilingTop(PALETTE?.ceiling??'#ece6d8')} raycast={()=>{}}/>}
   {/* Base floor: oak planks across the dining room. */}
   <mesh geometry={floor} rotation={[-Math.PI/2,0,0]} receiveShadow material={floors.oak}/>
   {zoneGeometry.map((z,i)=><mesh key={i} geometry={z.geometry} position={[0,.004+i*.0004,0]} rotation={[-Math.PI/2,0,0]} receiveShadow material={zoneMaterials[i]}/>)}
@@ -205,17 +221,17 @@ export function Architecture(){
    <mesh><cylinderGeometry args={[.07,.21,.14,20]}/><meshStandardMaterial color={tone.brass} metalness={.55} roughness={.35}/></mesh>
    <mesh position={[0,-.074,0]}><cylinderGeometry args={[.19,.19,.012,20]}/><meshStandardMaterial color={tone.lamp} emissive={tone.lamp} emissiveIntensity={1.5}/></mesh>
   </group>)}
-  {boundary.map((a,i)=>{const b=boundary[(i+1)%boundary.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const angle=-Math.atan2(b[1]-a[1],b[0]-a[0]);const glazed=(a[0]>12&&b[0]>12)||(a[1]>18&&b[1]>18);const h=wallH;const classicSolid=real&&!glazed&&PALETTE?.column==='chinoiserie';const isNorthKitchen=i===0;return <group key={i} position={[(a[0]+b[0])/2,0,(a[1]+b[1])/2]} rotation={[0,angle,0]} onClick={e=>e.stopPropagation()}>
+  {boundary.map((a,i)=>{const b=boundary[(i+1)%boundary.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const angle=-Math.atan2(b[1]-a[1],b[0]-a[0]);const glazed=(a[0]>12&&b[0]>12)||(a[1]>18&&b[1]>18);const h=wallH;const classicSolid=real&&!glazed&&PALETTE?.column==='chinoiserie';const isNorthKitchen=i===0;const top=real&&wallMode==='full'?h-.004:h;return <group key={i} position={[(a[0]+b[0])/2,0,(a[1]+b[1])/2]} rotation={[0,angle,0]} onClick={e=>e.stopPropagation()}>
    {!classicSolid&&<mesh position={[0,.06,0]} castShadow receiveShadow><boxGeometry args={[length+.12,.12,.2]}/><meshStandardMaterial color={tone.skirting} roughness={.7}/></mesh>}
    {real?<>
     {glazed?
-      <mesh position={[0,h/2,0]} receiveShadow><boxGeometry args={[length,h,.06]}/><meshPhysicalMaterial color="#d2e4e0" transparent opacity={.16} depthWrite={false} roughness={.02} metalness={0} clearcoat={1} clearcoatRoughness={.015} envMapIntensity={1.85}/></mesh>
+      <mesh position={[0,top/2,0]} receiveShadow><boxGeometry args={[length,top,.06]}/><meshPhysicalMaterial color="#d2e4e0" transparent opacity={.16} depthWrite={false} roughness={.02} metalness={0} clearcoat={1} clearcoatRoughness={.015} envMapIntensity={1.85}/></mesh>
      :<>
-      <mesh position={[0,h/2,0]} castShadow receiveShadow geometry={wallGeos[i]} material={plaster.wall}/>
+      <mesh position={[0,top/2,0]} scale={[1,top/h,1]} castShadow receiveShadow geometry={wallGeos[i]} material={plaster.wall}/>
       {classicSolid&&<SolidPerimeterMoulding length={length} height={h} panels={!isNorthKitchen}/>}
      </>}
     {/* Glazing: dark bronze head frame under pelmet. Non-classic solid walls: two-step crown cornice. */}
-    {glazed?<mesh position={[0,h-.05,0]}><boxGeometry args={[length,.1,.1]}/><meshStandardMaterial color="#2a241d" roughness={.42} metalness={.55}/></mesh>:!classicSolid&&<>
+    {glazed?<mesh position={[0,top-.05,0]}><boxGeometry args={[length,.1,.1]}/><meshStandardMaterial color="#2a241d" roughness={.42} metalness={.55}/></mesh>:!classicSolid&&<>
      <mesh position={[0,h-.042,0]}><boxGeometry args={[length,.09,.26]}/><meshStandardMaterial color={tone.cornice} roughness={.6}/></mesh>
      <mesh position={[0,h-.11,0]}><boxGeometry args={[length,.04,.23]}/><meshStandardMaterial color={tone.corniceLow} roughness={.6}/></mesh></>}
    </>:<>
@@ -223,7 +239,7 @@ export function Architecture(){
    :<mesh position={[0,h/2+.12,0]} castShadow receiveShadow geometry={wallGeos[i]} material={plaster.wall}/>}
    <mesh position={[0,h+.13,0]} castShadow><boxGeometry args={[length+.04,.04,glazed?.1:.22]}/><meshStandardMaterial color={glazed?'#2f3a37':'#b7a68a'} roughness={.5} metalness={glazed?.5:.1}/></mesh>
    </>}
-   {glazed&&Array.from({length:Math.max(1,Math.floor(length/1.4))+1},(_,j)=>{const n=Math.max(1,Math.floor(length/1.4));return <mesh key={j} position={[-length/2+j*length/n,real?h/2:h/2+.12,0]}><boxGeometry args={[.04,h,.1]}/><meshStandardMaterial color={real?'#2a241d':'#2f3a37'} metalness={.55} roughness={.38}/></mesh>;})}
+   {glazed&&Array.from({length:Math.max(1,Math.floor(length/1.4))+1},(_,j)=>{const n=Math.max(1,Math.floor(length/1.4));return <mesh key={j} position={[-length/2+j*length/n,real?top/2:h/2+.12,0]}><boxGeometry args={[.04,real?top:h,.1]}/><meshStandardMaterial color={real?'#2a241d':'#2f3a37'} metalness={.55} roughness={.38}/></mesh>;})}
   </group>;})}
   {/* Floor slab: the storey reads as a clean architectural model. */}
   <mesh geometry={slab} rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]} onClick={e=>e.stopPropagation()}><meshStandardMaterial color="#3b3530" roughness={.9}/></mesh>

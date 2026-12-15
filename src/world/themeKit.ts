@@ -94,7 +94,7 @@ export function paintingTexture(kind:Palette['painting']){return texture('painti
  }
 },null);}
 /** Rug (not tiled): Indochine navy lattice with cream key border; Zen sand wool with three sculpted ribs. */
-export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().column==='shoji';return texture(`rug${field}${round}`,1024,1024,(x,w,h,r)=>{
+export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().column==='shoji'||P().column==='noir';return texture(`rug${field}${round}`,1024,1024,(x,w,h,r)=>{
  const cx=w/2,cy=h/2,shape=(inset:number)=>{x.beginPath();if(round)x.arc(cx,cy,w/2-inset,0,Math.PI*2);else x.rect(inset,inset,w-2*inset,h-2*inset);};
  if(!zen){
   x.fillStyle=field;shape(0);x.fill();x.fillStyle=border;shape(40);x.fill();x.fillStyle=field;shape(150);x.fill();
@@ -111,7 +111,7 @@ export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().c
  }
 },null);}
 /** Radial floor inlay under the flower table / chandelier. */
-export function medallionTexture(){const p=P(),zen=p.column==='shoji';return texture('medallion'+p.brass,1024,1024,(x,w)=>{
+export function medallionTexture(){const p=P(),zen=p.column==='shoji'||p.column==='noir';return texture('medallion'+p.brass,1024,1024,(x,w)=>{
  const c=w/2,ground=zen?'#2b2520':'#e7dfcd',dark=zen?'#d8cdb4':p.wcBorder[0];
  x.fillStyle=ground;x.beginPath();x.arc(c,c,c,0,Math.PI*2);x.fill();
  for(const [r,col,wd] of [[c-6,p.brass,10],[c-40,dark,18],[c*.62,p.brass,6],[c*.3,dark,10]] as const){x.strokeStyle=col;x.lineWidth=wd;x.beginPath();x.arc(c,c,r,0,Math.PI*2);x.stroke();}

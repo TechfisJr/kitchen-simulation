@@ -1,0 +1,2213 @@
+{
+ "id": "floor1-v11.14",
+ "name": "SOLAVITA · Tầng 1 · Sảnh chính, lounge, coffee",
+ "scale": 45,
+ "room": {
+  "width": 22,
+  "depth": 17.02,
+  "height": 3.2,
+  "walls": [
+   [
+    0.2,
+    0.64
+   ],
+   [
+    4.68,
+    0.78
+   ],
+   [
+    4.68,
+    -0.06
+   ],
+   [
+    7.95,
+    -0.04
+   ],
+   [
+    12.0,
+    0.02
+   ],
+   [
+    11.94,
+    1.29
+   ],
+   [
+    21.0,
+    1.69
+   ],
+   [
+    21.96,
+    1.74
+   ],
+   [
+    21.88,
+    3.34
+   ],
+   [
+    20.86,
+    3.32
+   ],
+   [
+    20.7,
+    6.2
+   ],
+   [
+    13.94,
+    6.12
+   ],
+   [
+    13.92,
+    6.66
+   ],
+   [
+    13.88,
+    7.5
+   ],
+   [
+    13.83,
+    9.56
+   ],
+   [
+    13.81,
+    10.4
+   ],
+   [
+    13.8,
+    11.93
+   ],
+   [
+    13.75,
+    14.08
+   ],
+   [
+    13.75,
+    14.62
+   ],
+   [
+    13.74,
+    15.4
+   ],
+   [
+    13.66,
+    15.82
+   ],
+   [
+    13.46,
+    16.2
+   ],
+   [
+    13.17,
+    16.48
+   ],
+   [
+    12.8,
+    16.64
+   ],
+   [
+    11.52,
+    16.72
+   ],
+   [
+    11.0,
+    16.75
+   ],
+   [
+    8.03,
+    16.82
+   ],
+   [
+    7.5,
+    16.84
+   ],
+   [
+    5.7,
+    16.92
+   ],
+   [
+    0.0,
+    17.02
+   ],
+   [
+    0.0,
+    10.5
+   ],
+   [
+    0.1,
+    2.75
+   ]
+  ],
+  "edges": [
+   "solid",
+   "solid",
+   "solid",
+   "glazed",
+   "solid",
+   "solid",
+   "solid",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "solid",
+   "glazed",
+   "door",
+   "glazed",
+   "solid",
+   "glazed",
+   "solid",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "solid",
+   "glazed",
+   "solid",
+   "glazed",
+   "solid",
+   "solid",
+   "solid",
+   "solid"
+  ],
+  "doors": []
+ },
+ "items": [
+  {
+   "id": "f1_col_1c",
+   "catalogKey": "column_square",
+   "name": "Cột K1-C",
+   "x": 0.19,
+   "y": 2.86,
+   "w": 0.4,
+   "d": 0.4,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_2c",
+   "catalogKey": "column_square",
+   "name": "Cột K2-C",
+   "x": 4.8,
+   "y": 2.91,
+   "w": 0.35,
+   "d": 0.96,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_3c",
+   "catalogKey": "column_square",
+   "name": "Cột K3-C",
+   "x": 9.09,
+   "y": 3.05,
+   "w": 0.43,
+   "d": 0.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_4c",
+   "catalogKey": "column_square",
+   "name": "Cột K4-C",
+   "x": 13.77,
+   "y": 3.36,
+   "w": 0.43,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_5c",
+   "catalogKey": "column_square",
+   "name": "Cột K5-C",
+   "x": 18.0,
+   "y": 3.5,
+   "w": 0.56,
+   "d": 0.66,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_6c",
+   "catalogKey": "column_square",
+   "name": "Cột K6-C",
+   "x": 20.52,
+   "y": 3.62,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_w1",
+   "catalogKey": "column_square",
+   "name": "Cột tây 1",
+   "x": 0.16,
+   "y": 11.42,
+   "w": 0.42,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_w2",
+   "catalogKey": "column_square",
+   "name": "Cột tây 2",
+   "x": 0.11,
+   "y": 11.93,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_1a",
+   "catalogKey": "column_square",
+   "name": "Cột góc Tây Nam",
+   "x": 0.19,
+   "y": 16.79,
+   "w": 0.4,
+   "d": 0.42,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_stair",
+   "catalogKey": "column_square",
+   "name": "Cột thang bộ 2",
+   "x": 1.7,
+   "y": 11.88,
+   "w": 0.24,
+   "d": 0.48,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_2b",
+   "catalogKey": "column_square",
+   "name": "Cột K2-B",
+   "x": 4.52,
+   "y": 11.06,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_wc",
+   "catalogKey": "column_square",
+   "name": "Cột cạnh bàn decor",
+   "x": 4.04,
+   "y": 11.87,
+   "w": 0.46,
+   "d": 0.46,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_2a",
+   "catalogKey": "column_square",
+   "name": "Cột K2-A",
+   "x": 4.06,
+   "y": 16.6,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_bar_n",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee bắc",
+   "x": 8.91,
+   "y": 11.05,
+   "w": 0.46,
+   "d": 0.52,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_bar_w",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee tây",
+   "x": 7.66,
+   "y": 11.81,
+   "w": 0.58,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_bar_e",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee đông",
+   "x": 11.12,
+   "y": 11.3,
+   "w": 0.62,
+   "d": 1.08,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_e1",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 1",
+   "x": 13.46,
+   "y": 10.88,
+   "w": 0.47,
+   "d": 0.5,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_e2",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 2",
+   "x": 13.58,
+   "y": 11.53,
+   "w": 0.5,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_4a",
+   "catalogKey": "column_square",
+   "name": "Cột K4-A",
+   "x": 13.46,
+   "y": 14.35,
+   "w": 0.56,
+   "d": 0.51,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_3a",
+   "catalogKey": "column_square",
+   "name": "Cột K3-A",
+   "x": 7.77,
+   "y": 16.5,
+   "w": 0.53,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_col_p23",
+   "catalogKey": "column_square",
+   "name": "Cột mặt nam",
+   "x": 11.26,
+   "y": 16.41,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường bắc giếng thang 1",
+   "x": 1.67,
+   "y": 2.96,
+   "w": 2.561,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.34,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_fire_stub",
+   "catalogKey": "partition_wall",
+   "name": "Tường cạnh cửa chống cháy 1",
+   "x": 3.395,
+   "y": 2.955,
+   "w": 0.47,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.22,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây giếng thang",
+   "x": 0.25,
+   "y": 6.63,
+   "w": 7.143,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_1a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (bắc)",
+   "x": 3.045,
+   "y": 3.305,
+   "w": 0.751,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 92.29,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_1b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (nam)",
+   "x": 3.005,
+   "y": 5.09,
+   "w": 0.94,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.83,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 1 / 2",
+   "x": 1.6,
+   "y": 5.435,
+   "w": 2.601,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.54,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_2a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 (bắc)",
+   "x": 2.78,
+   "y": 5.88,
+   "w": 0.6,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.91,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_23e",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 / 3",
+   "x": 2.72,
+   "y": 7.875,
+   "w": 1.351,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.7,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 2 / 3",
+   "x": 1.435,
+   "y": 7.8,
+   "w": 2.371,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.45,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_3b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 3 (nam)",
+   "x": 2.66,
+   "y": 9.915,
+   "w": 0.73,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.57,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_lift_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam giếng thang 3",
+   "x": 1.325,
+   "y": 10.155,
+   "w": 2.451,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.64,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_lift_1",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy hàng (giếng 1)",
+   "x": 1.85,
+   "y": 4.15,
+   "w": 2.1,
+   "d": 2.2,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_lift_2",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 2)",
+   "x": 1.62,
+   "y": 6.69,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_lift_3",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 3)",
+   "x": 1.55,
+   "y": 9.05,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_shaft_w",
+   "catalogKey": "partition_wall",
+   "name": "Trục kỹ thuật · tường nam (tây)",
+   "x": 0.18,
+   "y": 10.555,
+   "w": 0.36,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.59,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_shaft_s",
+   "catalogKey": "partition_wall",
+   "name": "Trục kỹ thuật · tường nam (đông)",
+   "x": 1.44,
+   "y": 10.585,
+   "w": 0.841,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 2.05,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_shaft_e",
+   "catalogKey": "partition_wall",
+   "name": "Trục kỹ thuật · tường đông",
+   "x": 1.815,
+   "y": 10.445,
+   "w": 0.23,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 92.49,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_shaft_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường cạnh trục kỹ thuật",
+   "x": 2.3,
+   "y": 10.375,
+   "w": 0.96,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.79,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_shaft",
+   "catalogKey": "door_single",
+   "name": "Cửa trục kỹ thuật chính",
+   "x": 0.69,
+   "y": 10.565,
+   "w": 0.64,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stairs_1",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+   "x": 1.87,
+   "y": 1.75,
+   "w": 3.28,
+   "d": 1.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.78,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stairs_2",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ 2 (phía Tây Nam)",
+   "x": 1.56,
+   "y": 14.775,
+   "w": 2.55,
+   "d": 0.82,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.6,
+    "risers": 10,
+    "flights": 1
+   },
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_fire1",
+   "catalogKey": "door_single",
+   "name": "Cửa chống cháy thang bộ 1",
+   "x": 4.13,
+   "y": 2.965,
+   "w": 0.96,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 181.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_fire2",
+   "catalogKey": "door_single",
+   "name": "Cửa chống cháy thang bộ 2",
+   "x": 1.765,
+   "y": 11.13,
+   "w": 0.94,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_vest",
+   "catalogKey": "door_single",
+   "name": "Cửa chống cháy sảnh thang hàng",
+   "x": 4.8,
+   "y": 3.92,
+   "w": 0.96,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_vest_e",
+   "catalogKey": "partition_wall",
+   "name": "Tường đông sảnh thang hàng",
+   "x": 4.7755,
+   "y": 4.815,
+   "w": 0.7705,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 92.16,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_vest_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam sảnh thang hàng",
+   "x": 3.93,
+   "y": 5.17,
+   "w": 1.661,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 2.07,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_decor_lift",
+   "catalogKey": "lobby_console",
+   "name": "Bàn decor cạnh thang máy",
+   "x": 4.0,
+   "y": 5.42,
+   "w": 1.66,
+   "d": 0.36,
+   "h": 0.85,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "rounded",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_stair2_a",
+   "catalogKey": "partition_wall",
+   "name": "Tường hốc tủ âm (tây)",
+   "x": 1.445,
+   "y": 12.71,
+   "w": 1.381,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 92.08,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_stair2_b",
+   "catalogKey": "partition_wall",
+   "name": "Tường hốc tủ âm (nam)",
+   "x": 1.69,
+   "y": 13.375,
+   "w": 0.58,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 0.99,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_stair2_c",
+   "catalogKey": "partition_wall",
+   "name": "Tường lượn cạnh hành lang WC",
+   "x": 2.025,
+   "y": 13.465,
+   "w": 0.255,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 48.18,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_stair2_d",
+   "catalogKey": "partition_wall",
+   "name": "Tường đông thang bộ 2 (bắc)",
+   "x": 2.08,
+   "y": 14.19,
+   "w": 1.341,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 91.71,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_stair2_e",
+   "catalogKey": "partition_wall",
+   "name": "Tường đông thang bộ 2 (nam)",
+   "x": 2.03,
+   "y": 15.88,
+   "w": 2.041,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.68,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_cab_niche_w",
+   "catalogKey": "showcase_cabinet",
+   "name": "Tủ trang trí âm tường hành lang",
+   "x": 1.65,
+   "y": 12.73,
+   "w": 1.2,
+   "d": 0.29,
+   "h": 2.4,
+   "rot": 272.08,
+   "fixed": true,
+   "style": "niche",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_office_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây văn phòng",
+   "x": 4.675,
+   "y": 1.225,
+   "w": 2.41,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 90.24,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_office_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam văn phòng (lưng tủ showcase)",
+   "x": 6.925,
+   "y": 3.035,
+   "w": 3.912,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.61,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_office_n2",
+   "catalogKey": "partition_wall",
+   "name": "Tường sảnh / kho (treo tranh lớn)",
+   "x": 10.615,
+   "y": 1.225,
+   "w": 2.632,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 2.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_office_j",
+   "catalogKey": "partition_wall",
+   "name": "Má cửa văn phòng",
+   "x": 9.297,
+   "y": 1.27,
+   "w": 0.26,
+   "d": 0.08,
+   "h": 3.2,
+   "rot": 91.1,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_store_e",
+   "catalogKey": "partition_wall",
+   "name": "Tường đông kho",
+   "x": 11.935,
+   "y": 0.67,
+   "w": 1.141,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 92.51,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_office",
+   "catalogKey": "door_single",
+   "name": "Cửa văn phòng",
+   "x": 9.285,
+   "y": 1.93,
+   "w": 1.02,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_desk_1",
+   "catalogKey": "office_desk",
+   "name": "Bàn làm việc 1",
+   "x": 5.66,
+   "y": 0.33,
+   "w": 1.28,
+   "d": 0.66,
+   "h": 0.74,
+   "rot": 1.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_desk_2",
+   "catalogKey": "office_desk",
+   "name": "Bàn làm việc 2",
+   "x": 6.96,
+   "y": 0.35,
+   "w": 1.28,
+   "d": 0.66,
+   "h": 0.74,
+   "rot": 1.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_desk_3",
+   "catalogKey": "office_desk",
+   "name": "Bàn làm việc 3",
+   "x": 5.63,
+   "y": 2.61,
+   "w": 1.28,
+   "d": 0.66,
+   "h": 0.74,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_desk_4",
+   "catalogKey": "office_desk",
+   "name": "Bàn làm việc 4",
+   "x": 6.93,
+   "y": 2.65,
+   "w": 1.28,
+   "d": 0.66,
+   "h": 0.74,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_ochair_1",
+   "catalogKey": "office_chair",
+   "name": "Ghế văn phòng 1",
+   "x": 5.68,
+   "y": 1.05,
+   "w": 0.6,
+   "d": 0.58,
+   "h": 0.92,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_ochair_2",
+   "catalogKey": "office_chair",
+   "name": "Ghế văn phòng 2",
+   "x": 6.98,
+   "y": 1.08,
+   "w": 0.6,
+   "d": 0.58,
+   "h": 0.92,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_ochair_3",
+   "catalogKey": "office_chair",
+   "name": "Ghế văn phòng 3",
+   "x": 5.67,
+   "y": 1.8,
+   "w": 0.6,
+   "d": 0.58,
+   "h": 0.92,
+   "rot": 1.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_ochair_4",
+   "catalogKey": "office_chair",
+   "name": "Ghế văn phòng 4",
+   "x": 6.96,
+   "y": 1.83,
+   "w": 0.6,
+   "d": 0.58,
+   "h": 0.92,
+   "rot": 1.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_store_shelf",
+   "catalogKey": "storage_shelf",
+   "name": "Kệ lưu đồ văn phòng",
+   "x": 10.65,
+   "y": 0.3,
+   "w": 2.2,
+   "d": 0.42,
+   "h": 2.0,
+   "rot": 0.8,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_showcase",
+   "catalogKey": "showcase_cabinet",
+   "name": "Tủ trưng bày SHOWCASE (kệ đèn LED)",
+   "x": 6.92,
+   "y": 3.275,
+   "w": 3.84,
+   "d": 0.34,
+   "h": 2.75,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "library",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_reception_1",
+   "catalogKey": "reception_desk",
+   "name": "Quầy lễ tân 1",
+   "x": 10.69,
+   "y": 3.24,
+   "w": 1.25,
+   "d": 0.6,
+   "h": 1.05,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_reception_2",
+   "catalogKey": "reception_desk",
+   "name": "Quầy lễ tân 2",
+   "x": 12.33,
+   "y": 3.34,
+   "w": 1.25,
+   "d": 0.6,
+   "h": 1.05,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_flower",
+   "catalogKey": "round_decor_table",
+   "name": "Bàn hoa Ø0.96 m giữa sảnh chính",
+   "x": 7.78,
+   "y": 7.86,
+   "w": 0.96,
+   "d": 0.96,
+   "h": 0.8,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_main",
+   "catalogKey": "door_double",
+   "name": "Cửa chính kính khung cánh gỗ có phào chỉ",
+   "x": 13.85,
+   "y": 8.53,
+   "w": 2.02,
+   "d": 0.1,
+   "h": 2.5,
+   "rot": 91.6,
+   "fixed": true,
+   "style": "main_glazed",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_wc_decor",
+   "catalogKey": "partition_wall",
+   "name": "Tường sau bàn decor WC",
+   "x": 3.46,
+   "y": 11.68,
+   "w": 0.72,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 1.59,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_wc_jamb",
+   "catalogKey": "partition_wall",
+   "name": "Má cửa WC nam (bắc)",
+   "x": 3.645,
+   "y": 11.97,
+   "w": 0.541,
+   "d": 0.12,
+   "h": 3.2,
+   "rot": 93.18,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_decor_wc",
+   "catalogKey": "lobby_console",
+   "name": "Bàn decor bán nguyệt trước WC",
+   "x": 3.66,
+   "y": 11.45,
+   "w": 1.1,
+   "d": 0.36,
+   "h": 0.85,
+   "rot": 181.6,
+   "fixed": true,
+   "style": "half_round",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_men",
+   "catalogKey": "door_single",
+   "name": "Cửa WC nam",
+   "x": 3.61,
+   "y": 12.67,
+   "w": 0.82,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_men_n",
+   "catalogKey": "partition_wall",
+   "name": "Vách WC nam (bắc phòng cầu)",
+   "x": 3.835,
+   "y": 13.25,
+   "w": 1.231,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.86,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_men_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây WC nam",
+   "x": 3.255,
+   "y": 14.04,
+   "w": 1.64,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 91.05,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_mid",
+   "catalogKey": "partition_wall",
+   "name": "Tường giữa WC nam / nữ",
+   "x": 4.21,
+   "y": 14.91,
+   "w": 2.301,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.99,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_wc_e",
+   "catalogKey": "partition_wall",
+   "name": "Tường đông WC / tủ trưng bày",
+   "x": 5.405,
+   "y": 13.72,
+   "w": 6.242,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 91.38,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_niche_w",
+   "catalogKey": "partition_wall",
+   "name": "Má hốc tủ âm tường",
+   "x": 4.367,
+   "y": 10.665,
+   "w": 0.23,
+   "d": 0.08,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_niche_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường lưng tủ âm tường",
+   "x": 5.11,
+   "y": 11.085,
+   "w": 0.681,
+   "d": 0.09,
+   "h": 3.2,
+   "rot": 2.53,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_wc_link",
+   "catalogKey": "partition_wall",
+   "name": "Tường nối cột WC",
+   "x": 4.275,
+   "y": 11.5,
+   "w": 0.32,
+   "d": 0.07,
+   "h": 3.2,
+   "rot": 91.79,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_disp_cap",
+   "catalogKey": "partition_wall",
+   "name": "Má bắc tủ trưng bày",
+   "x": 5.665,
+   "y": 10.6355,
+   "w": 0.3701,
+   "d": 0.07,
+   "h": 3.2,
+   "rot": 1.39,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_cab_niche_n",
+   "catalogKey": "showcase_cabinet",
+   "name": "Tủ trang trí âm tường cạnh WC",
+   "x": 5.1,
+   "y": 10.83,
+   "w": 0.62,
+   "d": 0.4,
+   "h": 2.4,
+   "rot": 182.5,
+   "fixed": true,
+   "style": "niche",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_lavabo_men",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo WC nam",
+   "x": 4.86,
+   "y": 11.76,
+   "w": 1.08,
+   "d": 0.52,
+   "h": 0.85,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_men_stall",
+   "catalogKey": "partition_wall",
+   "name": "Vách cầu / tiểu nam",
+   "x": 4.36,
+   "y": 14.465,
+   "w": 0.83,
+   "d": 0.07,
+   "h": 3.2,
+   "rot": 91.38,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_toilet_men",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC nam",
+   "x": 3.84,
+   "y": 14.45,
+   "w": 0.42,
+   "d": 0.74,
+   "h": 0.8,
+   "rot": 181.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_urinal",
+   "catalogKey": "wc_urinal",
+   "name": "Bồn tiểu nam",
+   "x": 4.85,
+   "y": 14.735,
+   "w": 0.34,
+   "d": 0.28,
+   "h": 1.1,
+   "rot": 181.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_door_women",
+   "catalogKey": "door_single",
+   "name": "Cửa WC nữ",
+   "x": 2.64,
+   "y": 14.865,
+   "w": 0.82,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 181.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_women_j",
+   "catalogKey": "partition_wall",
+   "name": "Má cửa WC nữ",
+   "x": 2.14,
+   "y": 14.852,
+   "w": 0.16,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.79,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_lavabo_women",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo WC nữ",
+   "x": 2.92,
+   "y": 16.6,
+   "w": 1.64,
+   "d": 0.48,
+   "h": 0.85,
+   "rot": 178.5,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_women_stall",
+   "catalogKey": "partition_wall",
+   "name": "Vách cầu WC nữ",
+   "x": 4.325,
+   "y": 15.98,
+   "w": 0.72,
+   "d": 0.07,
+   "h": 3.2,
+   "rot": 90.8,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_toilet_women",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC nữ",
+   "x": 4.82,
+   "y": 16.28,
+   "w": 0.42,
+   "d": 0.74,
+   "h": 0.8,
+   "rot": 181.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_display_long",
+   "catalogKey": "showcase_cabinet",
+   "name": "Tủ trưng bày dài 6.1 m",
+   "x": 5.62,
+   "y": 13.74,
+   "w": 6.05,
+   "d": 0.3,
+   "h": 2.75,
+   "rot": 271.6,
+   "fixed": true,
+   "style": "library",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_bar_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường lưng quầy coffee (treo tranh lớn)",
+   "x": 9.34,
+   "y": 10.728,
+   "w": 3.9217,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.69,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1w_bar_w",
+   "catalogKey": "partition_wall",
+   "name": "Má tây quầy coffee",
+   "x": 7.41,
+   "y": 11.1,
+   "w": 0.8,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.43,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_back_l",
+   "catalogKey": "coffee_counter",
+   "name": "Quầy sau · khu rửa",
+   "x": 8.1,
+   "y": 11.06,
+   "w": 1.1,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "sink",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_back_r",
+   "catalogKey": "coffee_counter",
+   "name": "Quầy sau · máy pha cà phê",
+   "x": 9.97,
+   "y": 11.11,
+   "w": 1.6,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "machine",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_side",
+   "catalogKey": "coffee_counter",
+   "name": "Quầy bánh & thanh toán",
+   "x": 7.65,
+   "y": 12.6,
+   "w": 0.6,
+   "d": 0.87,
+   "h": 1.0,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "pastry",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_tall",
+   "catalogKey": "coffee_counter",
+   "name": "Tủ cao quầy coffee",
+   "x": 11.12,
+   "y": 12.05,
+   "w": 0.38,
+   "d": 0.6,
+   "h": 2.3,
+   "rot": 91.6,
+   "fixed": true,
+   "style": "tall",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_main",
+   "catalogKey": "coffee_bar",
+   "name": "Quầy coffee (4 ghế bar)",
+   "x": 10.08,
+   "y": 12.78,
+   "w": 2.62,
+   "d": 0.62,
+   "h": 1.05,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_bar_leg",
+   "catalogKey": "coffee_counter",
+   "name": "Cánh quầy coffee phía đông",
+   "x": 11.11,
+   "y": 12.37,
+   "w": 0.6,
+   "d": 0.24,
+   "h": 1.05,
+   "rot": 1.6,
+   "fixed": true,
+   "style": "leg",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stool_1",
+   "catalogKey": "bar_stool",
+   "name": "Ghế bar coffee 1",
+   "x": 9.09,
+   "y": 13.44,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.75,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stool_2",
+   "catalogKey": "bar_stool",
+   "name": "Ghế bar coffee 2",
+   "x": 9.71,
+   "y": 13.46,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.75,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stool_3",
+   "catalogKey": "bar_stool",
+   "name": "Ghế bar coffee 3",
+   "x": 10.33,
+   "y": 13.48,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.75,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_stool_4",
+   "catalogKey": "bar_stool",
+   "name": "Ghế bar coffee 4",
+   "x": 10.95,
+   "y": 13.5,
+   "w": 0.42,
+   "d": 0.42,
+   "h": 0.75,
+   "rot": 181.6,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_sofa_coffee",
+   "catalogKey": "sofa_banquette",
+   "name": "Sofa coffee 2.96 m",
+   "x": 9.52,
+   "y": 16.36,
+   "w": 2.94,
+   "d": 0.6,
+   "h": 0.85,
+   "rot": 178.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_tc_1",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn coffee 1",
+   "x": 6.75,
+   "y": 15.45,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": -0.03,
+     "y": -0.69
+    },
+    {
+     "x": 0.0,
+     "y": 0.69
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "coffee"
+   }
+  },
+  {
+   "id": "f1_tc_2",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn coffee 2",
+   "x": 8.73,
+   "y": 15.45,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": 0.0,
+     "y": -0.69
+    },
+    {
+     "x": 0.0,
+     "y": 0.83,
+     "kind": "sofa"
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "coffee"
+   }
+  },
+  {
+   "id": "f1_tc_3",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn coffee 3",
+   "x": 10.27,
+   "y": 15.38,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": -0.01,
+     "y": -0.69
+    },
+    {
+     "x": 0.0,
+     "y": 0.86,
+     "kind": "sofa"
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "coffee"
+   }
+  },
+  {
+   "id": "f1_tc_4",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn coffee 4",
+   "x": 12.46,
+   "y": 15.4,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": -0.01,
+     "y": -0.69
+    },
+    {
+     "x": 0.0,
+     "y": 0.69
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "coffee"
+   }
+  },
+  {
+   "id": "f1_tc_5",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn coffee 5",
+   "x": 13.33,
+   "y": 12.98,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": 0.0,
+     "y": -0.69
+    },
+    {
+     "x": -0.02,
+     "y": 0.7
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "coffee"
+   }
+  },
+  {
+   "id": "f1_sofa_lounge",
+   "catalogKey": "sofa_lounge",
+   "name": "Sofa lounge 2 chỗ",
+   "x": 15.83,
+   "y": 2.5,
+   "w": 1.4,
+   "d": 0.76,
+   "h": 0.8,
+   "rot": 2.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_armchair_w",
+   "catalogKey": "armchair",
+   "name": "Ghế bành trái",
+   "x": 14.78,
+   "y": 3.22,
+   "w": 0.72,
+   "d": 0.72,
+   "h": 0.8,
+   "rot": 272.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_armchair_e",
+   "catalogKey": "armchair",
+   "name": "Ghế bành phải",
+   "x": 17.05,
+   "y": 3.3,
+   "w": 0.6,
+   "d": 0.62,
+   "h": 0.78,
+   "rot": 75,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_side_table",
+   "catalogKey": "side_table",
+   "name": "Bàn phụ tròn",
+   "x": 14.81,
+   "y": 2.52,
+   "w": 0.44,
+   "d": 0.44,
+   "h": 0.52,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_coffee_table",
+   "catalogKey": "lounge_table",
+   "name": "Bàn trà lounge",
+   "x": 15.87,
+   "y": 3.28,
+   "w": 1.05,
+   "d": 0.55,
+   "h": 0.4,
+   "rot": 2.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  },
+  {
+   "id": "f1_tl_1",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn lounge 1",
+   "x": 19.54,
+   "y": 2.84,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": -0.01,
+     "y": -0.71
+    },
+    {
+     "x": -0.72,
+     "y": -0.04
+    },
+    {
+     "x": 0.72,
+     "y": 0.01
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "lounge"
+   }
+  },
+  {
+   "id": "f1_tl_2",
+   "catalogKey": "dining_table_2",
+   "name": "Bàn lounge 2",
+   "x": 19.31,
+   "y": 4.93,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.72,
+   "rot": 0,
+   "fixed": false,
+   "style": "cafe",
+   "seats": [
+    {
+     "x": -0.71,
+     "y": -0.03
+    },
+    {
+     "x": 0.71,
+     "y": -0.03
+    },
+    {
+     "x": 0.0,
+     "y": 0.72
+    }
+   ],
+   "mep": {
+    "source": "PDF 11.14 trang 3",
+    "zone": "lounge"
+   }
+  },
+  {
+   "id": "f1_console_ne",
+   "catalogKey": "lobby_console",
+   "name": "Bàn decor bán nguyệt phía đông",
+   "x": 21.72,
+   "y": 2.58,
+   "w": 1.08,
+   "d": 0.36,
+   "h": 0.85,
+   "rot": 92.6,
+   "fixed": true,
+   "style": "half_round",
+   "mep": {
+    "source": "PDF 11.14 trang 3"
+   }
+  }
+ ],
+ "flows": [
+  {
+   "id": "f1_guest_in",
+   "type": "service",
+   "name": "Khách vào nhận phòng",
+   "points": [
+    [
+     13.6,
+     8.5
+    ],
+    [
+     11.6,
+     7.4
+    ],
+    [
+     11.5,
+     4.6
+    ],
+    [
+     10.7,
+     4.1
+    ]
+   ]
+  },
+  {
+   "id": "f1_guest_lift",
+   "type": "service",
+   "name": "Lễ tân → thang máy",
+   "points": [
+    [
+     10.7,
+     4.1
+    ],
+    [
+     9.0,
+     5.6
+    ],
+    [
+     5.6,
+     6.9
+    ],
+    [
+     3.4,
+     7.9
+    ]
+   ]
+  },
+  {
+   "id": "f1_guest_coffee",
+   "type": "service",
+   "name": "Khách vào coffee",
+   "points": [
+    [
+     13.6,
+     8.5
+    ],
+    [
+     12.3,
+     9.6
+    ],
+    [
+     12.3,
+     13.9
+    ],
+    [
+     10.2,
+     14.1
+    ]
+   ]
+  }
+ ],
+ "bgImages": []
+}

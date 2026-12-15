@@ -1,20 +1,22 @@
 import {useEffect,useState} from 'react';
 import {useGame} from '../game/store';
 import {plan,zones} from '../data/layout';
+import {FLOOR,floorTag} from '../data/building';
 import {getWorld,useShift} from '../service/sim';
+import {PortMarkers} from '../travel/TravelUI';
 export function NavigationPanel(){
  const focus=useGame(s=>s.focusAt),move=useGame(s=>s.moveTo),overview=useGame(s=>s.overview);
  const [open,setOpen]=useState(false);
  if(!open)return <button className="areas-toggle" onClick={()=>setOpen(true)} aria-expanded={false}>☰ Khu vực</button>;
- return <nav className="destination-panel" aria-label="Các khu vực"><button className="panel-close" onClick={()=>setOpen(false)} aria-label="Thu gọn">×</button><div className="eyebrow">KHÁM PHÁ TẦNG 3</div><button className="overview-button" onClick={overview}>↗ Toàn bộ mặt bằng</button>{zones.map((z,i)=><div className="destination" key={z.id}><button title={`Xem ${z.name}`} onClick={()=>focus([...z.view])}><span>{String(i+1).padStart(2,'0')}</span>{z.name}</button><button title={`Đi đến ${z.name}`} aria-label={`Đi đến ${z.name}`} onClick={()=>move([...z.point])}>→</button></div>)}<small>Chọn tên để xem · → để đi tới</small></nav>;
+ return <nav className="destination-panel" aria-label="Các khu vực"><button className="panel-close" onClick={()=>setOpen(false)} aria-label="Thu gọn">×</button><div className="eyebrow">KHÁM PHÁ {FLOOR.name.toUpperCase()}</div><button className="overview-button" onClick={overview}>↗ Toàn bộ mặt bằng</button>{zones.map((z,i)=><div className="destination" key={z.id}><button title={`Xem ${z.name}`} onClick={()=>focus([...z.view])}><span>{String(i+1).padStart(2,'0')}</span>{z.name}</button><button title={`Đi đến ${z.name}`} aria-label={`Đi đến ${z.name}`} onClick={()=>move([...z.point])}>→</button></div>)}<small>Chọn tên để xem · → để đi tới</small></nav>;
 }
 export function Minimap(){
  const move=useGame(s=>s.moveTo),flows=useGame(s=>s.showFlows),setFlows=useGame(s=>s.setFlows);
- return <div className="minimap"><div><span>TẦNG 03</span><button onClick={()=>setFlows(!flows)} className={flows?'active':''}>Luồng phục vụ</button></div><svg viewBox={`-1 -1 ${plan.room.width+2} ${plan.room.depth+2}`} role="img" aria-label="Bản đồ tương tác tầng 3; nhấp để di chuyển" onClick={e=>{const svg=e.currentTarget,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM()!.inverse());move([q.x,q.y]);}}>
+ return <div className="minimap"><div><span style={{color:FLOOR.accent}}>TẦNG {floorTag(FLOOR)}</span><button onClick={()=>setFlows(!flows)} className={flows?'active':''}>Luồng phục vụ</button></div><svg viewBox={`-1 -1 ${plan.room.width+2} ${plan.room.depth+2}`} role="img" aria-label={`Bản đồ tương tác ${FLOOR.name.toLowerCase()}; nhấp để di chuyển`} onClick={e=>{const svg=e.currentTarget,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM()!.inverse());move([q.x,q.y]);}}>
  <polygon points={plan.room.walls.map(p=>p.join(',')).join(' ')} fill="#c9c8af" stroke="#e0cd98" strokeWidth=".09"/>
  {plan.items.filter(i=>!['floor_drain','heating_lamp_ceiling','exhaust_hood'].includes(i.catalogKey)).map(i=><rect key={i.id} x={i.x-i.w/2} y={i.y-i.d/2} width={i.w} height={i.d} transform={`rotate(${i.rot} ${i.x} ${i.y})`} fill={i.catalogKey.startsWith('door_')?'#d9b46e':i.catalogKey==='partition_wall'?'#384f45':i.catalogKey==='dining_table_2'?'#87724f':'#729083'} stroke="#314b40" strokeWidth=".035"/>)}
  {flows&&plan.flows.map((f,i)=><polyline key={f.id} points={f.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={i<2?'#bd677e':'#24946f'} strokeWidth=".10" strokeDasharray=".25 .15"/>)}
- <MinimapActors/>
+ <PortMarkers/><MinimapActors/>
  </svg><small>Nhấp bản đồ để di chuyển</small></div>;
 }
 

@@ -4,10 +4,38 @@
     <meta charset="UTF-8" /><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111b1c" />
-    <title>SOLAVITA — Khám phá toàn bộ tầng 3</title>
+    <title>SOLAVITA</title>
+    <style>
+      /* Ride between floors: shown by the app and, while the next floor loads, by the script below. */
+      .ride-screen{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 42%,#2a3431,#0c1211 75%);color:#f3ece0;font-family:Manrope,'DM Sans',system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .55s}
+      .ride-screen.on{opacity:1;pointer-events:auto}
+      .ride-card{display:grid;justify-items:center;text-align:center}
+      .ride-card>i{font-style:normal;font-size:22px;color:#ffb557;line-height:1;animation:ride-blink 1s linear infinite}
+      .ride-card>b{display:grid;place-items:center;width:148px;height:148px;margin:16px 0 22px;border-radius:50%;background:#0a1110;box-shadow:0 0 0 3px var(--floor),0 0 60px color-mix(in srgb,var(--floor) 45%,transparent);font-size:76px;font-weight:800;line-height:1;color:#ffb557}
+      .ride-card p{margin:0;font-size:18px}
+      .ride-card small{margin-top:6px;font-size:14px;color:#b9c2ba}
+      .ride-bar{display:block;width:220px;height:4px;margin-top:24px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+      .ride-bar i{display:block;height:100%;border-radius:4px;background:#ffb557;transition:width .4s}
+      @keyframes ride-blink{50%{opacity:.25}}
+      @media(prefers-reduced-motion:reduce){.ride-card>i{animation:none}}
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Arriving from another floor: keep the ride screen up until the app takes over.
+      try{
+        var ride=JSON.parse(sessionStorage.getItem('solavita.ride')||'null');
+        if(ride&&Date.now()-ride.started<120000){
+          var splash=document.createElement('div');splash.id='ride-splash';splash.className='ride-screen on';
+          splash.innerHTML='<div class="ride-card" style="--floor:#ffb55766"><i></i><b></b><p></p></div>';
+          splash.querySelector('i').textContent=ride.to>ride.from?'\u25B2':'\u25BC';
+          splash.querySelector('b').textContent=String(ride.from).replace(/\D/g,'');
+          splash.querySelector('p').textContent='\u0110ang t\u1EDBi T\u1EA7ng '+String(ride.to).replace(/\D/g,'');
+          document.body.appendChild(splash);
+        }
+      }catch(e){/* storage unavailable */}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

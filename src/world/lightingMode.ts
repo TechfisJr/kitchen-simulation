@@ -13,7 +13,7 @@ export type LightingMode='light'|'dark';
 const STORAGE_PREFIX='solavita.lighting.';
 
 function defaultModeFor(id:ThemeId):LightingMode{
- return id==='zen'||id==='luxe'?'dark':'light';
+ return id==='zen'||id==='luxe'||id==='noir'?'dark':'light';
 }
 
 function readInitialMode():LightingMode{
@@ -148,6 +148,31 @@ const PRESETS:Record<ThemeId,Record<LightingMode,LightingPreset>>={
    bloomThreshold:1.52,bloomIntensity:.24,contrast:.09,saturation:.07,vignette:.38,
    sheerColor:'#ddd4c4',sheerOpacity:.48,
    background:PALETTES.luxe.light.background,
+  },
+ },
+ // Hắc Mộc: dark joinery swallows light, so the warm fills carry the room (sample photos: 2700K, low key).
+ noir:{
+  light:{
+   sky:'#fff3e2',ground:'#5a4a3c',hemi:.5,ambient:.05,
+   key:'#ffeed6',keyIntensity:1.5,fill:'#d0e0fa',fillIntensity:.25,
+   env:.5,exposure:1.05,
+   diningFill:2.2,kitchenFill:2.2,chandelierIntensity:5,
+   lightMapFloor:.85,lightMapWalls:.9,lightMapCeiling:.88,
+   windowUrl:'/assets/hdri/city_day.jpg',windowIntensity:.8,windowTurn:.85,
+   bloomThreshold:1.95,bloomIntensity:.14,contrast:.07,saturation:.05,vignette:.28,
+   sheerColor:'#e8e0d2',sheerOpacity:.42,
+   background:'radial-gradient(120% 90% at 50% 38%,#564e44 0%,#332e28 48%,#191613 100%)',
+  },
+  dark:{
+   sky:'#5c4c3c',ground:'#241a13',hemi:.34,ambient:.04,
+   key:'#ffd5a2',keyIntensity:.6,fill:'#8095b8',fillIntensity:.16,
+   env:.36,exposure:1.02,
+   diningFill:4.6,kitchenFill:2.6,chandelierIntensity:9,
+   lightMapFloor:.44,lightMapWalls:.48,lightMapCeiling:.58,
+   windowUrl:'/assets/hdri/city_night.jpg',windowIntensity:.95,windowTurn:.35,
+   bloomThreshold:1.5,bloomIntensity:.26,contrast:.08,saturation:.06,vignette:.36,
+   sheerColor:'#ddd4c4',sheerOpacity:.48,
+   background:PALETTES.noir.light.background,
   },
  },
  original:{

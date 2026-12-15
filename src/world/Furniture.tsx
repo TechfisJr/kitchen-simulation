@@ -21,6 +21,9 @@ import * as photo from './photo';
 import * as luxe from './luxe';
 import {lodGlass} from './glassLod';
 import {CEILING_HEIGHT} from '../data/realistic';
+import {buildLobby,lobbyTypes} from './lobbyFurniture';
+import {doorOpen,carVisible} from '../travel/travel';
+import {FLOOR,IS_RESTAURANT} from '../data/building';
 import {ensurePhysical,getPromoted,loadPbrMap,smudgeRoughMap,porcelainMicroNormal,velvetPileMap,lampShadeGradientMap,normalizeShadeUV} from './realMaterials';
 
 // Each authored fixture is merged by material; individual entities keep their source ID.
@@ -49,6 +52,11 @@ function themed(color:string):T.MeshStandardMaterial|null{
   case 'cushion':return kit.fabric(p.fabricAlt,'wool');
   // Accent scatter cushions: Indochine navy blossom cotton, Zen a plain wool in the accent tone.
   case 'pillow':return p.column==='chinoiserie'?photo.blossomFabric():p.column==='onyx'?kit.fabric('#b8904f'):kit.fabric(p.accent,'wool');
+ // Lobby floors (lobbyFurniture.ts).
+  case 'top':return p.column==='noir'?photo.portoro():kit.stone();
+  case 'black':return kit.wood(p.woodDark,.42);
+  case 'amber':return p.column==='noir'?pbr('brown_leather',{color:p.fabric,roughness:.55,sheen:.3,sheenColor:kit.shadeHex(p.fabric,1.25),period:.45,clearcoat:.15,clearcoatRoughness:.45}):kit.fabric(p.fabric);
+  case 'backlit':return kit.glow(kit.shadeHex(p.lamp,.55),.55);
   case 'wcstone':return kit.stone(p.wcStone[0],p.wcStone[1],.22);
  }
  return null;
@@ -74,7 +82,7 @@ function floralPalette(vase:string):flora.FloralPalette{
 }
 const FLORAL_VASE=()=>PALETTE?.column==='shoji'?{bold:'gl:#1b1a18',soft:'gl:#2a2724',stone:'gl:#2a2724'}:{bold:'gl:#2d4260',soft:'gl:#efe9dc',stone:'gl:#d9d1bf'};
 function mat(color:string){return palette[color] ||= special(color) || themed(color) || new T.MeshStandardMaterial({color,roughness:color==='#b8c4c1'?.28:.63,metalness:color==='#b8c4c1'?.72:color==='#b99a58'?.6:0});}
-class Builder{
+export class Builder{
  parts=new Map<string,T.BufferGeometry[]>();
  add(g:T.BufferGeometry,p:number[],color:string,r:number[]=[0,0,0]){if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new T.Vector3(1,1,1)));if(!this.parts.has(color))this.parts.set(color,[]);this.parts.get(color)!.push(g);}
  box(p:number[],s:number[],c:string,r:number[]=[0,0,0]){this.add(new RoundedBoxGeometry(s[0],s[1],s[2],1,Math.min(.012,s[0]/5,s[1]/5,s[2]/5)),p,c,r);}
@@ -113,7 +121,7 @@ function pendant(b:Builder,w:number,h:number,drop:number){
  b.cyl([0,h+.02,0],.022,.026,.04,gold);b.cyl([0,h+.04+drop/2,0],.004,.004,drop,'#1d1b19');
  b.cyl([0,h+.04+drop-.012,0],.06,.065,.024,gold);
 }
-export const furnitureTypes=new Set(['sofa_banquette','sofa_lounge','curved_booth','bar_counter','bar_stool','display_island','dining_chair','service_trolley','round_decor_table','dining_table_2','credenza_sideboard','waiter_station','planter_divider','reception_cashier','wc_toilet','wc_lavabo','staircase_fire_exit','elevator_door_bank','vented_shelf_4tier','waste_bin_90l','heating_lamp_ceiling']);
+export const furnitureTypes=new Set(['sofa_banquette','sofa_lounge','curved_booth','bar_counter','bar_stool','display_island','dining_chair','service_trolley','round_decor_table','dining_table_2','credenza_sideboard','waiter_station','planter_divider','reception_cashier','wc_toilet','wc_lavabo','staircase_fire_exit','elevator_door_bank','vented_shelf_4tier','waste_bin_90l','heating_lamp_ceiling',...lobbyTypes]);
 function plant(b:Builder,x:number,y:number,z:number,scale=1){
  // Tapered ceramic pot, soil, and a fan of flat leaves angled outward (reads as foliage, not a toy cactus).
  const k=scale;
@@ -241,6 +249,7 @@ const FURNITURE_GLB={
  lavaboSingle:'/assets/furniture/wc_lavabo_single_500.glb',
  wcToilet:'/assets/furniture/wc_toilet_porcelain.glb',
  elevatorPortal:'/assets/furniture/elevator_portal_indochine.glb',
+ loungeChair:'/assets/furniture/armchair_cane_lounge.glb',
 };
 const ROUND_TABLE_SIZE=[.758,.751,.758];
 type Models=Record<keyof typeof FURNITURE_GLB,T.Object3D>;
@@ -416,6 +425,14 @@ export function prepFohGlb(root:T.Object3D){
    else if(nm.includes('Porcelain_Urn')||nm.includes('Ceramic_Cobalt'))pm.color.set('#262320');
    else if(nm.includes('Velvet_Jade'))pm.color.multiplyScalar(.62);
    else if(nm.includes('Linen'))pm.color.multiply(new T.Color('#8e8474'));
+  }else if(PALETTE?.column==='noir'){
+   // Hắc Mộc: near-black oak, black stone, amber upholstery, black glaze.
+   if(nm.includes('Walnut')||nm.includes('Ebony'))pm.color.multiplyScalar(.5);
+   else if(nm.includes('Marble'))pm.color.multiply(new T.Color('#5d5348'));
+   else if(nm.includes('Porcelain_Urn')||nm.includes('Ceramic_Cobalt'))pm.color.set('#1c1a1a');
+   else if(nm==='Elev_Champagne_Metal'){pm.color.set('#6b5433');pm.roughness=.42;}
+   else if(nm.includes('Velvet'))pm.color.set('#8f5f2f');
+   else if(nm.includes('Linen'))pm.color.set('#b98a52');
   }else if(PALETTE?.column==='onyx'){
    if(nm.includes('Marble'))pm.color.multiply(new T.Color('#f6f5f2'));
    else if(nm.includes('Walnut'))pm.color.multiplyScalar(.72);
@@ -426,7 +443,13 @@ export function prepFohGlb(root:T.Object3D){
 }
 function build(it:PlanItem,models:Models){
  const b=new Builder(),{w,d,h}=it,k=it.catalogKey;
- if(k==='dining_chair')return instance(models.chair);
+ // Lobby floors: the drawing shows round-backed armchairs at the Ø0.6 m tables.
+ if(k==='dining_chair')return IS_RESTAURANT?instance(models.chair):instance(models.loungeChair,[.97,.97,.97]);
+ if(k==='armchair')return instance(models.loungeChair,[w/.64,h/.83,d/.67]);
+ if(k==='lounge_table')return instance(models.coffeeTable,[w/1.05,h/.42,d/.85]);
+ if(k==='lobby_console'&&it.style==='half_round')return instance(it.x<10?models.consoleLotus:models.consoleOrchid,[w/1.10,h/.85,d/.36]);
+ if(k==='dining_table_2'&&it.style==='cafe')return instance(models.roundTable,[w/ROUND_TABLE_SIZE[0],h/ROUND_TABLE_SIZE[1],d/ROUND_TABLE_SIZE[2]]);
+ if(lobbyTypes.has(k)||(k==='wc_lavabo'&&it.style==='stone')){buildLobby(b,it);return b.finish();}
  if(k==='dining_table_2'&&it.style==='round'){
   if(REALISTIC)return instance(models.roundTable1200,[w/1.2,h/.75,d/1.2]);
   // Original theme: pedestal table stretched to drawing size (D1200 x H750) with procedural place settings.
@@ -506,9 +529,12 @@ function build(it:PlanItem,models:Models){
  }else if(k==='wc_lavabo'){
   b.box([0,.51,0],[w,.64,d],oak);b.box([0,.85,0],[w+.04,.055,d+.025],cream);b.ball([0,.9,0],[w*.35,.065,d*.35],'#f5f0e6');b.ball([0,.93,0],[w*.28,.025,d*.27],'#a1b5ae');b.cyl([0,1,-d*.3],.016,.016,.28,steel);b.box([0,1.13,-d*.2],[.03,.025,.12],steel);b.box([0,1.53,-d*.51],[w,.7,.02],gold);b.box([0,1.53,-d*.49],[w-.04,.66,.012],'#9cafab');
  }else if(k==='elevator_door_bank'){
-  if(REALISTIC)return instance(models.elevatorPortal,[w/2.10,h/2.80,d/2.00]);
+  if(REALISTIC){const g=instance(models.elevatorPortal,[w/2.10,h/2.80,d/2.00]);
+   // The asset's display reads "3"; keep the strokes this floor's digit needs (none for digits it cannot form).
+   const n=FLOOR.number;if(n!==3)g.traverse(o=>{if(o.name.startsWith('Dig3'))o.visible=n===1||n===7?o.name==='Dig3V'||(n===7&&/H_0\.?024$/.test(o.name)):false;});
+   liftCar(g.children[0]);return g;}
   elevator(b,w,d,h);
- }else if(k==='staircase_fire_exit'&&REALISTIC){uStair(b,w,d,h,Number(it.params?.landing)||0);
+ }else if(k==='staircase_fire_exit'&&REALISTIC){Number(it.params?.flights)===1?flightStair(b,w,d,h,Number(it.params?.landing)||.6):uStair(b,w,d,h,Number(it.params?.landing)||0);
  }else if(k==='staircase_fire_exit'){
   for(let i=0;i<10;i++){const x=-w/2+(i+.5)*w/10;const step=(i+1)*.13;b.box([x,step/2,0],[w/10,step,d*.82],cream);b.box([x,step+.008,d*.36],[w/10,.015,.045],gold);}
   for(const side of [-1,1]){for(let i=0;i<6;i++){const x=-w*.44+i*w*.176;b.box([x,.48+(i+1)*.22,side*d*.43],[.025,.86,.025],dark);}b.box([0,1.21,side*d*.43],[Math.hypot(w,1.3),.045,.045],oak,[0,0,Math.atan2(1.3,w)]);}
@@ -537,6 +563,15 @@ function uStair(b:Builder,w:number,d:number,h:number,landing=0){
  }
   // Landing guard along the west end.
  for(let k=0;k<=4;k++)b.box([-w/2+.03,h/2+.45,-d/2+.03+k*(d-.06)/4],[.022,.9,.022],rail);b.box([-w/2+.03,h/2+.9,0],[.045,.045,d-.06],rail);
+}
+/** One flight of 10 risers up to a half landing: climbs from the +x end to the -x end (the rest is not on the drawing). */
+function flightStair(b:Builder,w:number,d:number,h:number,L:number){
+ const run=(w-L)/10,riser=h/20,stone='#d8d1c2',nose='#8f7a52',rail='#3b3631',x0=w/2,x1=-w/2+L;
+ for(let i=1;i<=10;i++){const top=i*riser,x=x0-(i-.5)*run;b.box([x,top/2,0],[run,top,d],stone);b.box([x+run/2-.02,top+.006,0],[.04,.012,d],nose);}
+ b.box([-w/2+L/2,h/4,0],[L,h/2,d],stone);
+ const z=d/2-.03,y0=riser+.9,y1=h/2+.9;
+ b.box([(x0+x1)/2,(y0+y1)/2,z],[Math.hypot(x0-x1,y1-y0),.045,.045],rail,[0,0,Math.atan2(y0-y1,x0-x1)]);b.box([-w/2+L/2,y1,z],[L,.045,.045],rail);
+ for(let k=0;k<=5;k++){const t=k/5;b.box([x0+(x1-x0)*t,y0+(y1-y0)*t-.45,z],[.022,.9,.022],rail);}b.box([-w/2+.03,y1-.45,z],[.022,.9,.022],rail);
 }
 /** Mean colour of a loaded texture (linear), or white without one. */
 function averageColor(map:T.Texture|null){
@@ -568,6 +603,23 @@ function tint(root:T.Object3D,t?:{walnut:string;leather:string;stone:string;bras
   kit.metricUV(o.geometry);o.material=next;});
 }
 export function Furniture(){return <Suspense fallback={null}><FurnitureModels/></Suspense>;}
+/** The portal's door leaves slide on their own, and a lit car waits behind them (both driven by travel.ts). */
+const shadeOf=(c:string)=>kit.shadeHex(c,.42);
+function liftCar(asset:T.Object3D){
+ for(const side of [-1,1]){const leaf=new T.Group();leaf.name='LiftLeaf'+side;leaf.userData.batchSkip=true;
+  for(const o of [...asset.children])if((o.name.startsWith('ElevDoor')||o.name.startsWith('DoorEtch'))&&(o.name.includes('-')?-1:1)===side)leaf.add(o);
+  asset.add(leaf);}
+ const car=new T.Group();car.name='LiftCar';car.userData.batchSkip=true;car.visible=false;
+ const add=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>{const o=new T.Mesh(kit.metricBox(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;car.add(o);};
+ const wood=kit.wood(PALETTE!.wood),metal=kit.brass();
+ add(kit.stone(),0,.006,-.01,1.84,.012,1.72);add(wood,0,1.2,-.855,1.84,2.4,.03);for(const s of [-1,1])add(wood,s*.912,1.2,-.01,.02,2.4,1.7);
+ // Smoked bronze instead of a mirror: there is no live reflection, and the lighting panorama would show in it.
+ add(pbr('brushed_steel',{color:shadeOf(PALETTE!.brass),metalness:1,roughness:.42,normalScale:.2,period:.6}),0,1.55,-.832,1.3,1.2,.012);for(const s of [-1,1])add(metal,s*.66,1.55,-.83,.02,1.24,.02);for(const y of [.94,2.16])add(metal,0,y,-.83,1.34,.02,.02);
+ add(metal,0,.88,-.79,1.5,.03,.03);for(const s of [-1,1])add(metal,s*.85,.88,-.02,.03,.03,1.3);
+ add(kit.paint('#efe6d6'),0,2.42,-.01,1.84,.04,1.72);add(kit.glow(PALETTE!.lamp,2.4),0,2.395,-.05,1.2,.012,1.1);
+ add(metal,.78,1.2,.815,.16,.5,.02);
+ asset.add(car);
+}
 function FurnitureModels(){
  const chairGltf=useGLTF(FURNITURE_GLB.chair),tableGltf=useGLTF(FURNITURE_GLB.roundTable);
  const table800Gltf=useGLTF(FURNITURE_GLB.table800),table1200Gltf=useGLTF(FURNITURE_GLB.table1200);
@@ -578,9 +630,10 @@ function FurnitureModels(){
  const coffeeTableGltf=useGLTF(FURNITURE_GLB.coffeeTable),consoleLotusGltf=useGLTF(FURNITURE_GLB.consoleLotus),consoleOrchidGltf=useGLTF(FURNITURE_GLB.consoleOrchid);
  const receptionDeskGltf=useGLTF(FURNITURE_GLB.receptionDesk),cabTallGltf=useGLTF(FURNITURE_GLB.cabTall),cabLowGltf=useGLTF(FURNITURE_GLB.cabLow);
  const serviceTrolleyGltf=useGLTF(FURNITURE_GLB.serviceTrolley),lavaboDoubleGltf=useGLTF(FURNITURE_GLB.lavaboDouble),lavaboSingleGltf=useGLTF(FURNITURE_GLB.lavaboSingle);
+ const loungeChairGltf=useGLTF(FURNITURE_GLB.loungeChair);
  const wcToiletGltf=useGLTF(FURNITURE_GLB.wcToilet),elevatorPortalGltf=useGLTF(FURNITURE_GLB.elevatorPortal);
  const models=useMemo<Models>(()=>{
-  for(const s of [chairGltf.scene,tableGltf.scene])tint(s,PALETTE?.tint);
+  for(const s of [chairGltf.scene,tableGltf.scene,loungeChairGltf.scene])tint(s,PALETTE?.tint);
   const fohScenes=[
    table800Gltf.scene,table1200Gltf.scene,round1200Gltf.scene,flowerGltf.scene,barGltf.scene,
    barStoolGltf.scene,displayIslandGltf.scene,banqNorthGltf.scene,banqWestGltf.scene,
@@ -596,12 +649,14 @@ function FurnitureModels(){
    sofaLounge:sofaLoungeGltf.scene,curvedBooth:curvedBoothGltf.scene,coffeeTable:coffeeTableGltf.scene,
    consoleLotus:consoleLotusGltf.scene,consoleOrchid:consoleOrchidGltf.scene,receptionDesk:receptionDeskGltf.scene,
    cabTall:cabTallGltf.scene,cabLow:cabLowGltf.scene,serviceTrolley:serviceTrolleyGltf.scene,
-   lavaboDouble:lavaboDoubleGltf.scene,lavaboSingle:lavaboSingleGltf.scene,wcToilet:wcToiletGltf.scene,elevatorPortal:elevatorPortalGltf.scene,
+   lavaboDouble:lavaboDoubleGltf.scene,lavaboSingle:lavaboSingleGltf.scene,wcToilet:wcToiletGltf.scene,elevatorPortal:elevatorPortalGltf.scene,loungeChair:loungeChairGltf.scene,
   };
- },[chairGltf,tableGltf,table800Gltf,table1200Gltf,round1200Gltf,flowerGltf,barGltf,barStoolGltf,displayIslandGltf,banqNorthGltf,banqWestGltf,sofaLoungeGltf,curvedBoothGltf,coffeeTableGltf,consoleLotusGltf,consoleOrchidGltf,receptionDeskGltf,cabTallGltf,cabLowGltf,serviceTrolleyGltf,lavaboDoubleGltf,lavaboSingleGltf,wcToiletGltf,elevatorPortalGltf]);
+ },[chairGltf,tableGltf,table800Gltf,table1200Gltf,round1200Gltf,flowerGltf,barGltf,barStoolGltf,displayIslandGltf,banqNorthGltf,banqWestGltf,sofaLoungeGltf,curvedBoothGltf,coffeeTableGltf,consoleLotusGltf,consoleOrchidGltf,receptionDeskGltf,cabTallGltf,cabLowGltf,serviceTrolleyGltf,lavaboDoubleGltf,lavaboSingleGltf,wcToiletGltf,elevatorPortalGltf,loungeChairGltf]);
  const mode=useGame(s=>s.camera),wallMode=useWallMode();const cut=wallMode!=='full';const pack=useContent(s=>s.pack);const movableIds=useMemo(()=>new Set(pack.instances.filter(i=>['dining_table_2','dining_chair','service_trolley'].includes(i.definitionId)).map(i=>i.id)),[pack]);const layout=useSimulation(s=>Object.entries(s.bodies).filter(([id])=>movableIds.has(id)).map(([id,b])=>[id,...b.relation.position,b.relation.yaw].join(',')).join(';'));
  const root=useMemo(()=>{const g=new T.Group();for(const it of [...plan.items,...pack.instances.filter(i=>['dining_chair','service_trolley'].includes(i.definitionId)).map(i=>{const d=pack.definitions.find(d=>d.id===i.definitionId)!;return {id:i.id,catalogKey:i.definitionId,name:d.name,x:i.position[0],y:i.position[2],w:Number(d.properties.width),h:Number(d.properties.height),d:Number(d.properties.depth),rot:-i.rotation[1]*180/Math.PI,fixed:false,mep:{}};})].filter(i=>furnitureTypes.has(i.catalogKey)&&!modelledIds.has(i.id)&&pack.definitions.find(d=>d.id===i.catalogKey)?.asset.kind!=='glb')){const obj=build(it,models);if(['credenza_sideboard','waiter_station','reception_cashier'].includes(it.catalogKey)&&!(it as PlanItem).style){const pivot=new T.Group();pivot.name='CabinetDoor';pivot.userData.batchSkip=true;pivot.position.set(-it.w*.465,it.h*.46,it.d*.49);const panel=new T.Mesh(new T.BoxGeometry(it.w*.93,it.h*.74,.035),mat(oak));panel.position.x=it.w*.465;panel.castShadow=true;const handle=new T.Mesh(new T.BoxGeometry(.10,.018,.025),mat(gold));handle.position.set(it.w*.83,0,.03);pivot.add(panel,handle);obj.add(pivot);}obj.name=it.id;obj.userData.entityId=it.id;obj.userData.overhead=it.catalogKey==='heating_lamp_ceiling';obj.userData.batchSkip=obj.userData.overhead;const pose=transform(it.id);obj.position.set(...pose.position);obj.rotation.y=pose.yaw;// Cutaway views: anything taller than the cut walls is cut to the same 1.05 m datum.
 if(cut&&it.h>1.3&&it.catalogKey!=='heating_lamp_ceiling')obj.scale.y=1.05/it.h;g.add(obj);}return g;},[pack,layout,cut,models]);
+ const lifts=useMemo(()=>root.children.flatMap(o=>{const car=o.getObjectByName('LiftCar');return car?[{id:o.name,car,leaves:[-1,1].map(s=>({s,o:o.getObjectByName('LiftLeaf'+s)!}))}]:[];}),[root]);
+ useFrame(()=>{for(const l of lifts){const v=T.MathUtils.smoothstep(doorOpen(l.id),0,1);l.car.visible=carVisible(l.id);for(const f of l.leaves)f.o.position.x=f.s*v*.5;}});
  useFrame((_,dt)=>{for(const o of root.children){const door=o.getObjectByName('CabinetDoor');if(door)door.rotation.y=T.MathUtils.damp(door.rotation.y,body(o.name)?.states.open?-1.35:0,7,dt);}});
  useEffect(()=>()=>{root.traverse(o=>{if(o instanceof T.Mesh&&!o.userData.sharedGeometry)o.geometry.dispose();});},[root]);
  useEffect(()=>{root.children.forEach(o=>{if(o.userData.overhead)o.visible=mode==='first'||mode==='third';});},[mode,root]);

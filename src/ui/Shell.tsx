@@ -12,6 +12,9 @@ import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,SPACE_MOD
 import {eventLog} from '../game/registry';
 import {THEMES,THEME,REALISTIC,REALISTIC_AVAILABLE,REALISTIC_VERSION,setTheme} from '../data/themes';
 import {useRealView} from '../world/realView';
+import {FLOOR,FLOORS,floorTag,hasDrawing,setFloor} from '../data/building';
+import {PortRows} from '../travel/TravelUI';
+import './building.css';
 
 /* =====================================================================
  * App shell, modelled on the SOLAVITA HUD mock-up:
@@ -20,7 +23,7 @@ import {useRealView} from '../world/realView';
  * Guide and help live in ONE menu (?) instead of scattered buttons.
  * ===================================================================== */
 
-type Popover=null|'help'|'settings'|'notify'|'search'|'version';
+type Popover=null|'theme'|'help'|'settings'|'notify'|'search'|'version';
 interface ShellState{popover:Popover;overlay:null|'guide'|'plan'|'events';rail:null|'space'|'people'|'assets'|'tasks';railHidden:boolean;
  setPopover:(p:Popover)=>void;setOverlay:(o:ShellState['overlay'])=>void;setRail:(r:ShellState['rail'])=>void;toggleRailHidden:()=>void}
 export const useShell=create<ShellState>((set,get)=>({popover:null,overlay:null,rail:null,railHidden:false,
@@ -42,15 +45,17 @@ useGame.subscribe((s,prev)=>{
  useNotes.setState({notes,unread:Math.min(9,useNotes.getState().unread+1)});
 });
 
-const VIEWS:[View,string,string][]=[['explore','Khám phá','compass'],['shift','Vận hành ca','play'],['studio','Studio','layers']];
+// The shift simulation exists for the restaurant floor only.
+const VIEWS=([['building','Tòa nhà','home'],['explore','Khám phá','compass'],['shift','Vận hành ca','play'],['studio','Studio','layers']] as [View,string,string][]).filter(v=>v[0]!=='shift'||FLOOR.shift);
+document.title=`SOLAVITA — ${FLOOR.name} · ${FLOOR.purpose}`;
 export function TopBar(){
  const view=useView(s=>s.view),setView=useView(s=>s.setView);
  const {popover,setPopover}=useShell();const unread=useNotes(s=>s.unread);
  return <>
-  <div className="brand"><BrandMark/><div><strong>SOLAVITA</strong><small>RESTAURANT EXPLORATION · FLOOR 03</small></div></div>
+  <div className="brand"><BrandMark/><div><strong>SOLAVITA</strong><small style={{['--floor' as string]:FLOOR.accent}}>{view==='building'?'TOÀN TÒA NHÀ':<><i/>TẦNG {floorTag(FLOOR)} · {FLOOR.purpose.toUpperCase()}</>}</small></div></div>
   <nav className="workspace-tabs" aria-label="Chế độ làm việc">{VIEWS.map(([k,label,icon])=><button key={k} className={view===k?'on':''} onClick={()=>setView(k)}><Icon name={icon}/>{label}</button>)}</nav>
   <div className="top-tools">
-   <div className="theme-switch" role="radiogroup" aria-label="Phiên bản hiển thị">{THEMES.map(t=>{const off=t.realistic&&!REALISTIC_AVAILABLE;return <button key={t.id} role="radio" aria-checked={THEME.id===t.id} className={THEME.id===t.id?'on':''} disabled={off} onClick={()=>setTheme(t.id)} title={off?`Bản thực tế chỉ có cho bản vẽ ${REALISTIC_VERSION.replace('v','')}`:`${t.label} · ${t.description}${THEME.id===t.id?'':' (tải lại trang)'}`}>{t.short}</button>;})}</div>
+   {view!=='building'&&<button className={'theme-button'+(popover==='theme'?' on':'')} onClick={()=>setPopover('theme')} title={`Phong cách: ${THEME.label}`} aria-haspopup="menu"><Icon name="palette" size={18}/>{THEME.short}<Icon name="chevronDown" size={14}/></button>}
    <div className="tool-group">
     <button className={popover==='search'?'on':''} onClick={()=>setPopover('search')} title="Tìm khu vực, thiết bị (Ctrl+K)" aria-label="Tìm kiếm"><Icon name="search"/></button>
     <button className={popover==='help'?'on':''} onClick={()=>setPopover('help')} title="Hướng dẫn & trợ giúp" aria-label="Hướng dẫn và trợ giúp"><Icon name="help"/></button>
@@ -58,7 +63,7 @@ export function TopBar(){
    </div>
    <button className={'solo '+(popover==='settings'?'on':'')} onClick={()=>setPopover('settings')} title="Cài đặt" aria-label="Cài đặt"><Icon name="settings"/></button>
   </div>
-  {popover==='version'&&<VersionMenu/>}{popover==='help'&&<HelpMenu/>}{popover==='settings'&&<SettingsMenu/>}{popover==='notify'&&<NotifyMenu/>}{popover==='search'&&<SearchPalette/>}
+  {popover==='theme'&&<ThemeMenu/>}{popover==='version'&&<VersionMenu/>}{popover==='help'&&<HelpMenu/>}{popover==='settings'&&<SettingsMenu/>}{popover==='notify'&&<NotifyMenu/>}{popover==='search'&&<SearchPalette/>}
   <Overlays/>
  </>;
 }
@@ -71,11 +76,17 @@ function Popover({className,children}:{className?:string;children:ReactNode}){
 function MenuItem({icon,title,sub,onClick,right}:{icon:string;title:string;sub?:string;onClick:()=>void;right?:ReactNode}){
  return <button className="menu-item" onClick={onClick}><Icon name={icon}/><span><b>{title}</b>{sub&&<small>{sub}</small>}</span>{right}</button>;
 }
+/** Finishes of the floor, with what each one is. */
+function ThemeMenu(){
+ return <Popover className="menu theme-menu"><header>Phong cách · {FLOOR.name.toLowerCase()}</header>
+  {THEMES.map(t=>{const off=t.realistic&&!REALISTIC_AVAILABLE,on=THEME.id===t.id;return <button key={t.id} className={'theme-row'+(on?' on':'')} role="menuitemradio" aria-checked={on} disabled={off} onClick={()=>on?useShell.setState({popover:null}):setTheme(t.id)}><span><b>{t.short}</b><small>{off?`Chỉ có cho bản vẽ ${REALISTIC_VERSION.replace('v','')}`:t.description}</small></span>{on&&<span className="pill">Đang dùng</span>}</button>;})}
+ </Popover>;
+}
 function HelpMenu(){
  const {setOverlay}=useShell();const showPlan=useGame(s=>s.showPlan),setPlan=useGame(s=>s.setPlan);
  return <Popover className="menu help-menu"><header>Hướng dẫn & trợ giúp</header>
   <MenuItem icon="keyboard" title="Điều khiển & phím tắt" sub="Di chuyển, góc nhìn mắt, chọn & thao tác" onClick={()=>setOverlay('guide')}/>
-  <MenuItem icon="file" title="Bản vẽ gốc tầng 3" sub="So sánh mô hình với bản vẽ CAD" onClick={()=>{setPlan(!showPlan);useShell.setState({popover:null});}} right={showPlan?<span className="pill">Đang mở</span>:undefined}/>
+  <MenuItem icon="file" title={`Bản vẽ gốc ${FLOOR.name.toLowerCase()}`} sub="So sánh mô hình với bản vẽ CAD" onClick={()=>{setPlan(!showPlan);useShell.setState({popover:null});}} right={showPlan?<span className="pill">Đang mở</span>:undefined}/>
   <MenuItem icon="list" title="Dòng thời gian thao tác" sub="Các thao tác nhân vật đã thực hiện" onClick={()=>{useSimulation.setState({showTimeline:true});useShell.setState({popover:null});}}/>
   <MenuItem icon="clipboard" title="Nhật ký sự kiện kỹ thuật" sub="12 sự kiện gần nhất (gỡ lỗi)" onClick={()=>setOverlay('events')}/>
  </Popover>;
@@ -140,7 +151,8 @@ function Overlays(){
     <section><h3><Icon name="follow"/> Theo sau</h3><ul><li><kbd>W</kbd>/<kbd>S</kbd> tiến/lùi · <kbd>A</kbd>/<kbd>D</kbd> quay</li><li>Kéo chuột để nhìn quanh</li></ul></section>
     <section><h3><Icon name="keyboard"/> Chung</h3><ul><li><kbd>1</kbd>–<kbd>4</kbd> đổi góc nhìn · <kbd>F</kbd> tìm nhân vật · <kbd>Tab</kbd> đổi đầu bếp</li><li><kbd>G</kbd> cầm / đặt vật · <kbd>E</kbd> mở/đóng vật đang chọn</li><li><kbd>Ctrl</kbd>+<kbd>K</kbd> tìm kiếm · <kbd>Esc</kbd> bỏ chọn, dừng đường</li></ul></section>
     <section><h3><Icon name="move"/> Dời bố trí</h3><ul><li>Chọn thiết bị bếp → <b>Di chuyển</b> hoặc <b>Xoay</b> ở thanh dưới</li><li>Mũi tên dời 5 cm (<kbd>Shift</kbd>: 25 cm) · <kbd>R</kbd> xoay 90° · nhấp sàn để đặt</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> hoàn tác / làm lại</li></ul></section>
-    <section><h3><Icon name="play"/> Vận hành ca</h3><ul><li>Chạy thử một ca có khách, nhân sự và sự cố</li><li>So sánh phương án bố trí bằng số liệu</li></ul></section>
+    <section><h3><Icon name="home"/> Các tầng</h3><ul><li>Đi tới thang máy hoặc thang bộ: bảng chọn tầng tự mở (hoặc bấm <kbd>E</kbd>), bấm phím số của tầng để đi</li><li>Nút số tầng ở thanh trên cùng: chuyển ngay, không cần đi thang</li><li><b>Tòa nhà</b>: xem mọi tầng ghép khối hoặc tách rời · nhấp đúp một tầng để vào</li></ul></section>
+    <section><h3><Icon name="play"/> Vận hành ca (tầng 3)</h3><ul><li>Chạy thử một ca có khách, nhân sự và sự cố</li><li>So sánh phương án bố trí bằng số liệu</li></ul></section>
    </div></div>}
   {overlay==='events'&&<div className="guide-overlay narrow" role="dialog"><button className="close" onClick={()=>setOverlay(null)} aria-label="Đóng">×</button><h2>Nhật ký sự kiện</h2><pre>{JSON.stringify(eventLog.slice(-12),null,2)}</pre></div>}
  </>;
@@ -152,7 +164,7 @@ type Raw={items:{catalogKey:string;seats?:unknown[]}[]};
 function stats(v:PlanVersion){const items=(v.data as Raw).items;const tables=items.filter(i=>i.catalogKey==='dining_table_2');
  return {tables:tables.length,seats:tables.reduce((n,t)=>n+(t.seats?.length||2),0),items:items.length};}
 function VersionMenu(){
- return <Popover className="menu version-menu"><header>Phiên bản bản vẽ · tầng 3</header>
+ return <Popover className="menu version-menu"><header>Phiên bản bản vẽ · {FLOOR.name.toLowerCase()}</header>
   {VERSIONS.map(v=>{const s=stats(v),on=v.id===VERSION.id;return <div key={v.id} className={'version-card'+(on?' on':'')}>
    <div className="version-top"><b>{v.short}</b><small>{v.date.split('-').reverse().join('/')}</small>{on&&<span className="pill">Đang dùng</span>}</div>
    <small className="version-src">{v.source}</small>
@@ -160,7 +172,7 @@ function VersionMenu(){
    <ul>{v.summary.map((t,i)=><li key={i}>{t}</li>)}</ul>
    {!on&&<button className="primary" onClick={()=>setPlanVersion(v.id)}>Mở {v.short} (tải lại trang)</button>}
   </div>;})}
-  <p className="empty">Mỗi phiên bản có bố trí, phương án dời thiết bị và kết quả ca riêng. Chạy cùng kịch bản trên từng bản rồi dùng “So sánh” trong Vận hành ca.</p>
+  <p className="empty">{FLOOR.shift?'Mỗi phiên bản có bố trí, phương án dời thiết bị và kết quả ca riêng. Chạy cùng kịch bản trên từng bản rồi dùng “So sánh” trong Vận hành ca.':'Tầng này mới có một phiên bản bản vẽ.'}</p>
  </Popover>;
 }
 /* ---------- breadcrumb ---------- */
@@ -172,10 +184,18 @@ function SpaceToggle(){
   <button className={SPACE_MODE==='expanded'?'on':''} aria-pressed={SPACE_MODE==='expanded'} onClick={()=>SPACE_MODE!=='expanded'&&setSpaceMode('expanded')} title="Lối đi được giãn rộng — dùng để trình bày (khác số đo bản vẽ)">Giãn lối đi</button>
  </span>;
 }
+/** Building and storeys, each with its identity colour. Switching a storey reloads the page. */
+function FloorSwitch(){
+ const setView=useView(s=>s.setView);
+ return <span className="floor-seg" role="group" aria-label="Chuyển tầng">
+  <button onClick={()=>setView('building')} title="Xem toàn tòa nhà" aria-label="Xem toàn tòa nhà"><Icon name="layers" size={15}/></button>
+  {FLOORS.map(f=>{const on=f.id===FLOOR.id,ready=hasDrawing(f);return <button key={f.id} className={on?'on':''} aria-pressed={on} disabled={!ready} style={{['--floor' as string]:f.accent}} onClick={()=>setFloor(f.id)} title={ready?`${f.name} · ${f.purpose}`:`${f.name} · chưa có bản vẽ`}>{on?f.name:f.number}</button>;})}
+ </span>;
+}
 export function Breadcrumb(){
  const zone=useGame(s=>zoneAt(...s.chefs.find(c=>c.id===s.activeChef)!.position));
  const chef=useGame(s=>s.chefs.find(c=>c.id===s.activeChef)!.name),switchChef=useGame(s=>s.switchChef);
- return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><span>Tầng 3</span><button className="version-chip" onClick={()=>useShell.getState().setPopover('version')} title="Đổi phiên bản bản vẽ"><Icon name="layers" size={14}/>{VERSION.short}<Icon name="chevronDown" size={13}/></button><SpaceToggle/><i/><button onClick={switchChef} title="Đổi đầu bếp (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
+ return <div className="breadcrumb"><Icon name="home" size={17}/><span>Khu vực: <b>{zone}</b></span><Icon name="chevronRight" size={14}/><FloorSwitch/><button className="version-chip" onClick={()=>useShell.getState().setPopover('version')} title="Đổi phiên bản bản vẽ"><Icon name="layers" size={14}/>{VERSION.short}<Icon name="chevronDown" size={13}/></button><SpaceToggle/><i/><button onClick={switchChef} title="Đổi nhân vật (Tab)"><Icon name="follow" size={15}/>{chef}</button></div>;
 }
 
 /* ---------- left rail (explore) ---------- */
@@ -187,7 +207,7 @@ export function LeftRail(){
   ['people','Nhân vật','users',()=>setRail('people'),rail==='people'],
   ['assets','Tài sản','box',()=>setRail('assets'),rail==='assets'],
   ['tasks','Nhiệm vụ','clipboard',()=>{useSimulation.setState({showTimeline:!timeline});useShell.setState({rail:null});},timeline],
-  ['shift','Kịch bản','clapper',()=>setView('shift'),false],
+  ...(FLOOR.shift?[['shift','Kịch bản','clapper',()=>setView('shift'),false] as [string,string,string,()=>void,boolean]]:[]),
   ['library','Thư viện','image',()=>setView('studio'),false],
  ];
  return <>
@@ -203,18 +223,19 @@ function RailPanel({title,children}:{title:string;children:ReactNode}){
 }
 function SpacePanel(){
  const focus=useGame(s=>s.focusAt),move=useGame(s=>s.moveTo),overview=useGame(s=>s.overview);
- return <RailPanel title="Không gian · Tầng 3">
+ return <RailPanel title={`Không gian · ${FLOOR.name}`}>
   <button className="row-btn strong" onClick={overview}><Icon name="fit" size={16}/>Toàn bộ mặt bằng</button>
   {zones.map((z,i)=><div className="zone-row" key={z.id}><button onClick={()=>focus([...z.view])} title={`Xem ${z.name}`}><span>{String(i+1).padStart(2,'0')}</span>{z.name}</button><button className="go" onClick={()=>move([...z.point])} title={`Đi đến ${z.name}`} aria-label={`Đi đến ${z.name}`}><Icon name="walk" size={16}/></button></div>)}
+  <PortRows onFocus={focus}/>
   <small className="foot">Nhấp tên để xem · biểu tượng người để đi tới</small>
  </RailPanel>;
 }
 function PeoplePanel(){
  const chefs=useGame(s=>s.chefs),active=useGame(s=>s.activeChef);
  return <RailPanel title="Nhân vật">
-  {chefs.map(c=><div key={c.id} className={'person '+(c.id===active?'on':'')}><span className="avatar" style={{background:c.color}}>{c.name[0]}</span><div><b>{c.name}</b><small>{c.id==='chef-01'?'Bếp nóng':'Bếp nguội & tráng miệng'} · {zoneAt(...c.position)}</small></div>
+  {chefs.map(c=><div key={c.id} className={'person '+(c.id===active?'on':'')}><span className="avatar" style={{background:c.color}}>{c.name[0]}</span><div><b>{c.name}</b><small>{FLOOR.starts[chefs.indexOf(c)]?.role} · {zoneAt(...c.position)}</small></div>
    <div className="person-actions">{c.id!==active&&<button onClick={()=>useGame.getState().switchChef()}>Điều khiển</button>}<button onClick={()=>useGame.getState().focusAt(c.position)} aria-label={`Tìm ${c.name}`} title="Tìm trên mặt bằng"><Icon name="target" size={15}/></button></div></div>)}
-  <small className="foot">Phục vụ, rửa chén và khách xuất hiện khi chạy Vận hành ca.</small>
+  {FLOOR.shift&&<small className="foot">Phục vụ, rửa chén và khách xuất hiện khi chạy Vận hành ca.</small>}
  </RailPanel>;
 }
 function AssetsPanel(){

@@ -46,6 +46,9 @@ function prepare(scene:T.Group){
   const m=o.material as T.Material;if(!bins.has(m))bins.set(m,[]);bins.get(m)!.push(flat);drop.push(o);
  });
  for(const o of drop)o.parent?.remove(o);
+ // Glass hobs, black control strips and displays are modelled flush with the steel they sit in; pull them a hair
+ // forward in depth so they win instead of striping.
+ for(const m of bins.keys())if(m instanceof T.MeshStandardMaterial&&!m.polygonOffset&&(/glass|black|display|screen/i.test(m.name)||(m.metalness<.5&&m.color.getHSL({h:0,s:0,l:0}).l<.12))){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2;}
  for(const [m,list] of bins){const geo=mergeGeometries(list);list.forEach(g=>g.dispose());if(!geo)continue;const mesh=new T.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);}
  const moving:T.Object3D[]=[];
  root.traverse(o=>{if(/^(hinge_|drawer)/.test(o.name)){o.userData.componentId='door';o.userData.rest=o.position.clone();moving.push(o);}});

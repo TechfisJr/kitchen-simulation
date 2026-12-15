@@ -1,0 +1,39 @@
+/* Lifts and stairs: floor panel, "you are at a lift" chip, inspector block. The ride screen is styled in index.html. */
+.lift-panel{position:absolute;right:22px;top:136px;width:318px;max-height:calc(100vh - 236px);overflow:auto;z-index:12;padding:16px;border-radius:var(--hud-radius);background:var(--hud-panel);border:1px solid var(--hud-line-strong);box-shadow:var(--hud-shadow);backdrop-filter:blur(18px);color:var(--hud-text);outline:0}
+.lift-panel header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lift-panel h2{margin:0;font:800 17px Manrope,sans-serif}
+.lift-panel header small{display:block;margin-top:3px;font-size:12.5px;color:var(--hud-dim)}
+.lift-close{display:grid;place-items:center;width:32px;height:32px;flex:none;border:0;border-radius:10px;background:#ffffff10;color:inherit;cursor:pointer}
+.lift-close:hover{background:#ffffff24}
+.lift-display{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 0;height:62px;border-radius:12px;background:#0a1412;box-shadow:inset 0 0 0 1px #ffffff14;color:#ffb557;font:800 36px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.lift-display i{font-style:normal;font-size:17px;animation:lift-run .8s linear infinite}
+.lift-display.here i{display:none}
+.lift-display b{animation:lift-digit .28s ease-out}
+@keyframes lift-digit{from{opacity:0;transform:translateY(-9px)}}
+@keyframes lift-run{50%{opacity:.25}}
+.lift-floors{display:grid;gap:7px;margin:14px 0 12px}
+.lift-floors button{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid var(--hud-line);border-radius:14px;background:#ffffff0a;color:inherit;text-align:left;cursor:pointer}
+.lift-floors button:hover:not(:disabled){background:color-mix(in srgb,var(--floor) 24%,transparent);border-color:var(--floor)}
+.lift-floors b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0d1c19;box-shadow:0 0 0 2px var(--floor);font:800 18px Manrope,sans-serif}
+.lift-floors .lit b,.lift-floors .here b{background:var(--floor);color:#fff;text-shadow:0 1px 3px #0007}
+.lift-floors .lit b{box-shadow:0 0 0 2px #fff,0 0 22px var(--floor)}
+.lift-floors strong{display:block;font:700 14px Manrope,sans-serif}
+.lift-floors small{display:block;margin-top:2px;font-size:12px;color:var(--hud-dim)}
+.lift-floors em{font:600 12px 'DM Sans',sans-serif;color:#dbe4d9;white-space:nowrap}
+.lift-floors button:disabled{cursor:default}
+.lift-floors button:disabled:not(.here){opacity:.5;border-style:dashed}
+.lift-note{margin:0 0 12px;padding:10px 12px;border-radius:11px;background:#e2a03a26;border:1px solid #e2a03a80;font-size:13px;line-height:1.4}
+.lift-panel footer{font-size:12px;color:var(--hud-dim)}
+.lift-panel kbd,.near-port kbd{padding:1px 7px;border-radius:6px;background:#ffffff1c;font:700 12px 'DM Sans',sans-serif}
+.near-port{position:absolute;left:50%;bottom:152px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:9px;padding:11px 18px;border:1px solid var(--hud-line-strong);border-radius:999px;background:var(--hud-bg);color:var(--hud-text);font:600 13.5px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;box-shadow:var(--hud-shadow);backdrop-filter:blur(14px)}
+.near-port span{font-weight:800;color:var(--gold)}
+.near-port:hover{background:#24463e}
+.travel-shield{position:fixed;inset:0;z-index:50}
+.port-actions{margin:0 0 10px;padding:12px;border-radius:13px;background:#e6c27f1a;border:1px solid #e6c27f55}
+.port-actions p{margin:0 0 9px;font-size:13px}
+.port-actions button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;border:0;border-radius:11px;background:var(--gold);color:var(--gold-ink);font:800 13.5px 'DM Sans',sans-serif;cursor:pointer}
+.port-title{margin:14px 8px 4px;font:700 12.5px 'DM Sans',sans-serif;color:var(--hud-dim)}
+.port-marker{cursor:pointer}
+.port-marker:hover rect{fill:#2f5a4f}
+@media(max-width:760px){.lift-panel{left:12px;right:12px;width:auto;top:auto;bottom:14px;max-height:70vh}}
+@media(prefers-reduced-motion:reduce){.lift-display i,.lift-display b{animation:none}}

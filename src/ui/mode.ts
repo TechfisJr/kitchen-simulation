@@ -3,10 +3,10 @@ import {useContent} from '../content/store';
 import {useGame} from '../game/store';
 import {useShift} from '../service/sim';
 
-/** Top-level workspace: explore the floor, run an operational shift, or edit content. */
-export type View='explore'|'shift'|'studio';
+/** Top-level workspace: the whole building, explore the floor, run an operational shift, or edit content. */
+export type View='building'|'explore'|'shift'|'studio';
 interface ViewState{view:View;setView:(v:View)=>void}
-export const useView=create<ViewState>((set,get)=>({view:'explore',
+export const useView=create<ViewState>((set,get)=>({view:new URLSearchParams(location.search).get('view')==='building'?'building':'explore',
  setView:view=>{
   if(view===get().view)return;
   if(get().view==='shift')useShift.getState().stop();

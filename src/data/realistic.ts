@@ -17,13 +17,23 @@ interface Patchable{id:string;catalogKey:string;x:number;y:number;w:number;d:num
 const OVERRIDES:Record<string,Partial<Patchable>>={
  // Fire stair 1: the JSON box runs into the void north of the core. On the drawing the
  // stair shaft spans x 0.30–3.55, y 0.72–2.68, with the half landing (0.75 m) on the west.
- it_stairs_exit:{x:1.925,y:1.70,w:3.25,d:1.96,params:{landing:.75}},
+ // South edge held at y 2.55 so the half landing clears column col_1c (its corner sat 13 cm inside the flight).
+ it_stairs_exit:{x:1.925,y:1.635,w:3.25,d:1.83,params:{landing:.75}},
+ // w_03 stopped at the stair shaft: the JSON wall ran 0.5 m down through the flight (z-fighting with the treads).
+ w_03:{y:2.83,w:.34},
+ // Clear wall / column contacts that pierced each other (found by the overlap scan).
+ it_wc_lavabo_2:{y:15.70},
+ k_bin_90:{x:13.66},
+ // Lounge group eased 6 cm forward: the sofa back ran into column col_4a and the curved booth's backrest.
+ it_lounge_sofa:{x:11.96,y:15.01},
+ tb_lounge_1:{x:12.12,y:13.93},
+ tb_lounge_2:{x:10.83,y:15.05},
  // Men's double vanity: taps on the north side, mirror on north wall; fit width cleanly inside the 0.88 m niche (col_wc_pier 4.33 .. w_29 5.21).
  it_wc_lavabo_vip:{x:4.77,w:.86,rot:0},
  // Extend east WC wall w_29 south to the perimeter glazing (y=11.90..18.30 per CAD blueprint) so Women's WC is fully enclosed.
  w_29:{y:15.10,w:6.40},
  // Seat Women's toilet cistern flush against the inner face of w_29 (x=5.21) with zero poke-through into dining room.
- it_wc_toilet_women:{x:4.84},
+ it_wc_toilet_women:{x:4.80},
  // Straighten the 5-table central banquet row (was staggered y=8.13..8.34 across 0.80 m touching tables).
  tb_comm_1:{x:10.90,y:8.22,rot:0},
  tb_comm_2:{x:11.70,y:8.22,rot:0},
@@ -48,7 +58,7 @@ const OVERRIDES:Record<string,Partial<Patchable>>={
  tb_sw_2:{x:8.50,y:16.52,rot:0},
  // Pull NE decor console cleanly inside the East-bay sheer curtain; seat lobby hall console flush against w_37.
  it_decor_ne:{x:21.52,y:2.60,rot:90},
- it_hall_decor:{x:3.55,y:11.88,rot:180},
+ it_hall_decor:{x:3.54,y:11.88,w:.78,rot:180},
 };
 
 /** Legacy v10.14 planters that fall inside the v11.14 WC stall / corridor wall in realistic mode. */

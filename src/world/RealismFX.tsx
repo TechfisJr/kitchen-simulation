@@ -6,6 +6,7 @@ import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import * as T from 'three';
 import {create} from 'zustand';
 import {useGame} from '../game/store';
+import {PALETTE} from '../data/themes';
 import {useLightingMode,getLightingPreset} from './lightingMode';
 
 /* =====================================================================
@@ -43,6 +44,8 @@ function RealEnvironment({envIntensity}:{envIntensity:number}){
   gl.toneMapping=T.NoToneMapping;
   new HDRLoader().load(HDRI,hdr=>{
    if(disposed){hdr.dispose();return;}
+   // Hắc Mộc is lit by 2700K lamps only; the neutral room would reflect blue in its dark joinery.
+   if(PALETTE?.column==='noir'){const a=hdr.image.data as Uint16Array|Float32Array,half=a instanceof Uint16Array;for(let i=0;i<a.length;i+=4){const [r,g,b]=[0,1,2].map(k=>half?T.DataUtils.fromHalfFloat(a[i+k]):a[i+k]),l=r*.3+g*.59+b*.11;[l*1.1,l*.93,l*.7].forEach((v,k)=>{a[i+k]=half?T.DataUtils.toHalfFloat(Math.min(v,65000)):v;});}}
    const pmrem=new T.PMREMGenerator(gl);
    rt=pmrem.fromEquirectangular(hdr);
    hdr.dispose();pmrem.dispose();

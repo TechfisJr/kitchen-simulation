@@ -1,5 +1,6 @@
 import * as T from 'three';
 import manifest from '../data/photoManifest.json';
+import {PALETTE} from '../data/themes';
 
 /* =====================================================================
  * Finishes cut from the theme reference photos (scripts/extract-photo-assets.py):
@@ -39,7 +40,10 @@ export const carpet=(repeat?:[number,number],id:PhotoId=CARPET)=>cached('carpet'
  roughness:.95,sheen:.6,sheenColor:new T.Color('#3a4266'),sheenRoughness:.8,polygonOffset:true,polygonOffsetFactor:-8}));
 
 /** Polished Portoro marble (black with gold and white veins). */
-export const portoro=()=>cached('portoro',()=>new T.MeshPhysicalMaterial({map:photoMap('portoro'),color:new T.Color(1.7,1.7,1.7),roughness:.14,clearcoat:1,clearcoatRoughness:.03}));
+export const portoro=()=>cached('portoro',()=>PALETTE?.column==='noir'
+ // Hắc Mộc: whole walls of it, so warmer veins and a softer polish (a mirror finish turns them grey).
+ ?new T.MeshPhysicalMaterial({map:photoMap('portoro'),color:new T.Color(2.9,2.3,1.55),roughness:.3,clearcoat:.35,clearcoatRoughness:.12})
+ :new T.MeshPhysicalMaterial({map:photoMap('portoro'),color:new T.Color(1.7,1.7,1.7),roughness:.14,clearcoat:1,clearcoatRoughness:.03}));
 
 /** Woven grasscloth, retinted to `color` on average so each wall keeps its palette tone. */
 export const grasscloth=(color:string)=>cached('grass'+color,()=>{

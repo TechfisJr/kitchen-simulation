@@ -19,14 +19,18 @@ import {usePrefs,useLook,useZoom,releasePointer} from '../ui/prefs';
 import {resolveObject} from '../content/store';
 import {selectObject} from '../content/selection';
 import {plan,expand} from '../data/layout';
+import {FLOOR} from '../data/building';
+import {FloorShell} from './FloorShell';
+import {climb,openNearPort,tickTravel,checkPorts,useTravel} from '../travel/travel';
+import {TravellerHeight} from './TravellerHeight';
 import {THEME,PALETTE} from '../data/themes';
 import {ThemeDecor} from './ThemeDecor';
 import {RealismFX,useRealism} from './RealismFX';
 import {useLightingMode,getLightingPreset} from './lightingMode';
 import {WindowView} from './WindowView';
 /** Realistic themes: warm fills over the dining room, lounge, sofa and bar (drawing metres). */
-const DINING_FILLS=[expand(17.5,7),expand(16.5,3.5),expand(12.5,15),expand(7.5,14.5),expand(8,10)];
-const KITCHEN_LIGHTS=[expand(6.4,1.7),expand(9.3,1.8),expand(9.1,4.4),expand(12.9,2.4)];
+const DINING_FILLS=FLOOR.fills.map(p=>expand(...p));
+const KITCHEN_LIGHTS=FLOOR.serviceLights.map(p=>expand(...p));
 import {cameraClear} from '../game/navigation';
 import {Equipment} from './Equipment';
 import {AdaptiveResolution} from './AdaptiveResolution';
@@ -108,6 +112,8 @@ function CameraRig(){
  topZoomRef.current=topZoom;
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{if((shiftApi.shiftActive()||useLayoutEditor.getState().active)&&!['1','2','3','4','escape','f','tab'].includes(e.key.toLowerCase()))return;if(['INPUT','TEXTAREA','SELECT'].includes((e.target as HTMLElement)?.tagName))return;if(useContent.getState().mode==='studio')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','tab',' '].includes(k))e.preventDefault();keys.current.add(k);if(e.repeat)return;const g=useGame.getState();if(k==='tab')g.switchChef();if(k==='g'){const items=held(g.activeChef);if(items.length)request({action:g.selected&&g.selected!==items[0]?'place':'release',actor:g.activeChef,target:g.selected&&g.selected!==items[0]?g.selected:items[0],secondary:items[0]});else if(g.selected)request({action:'grab',actor:g.activeChef,target:g.selected});}if(k==='e'){const aimed=mode==='first'?useContent.getState().hovered:null,target=aimed||g.selected;
+   // At a lift or stair, E opens its floor panel (unless a door or fridge is aimed at).
+   if(!(target&&resolveObject(target)?.definition.capabilities.includes('openable'))&&openNearPort())return;
    if(target){const o=resolveObject(target);
     // Openable things (doors, fridges) toggle directly; anything else opens its action panel and frees the cursor.
     if(o?.definition.capabilities.includes('openable'))request({action:body(target)?.states.open?'close':'open',actor:g.activeChef,target});
@@ -170,13 +176,16 @@ function CameraRig(){
   const strafe=fps?input.current.side:immersive?0:smoothTurn;
   const dir=new T.Vector3();if(immersive)dir.set(Math.sin(view.current.yaw),0,Math.cos(view.current.yaw));else if(mode==='top')dir.set(0,0,-1);else{camera.getWorldDirection(dir);dir.y=0;dir.normalize();}
   // During a shift the simulation owns every character; the layout editor owns the arrow keys.
-  if(shiftApi.shiftActive()||useLayoutEditor.getState().active){keys.current.clear();input.current.forward=input.current.turn=0;}
+  tickTravel(delta);
+  if(g.locked){keys.current.clear();input.current.forward=input.current.turn=input.current.side=0;
+   const c=useGame.getState().chefs.find(c=>c.id===g.activeChef)!,d=T.MathUtils.euclideanModulo(c.yaw-view.current.yaw+Math.PI,Math.PI*2)-Math.PI;if(immersive)view.current.yaw+=d*(1-Math.exp(-5*dt));}
+  else if(shiftApi.shiftActive()||useLayoutEditor.getState().active){keys.current.clear();input.current.forward=input.current.turn=0;}
   else if(useContent.getState().mode==='studio'){keys.current.clear();if(isLabRunning())g.tick(dt);}
   else if(!editing&&(smoothForward||strafe||(immersive&&view.current.drag))){
    g.moveDirect(smoothForward*dir.z+strafe*dir.x,smoothForward*dir.x-strafe*dir.z,dt,k.has('shift'),immersive?view.current.yaw:undefined);
   }else g.tick(dt);
-  const chef=useGame.getState().chefs.find(c=>c.id===g.activeChef)!;const[x,z]=chef.position;
-  if(mode==='first'){const eye=chef.seatedAt?1.19:1.62;camera.position.set(x,eye,z);camera.lookAt(x+Math.sin(view.current.yaw),eye-Math.tan(view.current.pitch),z+Math.cos(view.current.yaw));}
+  const chef=useGame.getState().chefs.find(c=>c.id===g.activeChef)!;const[x,z]=chef.position,rise=climb.id===chef.id?climb.y:0;
+  if(mode==='first'){const eye=(chef.seatedAt?1.19:1.62)+rise;camera.position.set(x,eye,z);camera.lookAt(x+Math.sin(view.current.yaw),eye-Math.tan(view.current.pitch),z+Math.cos(view.current.yaw));}
   if(mode==='third'){
    // Follow the chef's heading softly when walking a clicked path; keep the boom clear of tall fixtures.
    const behind=T.MathUtils.euclideanModulo(chef.yaw-view.current.yaw+Math.PI,Math.PI*2)-Math.PI;
@@ -184,14 +193,15 @@ function CameraRig(){
    // Over-the-shoulder boom: raised and offset to the right so the work surface ahead stays visible
    // even when a partition wall limits how far back the camera can go.
    const yaw=view.current.yaw,pitch=view.current.pitch,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-fz,rz=fx,shoulder=.32;
-   const boom=(d:number):[number,number,number]=>[x-fx*d+rx*shoulder*Math.min(1,d/1.2),1.75+Math.sin(pitch)*d,z-fz*d+rz*shoulder*Math.min(1,d/1.2)];
+   const boom=(d:number):[number,number,number]=>[x-fx*d+rx*shoulder*Math.min(1,d/1.2),1.75+rise+Math.sin(pitch)*d,z-fz*d+rz*shoulder*Math.min(1,d/1.2)];
    let distance=.35;
-   for(let d=.35;d<=3.4;d+=.06){const [cx,h,cz]=boom(d);if(!cameraClear(cx,cz,Math.min(h,2.9)))break;distance=d;}
+   // Taking a lift or stair, the boom ignores the shaft itself (it would push the camera into the head) and only stays inside the floor.
+   const ride=g.locked;for(let d=.35;d<=3.4;d+=.06){const [cx,h,cz]=boom(d);if(ride?!nav.insidePlan(cx,cz)||(rise===0&&!cameraClear(cx,cz,Math.min(h,2.9))&&d>1.6):!cameraClear(cx,cz,Math.min(h,2.9)))break;distance=d;}
    const r=rig.current;
    // Pull in fast when something intrudes, ease back out slowly.
    r.distance=!r.ready?distance:distance<r.distance?T.MathUtils.damp(r.distance,distance,18,dt):T.MathUtils.damp(r.distance,distance,3,dt);
-   const goal=new T.Vector3(...boom(r.distance));goal.y=Math.min(goal.y,2.95);
-   const ahead=T.MathUtils.clamp(1.6-r.distance*.35,.5,1.3),look=new T.Vector3(x+fx*ahead,1.05,z+fz*ahead);
+   const goal=new T.Vector3(...boom(r.distance));goal.y=Math.min(goal.y,2.95+rise);
+   const ahead=T.MathUtils.clamp(1.6-r.distance*.35,.5,1.3),look=new T.Vector3(x+fx*ahead,1.05+rise,z+fz*ahead);
    if(!r.ready){camera.position.copy(goal);r.look.copy(look);r.ready=true;}
    else{camera.position.lerp(goal,1-Math.exp(-14*dt));r.look.lerp(look,1-Math.exp(-16*dt));}
    camera.lookAt(r.look);
@@ -200,5 +210,5 @@ function CameraRig(){
  },-1);
  return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
 }
-function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={theme:THEME.id,game:useGame,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
-export const Scene=memo(function Scene(){return <><Lighting/><ThemeDecor/><ObjectSelection><Architecture/><GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><Chefs/><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/><WindowView/><RealismFX/><AdaptiveResolution/><GlassLod/></>;});
+function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={floor:FLOOR.id,theme:THEME.id,plan,game:useGame,travel:useTravel,checkPorts,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
+export const Scene=memo(function Scene(){return <><Lighting/>{!FLOOR.decor&&<ThemeDecor/>}<ObjectSelection>{FLOOR.decor?<FloorShell decor={FLOOR.decor}/>:<Architecture/>}<GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><TravellerHeight><Chefs/></TravellerHeight><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/><WindowView/><RealismFX/><AdaptiveResolution/><GlassLod/></>;});

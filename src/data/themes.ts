@@ -1,4 +1,5 @@
 import {VERSION} from './versions';
+import {FLOOR,IS_RESTAURANT,themeKey} from './building';
 
 /* =====================================================================
  * Display themes.
@@ -7,26 +8,32 @@ import {VERSION} from './versions';
  *  - 'zen'       : Bản thực tế · Dark Oriental Zen (Theme 01, evening / executive night).
  *  - 'luxe'      : Bản thực tế · Lumière (free design): black-and-gold onyx, Calacatta marble, herringbone oak,
  *                  emerald velvet, cognac leather and champagne bronze under warm evening light.
+ *  - 'noir'      : Hắc Mộc — floor 1 (lobby): near-black oak, black stone with gold veins, amber leather.
+ * Each floor lists the themes it offers (data/floors/*) and remembers its own choice.
  * The two realistic themes share one corrected floor (see realistic.ts) and differ only
  * in finishes and lighting. The plan is patched at load, so switching reloads the page
  * (navigation grids and the registry are built once at start-up).
  * Realistic themes exist only for the drawing revision they were checked against.
  * ===================================================================== */
 
-export type ThemeId='original'|'indochine'|'zen'|'luxe';
+export type ThemeId='original'|'indochine'|'zen'|'luxe'|'noir';
 export interface Theme{id:ThemeId;short:string;label:string;realistic:boolean;description:string}
 
-export const THEMES:Theme[]=[
+const ALL_THEMES:Theme[]=[
  {id:'original',short:'Gốc',label:'SOLAVITA Gốc',realistic:false,description:'Bản hiện tại, giữ nguyên hoàn toàn'},
  {id:'indochine',short:'Indochine',label:'Bản thực tế · Warm Indochine Heritage',realistic:true,description:'Gỗ óc chó ấm, đá kem, hoa lá Đông Dương · ban ngày'},
  {id:'zen',short:'Dark Zen',label:'Bản thực tế · Dark Oriental Zen',realistic:true,description:'Gỗ than chì, thủy mặc, đá đen vân vàng · ca tối 2700K'},
+ {id:'noir',short:'Hắc Mộc',label:'Bản thực tế · Hắc Mộc',realistic:true,description:'Gỗ sồi gần đen, đá đen vân vàng, kệ đèn LED ấm, da hổ phách, thảm xanh navy · theo bộ ảnh mẫu tầng khác'},
  {id:'luxe',short:'Lumière',label:'Bản thực tế · Lumière',realistic:true,description:'Onyx đen vân vàng, đá Calacatta, sàn xương cá, nhung lục bảo, đồng champagne · tối 2700K'},
 ];
 
-export const THEME_KEY='solavita.theme';
+// Order = order of the buttons; the first theme of a floor is its default.
+export const THEMES:Theme[]=FLOOR.themes.map(id=>ALL_THEMES.find(t=>t.id===id)!);
+
+export const THEME_KEY=themeKey(FLOOR.id);
 /** Drawing revision the realistic floor corrections were checked against. */
 export const REALISTIC_VERSION='v11.14';
-export const REALISTIC_AVAILABLE=VERSION.id===REALISTIC_VERSION;
+export const REALISTIC_AVAILABLE=!IS_RESTAURANT||VERSION.id===REALISTIC_VERSION;
 
 const read=()=>{try{return localStorage.getItem(THEME_KEY);}catch{return null;}};
 const chosen=THEMES.find(t=>t.id===read());
@@ -58,7 +65,7 @@ export interface Palette{
  /** Rug field & border. */
  rug:[string,string];
  /** Decorative column treatment. */
- column:'chinoiserie'|'shoji'|'onyx';
+ column:'chinoiserie'|'shoji'|'onyx'|'noir';
  /** Large painting on the wall behind the bar. */
  painting:'teal-botanical'|'ink-pine'|'gold-pine';
  /** Ceiling over the round table & flower table. */
@@ -91,6 +98,17 @@ export const PALETTES:Record<Exclude<ThemeId,'original'>,Palette>={
   tint:{walnut:'#6e6860',leather:'#b5a68c',stone:'#8f877a',brass:'#c9a978'},
   light:{sky:'#ffe2b8',ground:'#2a2420',hemi:.55,ambient:.1,key:'#ffcf94',keyIntensity:1.15,fill:'#9fb0d0',fillIntensity:.18,exposure:.98,env:.35,
    background:'radial-gradient(120% 90% at 50% 38%,#2a2621 0%,#171512 52%,#0a0908 100%)'},
+ },
+ noir:{
+  wood:'#33291f',woodDark:'#17120f',floor:'#5a3f2d',floorLounge:'#4b3425',lobby:['#e0d5c1','#8a7a60'],
+  wall:'#cdbfa8',grasscloth:'#cdbfa8',ceiling:'#d8ccb8',cornice:'#2a211a',
+  stone:['#16130f','#9a7a4a'],wcStone:['#16130f','#9a7a4a'],wcBorder:['#0f0d0a','#736250'],
+  fabric:'#a8733c',fabricAlt:'#c9b48c',linen:'#cdbb9b',
+  accent:'#1f2c4a',brass:'#b08a52',lamp:'#ffcb8e',rug:['#a08656','#7d6438'],
+  column:'noir',painting:'ink-pine',ceilingFeature:'stepped-circle',mirror:'led-bars',
+  tint:{walnut:'#5d4a3c',leather:'#d99a58',stone:'#8f877a',brass:'#ffe2b4'},
+  light:{sky:'#ffe6c4',ground:'#2b211a',hemi:.6,ambient:.1,key:'#ffd7a6',keyIntensity:1.4,fill:'#a9b8d8',fillIntensity:.2,exposure:1.0,env:.4,
+   background:'radial-gradient(120% 90% at 50% 38%,#2b2620 0%,#16130f 52%,#090807 100%)'},
  },
  luxe:{
   wood:'#3b2a20',woodDark:'#1a1310',floor:'#9a7150',floorLounge:'#7a5638',lobby:['#efece6','#8f8a83'],

@@ -2,6 +2,7 @@ import {create} from 'zustand';
 import {entities,logEvent,canPerform} from './registry';
 import {findPath,isWalkable,segmentWalkable,stepWalkable,approachCandidates,setDoorBlocked,setFridgeOpen,type Point} from './navigation';
 import {expand3,plan,SPACE_MODE} from '../data/layout';
+import {FLOOR,IS_RESTAURANT} from '../data/building';
 type InteractionHooks={command:(kind:string)=>boolean;interrupt:()=>void;paused:(actor:string)=>boolean};
 let interactionHooks:InteractionHooks|null=null;
 export function setInteractionHooks(hooks:InteractionHooks){interactionHooks=hooks;}
@@ -10,7 +11,7 @@ export interface ChefState{seatedAt?:string;seatReturnPosition?:Point;id:string;
 type Pending={kind:'open'|'grab'|'place';target?:string}|null;
 interface GameState{
  chefs:ChefState[];activeChef:string;camera:CameraMode;selected:string|null;showPlan:boolean;showFlows:boolean;quality:'high'|'low';message:string;revision:number;
- focus:Point;focusVersion:number;viewScale:number;pending:Pending;faceTarget:string|null;
+ focus:Point;focusVersion:number;viewScale:number;pending:Pending;faceTarget:string|null;/** travelling between floors: the character is not under control */locked:boolean;
  tray:{position:[number,number,number];heldBy:string|null;surface?:string};
  select:(id:string|null)=>void;setCamera:(camera:CameraMode)=>void;switchChef:()=>void;setPlan:(v:boolean)=>void;setFlows:(v:boolean)=>void;setQuality:(q:'high'|'low')=>void;focusAt:(point:Point)=>void;overview:()=>void;
  moveTo:(destination:Point)=>boolean;approach:()=>void;moveDirect:(forward:number,strafe:number,dt:number,run?:boolean,facingYaw?:number)=>void;
@@ -18,7 +19,8 @@ interface GameState{
 }
 // Both chefs start mid FOH aisle, between prep island and hot line (aisle centre differs per space mode).
 const AISLE_Y=SPACE_MODE==='drawing'?4.46:5.1;
-const initialChefs:ChefState[]=[{id:'chef-01',name:'Linh',position:[9.07,AISLE_Y],yaw:0,color:'#cf6b40',path:[],carrying:null,gait:0,speed:0},{id:'chef-02',name:'Minh',position:[10.42,AISLE_Y],yaw:Math.PI,color:'#478488',path:[],carrying:null,gait:0,speed:0}];
+// Other floors place the same two characters from their FloorDef.
+const initialChefs:ChefState[]=FLOOR.starts.map((s,i)=>({id:i?'chef-02':'chef-01',name:s.name,position:IS_RESTAURANT?[s.position[0],AISLE_Y]:[...s.position],yaw:s.yaw,color:i?'#478488':'#cf6b40',path:[],carrying:null,gait:0,speed:0}));
 const OVERVIEW:Point=[plan.room.width/2,plan.room.depth/2];
 
 /* ---------- Locomotion ----------
@@ -113,20 +115,20 @@ export const useGame=create<GameState>((set,get)=>{
  };
  const near=(points:Point[])=>points.some(p=>Math.hypot(p[0]-active().position[0],p[1]-active().position[1])<.52&&segmentWalkable(active().position,p,others()));
  return {
-  chefs:initialChefs,activeChef:'chef-01',camera:'isometric',selected:null,showPlan:false,showFlows:false,quality:'high',message:'Khám phá toàn bộ tầng 3 · nhấp sàn để di chuyển.',revision:0,
-  focus:OVERVIEW,focusVersion:0,viewScale:22,pending:null,faceTarget:null,tray:{position:expand3([9.3,.03,4.4]),heldBy:null},
+  chefs:initialChefs,activeChef:'chef-01',camera:'isometric',selected:null,showPlan:false,showFlows:false,quality:'high',message:'Khám phá toàn bộ '+FLOOR.name.toLowerCase()+' · nhấp sàn để di chuyển.',revision:0,
+  focus:OVERVIEW,focusVersion:0,viewScale:22,pending:null,faceTarget:null,locked:false,tray:{position:expand3(FLOOR.tray),heldBy:null},
   select:id=>{set({selected:id,message:id?entities.get(id)?.source.name||id:'Chọn điểm trên sàn để di chuyển.'});logEvent(id?'object.selected':'object.deselected',get().activeChef,id||undefined);},
   setCamera:camera=>{set({camera});logEvent('camera.changed',get().activeChef,undefined,{camera});},
   setPlan:showPlan=>set({showPlan}),setFlows:showFlows=>set({showFlows}),setQuality:quality=>set({quality}),
   focusAt:focus=>set({focus,focusVersion:get().focusVersion+1,viewScale:10,camera:get().camera==='top'?'top':'isometric'}),
   overview:()=>set({focus:OVERVIEW,focusVersion:get().focusVersion+1,viewScale:22,camera:'isometric'}),
   cancel:()=>{yielding=null;stall.active=stall.colleague=0;interactionHooks?.interrupt();update({path:[],running:false,speed:0});set({pending:null,faceTarget:null,message:'Đã dừng thao tác.'});},
-  switchChef:()=>{get().cancel();const activeChef=get().activeChef==='chef-01'?'chef-02':'chef-01';set({activeChef,chefs:get().chefs.map(c=>({...c,path:[]})),message:`Đang điều khiển ${get().chefs.find(c=>c.id===activeChef)?.name}`});logEvent('character.switched',activeChef);},
-  moveTo:destination=>{if(active().seatedAt){set({message:'Chọn ghế và Đứng dậy trước khi di chuyển.'});return false;}interactionHooks?.interrupt();return route([destination]);},
-  approach:()=>{if(get().selected&&canPerform('approach',get().selected!))route(candidates(get().selected!),null,get().selected);},
+  switchChef:()=>{if(get().locked)return;get().cancel();const activeChef=get().activeChef==='chef-01'?'chef-02':'chef-01';set({activeChef,chefs:get().chefs.map(c=>({...c,path:[]})),message:`Đang điều khiển ${get().chefs.find(c=>c.id===activeChef)?.name}`});logEvent('character.switched',activeChef);},
+  moveTo:destination=>{if(get().locked)return false;if(active().seatedAt){set({message:'Chọn ghế và Đứng dậy trước khi di chuyển.'});return false;}interactionHooks?.interrupt();return route([destination]);},
+  approach:()=>{if(!get().locked&&get().selected&&canPerform('approach',get().selected!))route(candidates(get().selected!),null,get().selected);},
   moveDirect:(forward,strafe,dt,run=false,facingYaw)=>{
+   if(get().locked||active().seatedAt)return;
    yielding=null;
-   if(active().seatedAt)return;
    interactionHooks?.interrupt();const chef=active(),length=Math.max(1,Math.hypot(forward,strafe)),speed=run&&!chef.carrying?2.65:1.55;
    const dx=strafe/length*Math.min(dt,.05)*speed,dz=forward/length*Math.min(dt,.05)*speed;let[x,z]=chef.position;
    const clear=(nx:number,nz:number)=>segmentWalkable([x,z],[nx,nz],others());
@@ -135,6 +137,7 @@ export const useGame=create<GameState>((set,get)=>{
    const moved=Math.hypot(x-chef.position[0],z-chef.position[1]);update({position:[x,z],path:[],yaw:facingYaw??(moved>1e-4?chef.yaw+angleDelta(chef.yaw,Math.atan2(x-chef.position[0],z-chef.position[1]))*Math.min(1,dt*14):chef.yaw),gait:chef.gait+moved,running:run&&!chef.carrying,speed:moved/Math.max(1e-3,Math.min(dt,.05))});
   },
   tick:delta=>{
+   if(get().locked)return;
    const dt=Math.min(delta,.05);
    const colleague=get().chefs.find(c=>c.id!==get().activeChef)!;
    if(colleague.path.length&&!interactionHooks?.paused(colleague.id)){

@@ -9,6 +9,7 @@ import {ObjectPreview} from './ObjectPreview';
 import {logEvent} from '../game/registry';
 import {zoneAt} from '../data/layout';
 import {Icon} from './Icon';
+import {PortActions} from '../travel/TravelUI';
 import {focusObject} from './Shell';
 import type {ResolvedObject} from '../content/schema';
 
@@ -51,6 +52,7 @@ export function ObjectInspector(){
   </header>
   <div className="ins-body">
    {tab==='props'&&<>
+    <PortActions id={o.instance.id}/>
     <Section title="Thao tác" icon="play" open={!!open.actions} onToggle={()=>toggle('actions')}><InteractionMenu id={o.instance.id}/></Section>
     <Section title="Thông tin cơ bản" icon="tag" open={!!open.info} onToggle={()=>toggle('info')}>
      <dl className="info-rows">
