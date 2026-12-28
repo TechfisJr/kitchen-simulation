@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
+import {useProgress} from '@react-three/drei';
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {plan,expand} from '../data/layout';
@@ -312,11 +313,11 @@ function PotRack(){
  *  glare, and brass or glass reflect daylight that is not there. Trúc captures its own lit hall instead: a cube
  *  camera at eye level in the middle of the dining room (rendered without any environment, so only lamps, the
  *  woven serpents, uplights and the city at the windows light it), prefiltered like any environment map.
- *  Captured again once the models have loaded and whenever the lighting or the cutaway changes. */
+ *  Captured once the assets have loaded, and again whenever the lighting or the cutaway changes. */
 let roomEnv:T.WebGLRenderTarget|null=null;
 function RoomReflections(){
  const {gl,scene}=useThree();
- const mode=useLightingMode(s=>s.mode),wallMode=useWallMode();
+ const mode=useLightingMode(s=>s.mode),wallMode=useWallMode(),loading=useProgress(s=>s.active);
  const env=useRef<T.Texture|null>(null);
  useEffect(()=>{
   let dead=false;
@@ -341,9 +342,12 @@ function RoomReflections(){
    const pm=new T.PMREMGenerator(gl),out=pm.fromCubemap(ct);pm.dispose();ct.dispose();faces.forEach(q=>q.dispose());
    const old=roomEnv;roomEnv=out;env.current=out.texture;scene.environment=out.texture;old?.dispose();
   };
-  const timers=[300,2500,7000].map(ms=>setTimeout(capture,ms));
-  return()=>{dead=true;timers.forEach(clearTimeout);};
- },[gl,scene,mode,wallMode]);
+  // One capture once everything has loaded (under the fading loader); the GPU readback stalls, and each swap of the
+  // environment shifts every reflection at once.
+  if(loading)return()=>{dead=true;};
+  const timer=setTimeout(capture,150);
+  return()=>{dead=true;clearTimeout(timer);};
+ },[gl,scene,mode,wallMode,loading]);
  useEffect(()=>()=>{if(scene.environment===env.current)scene.environment=null;env.current=null;roomEnv?.dispose();roomEnv=null;},[scene]);
  // The realism pass loads its interior HDRI asynchronously (and turns it): keep the room's own, unrotated.
  useFrame(()=>{if(!env.current)return;if(scene.environment!==env.current)scene.environment=env.current;if(scene.environmentRotation.y!==0)scene.environmentRotation.set(0,0,0);});
@@ -354,35 +358,41 @@ function RoomReflections(){
  *  sorts first), the room is rendered reflected in the floor plane, at half resolution, with the floor hidden and an
  *  oblique near plane on the floor so nothing below it shows. truc.marble's floor shader samples the image (mip-blurred
  *  a touch) through its clear coat. Only with the realism pass at high quality; otherwise the cube capture stands in.
- *  Cost: the mirror leaves out what it cannot show or what would cost most: small things (tableware sits behind the
- *  table tops seen from below the floor) and glass (each glass costs a whole transmission pass). With the eye still,
- *  it is redrawn every fourth frame only. */
-const FLOOR_Y=.004;
+ *  Cost: only the large, static room goes into the mirror (its own camera layer): walls, columns, ceiling, big
+ *  furniture and the lights. People, small things and glass stay out (each glass costs a whole transmission pass, and
+ *  none of it reads through the blurred clear coat). The reflected room is therefore static, so it is redrawn only when
+ *  the eye moves: a still eye costs nothing, and there is no periodic heavy frame to judder. */
+const FLOOR_Y=.004,MIRROR_LAYER=7,MIRROR_SCALE=.35,MIRROR_MIN_RADIUS=.35;
 function FloorMirror(){
  const gl=useThree(s=>s.gl),size=useThree(s=>s.size),get=useThree(s=>s.get);
  const rt=useMemo(()=>new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter}),[]);
- useEffect(()=>{const r=gl.getPixelRatio();rt.setSize(Math.max(2,Math.round(size.width*r*.5)),Math.max(2,Math.round(size.height*r*.5)));},[gl,size,rt]);
+ useEffect(()=>{const r=gl.getPixelRatio();rt.setSize(Math.max(2,Math.round(size.width*r*MIRROR_SCALE)),Math.max(2,Math.round(size.height*r*MIRROR_SCALE)));},[gl,size,rt]);
  const marker=useMemo(()=>{
   const fm=truc.floorMirror,vc=new T.PerspectiveCamera(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
   const n=new T.Vector3(0,1,0),p=new T.Vector3(),eye=new T.Vector3(),look=new T.Vector3(),target=new T.Vector3(),rot=new T.Matrix4();
   const bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
   const m=new T.Mesh(new T.PlaneGeometry(.001,.001),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false}));
   m.frustumCulled=false;m.renderOrder=-1e9;m.raycast=()=>{};
-  let busy=false,frame=0,listed=-1,drawn=-99;const skip:T.Object3D[]=[],hidden:T.Object3D[]=[],sphere=new T.Sphere(),last=new Float32Array(32);
-  const list=(scene:T.Object3D)=>{skip.length=0;scene.traverseVisible(o=>{const mesh=o as T.Mesh;if(!mesh.isMesh||(o as T.InstancedMesh).isInstancedMesh||o===m)return;
+  let busy=false,frame=0,tagged=-999;const sphere=new T.Sphere(),last=new Float32Array(32);
+  // Large static meshes and every light join the mirror layer. Re-run now and then for models that load late.
+  const tag=(scene:T.Object3D)=>{scene.traverse(o=>{
+   if((o as T.Light).isLight){o.layers.enable(MIRROR_LAYER);return;}
+   const mesh=o as T.Mesh;if(!mesh.isMesh||o===m||(o as T.SkinnedMesh).isSkinnedMesh||mesh.layers.isEnabled(MIRROR_LAYER))return;
    const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
-   if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(o.matrixWorld);
-   if(sphere.radius<.2||mats.some(q=>((q as T.MeshPhysicalMaterial).transmission??0)>0))skip.push(o);});};
+   if(mats.some(q=>((q as T.MeshPhysicalMaterial).transmission??0)>0))return;
+   if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+   sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(o.matrixWorld);
+   if((o as T.InstancedMesh).isInstancedMesh||sphere.radius>=MIRROR_MIN_RADIUS)mesh.layers.enable(MIRROR_LAYER);});};
   m.onBeforeRender=(renderer,scene,camera)=>{
    // Only for the eye: not inside its own render, the cube capture or another mirror.
    if(busy||camera!==get().camera)return;
    eye.setFromMatrixPosition(camera.matrixWorld);
    if(!(camera as T.PerspectiveCamera).isPerspectiveCamera||eye.y<FLOOR_Y+.02){fm.on.value=0;return;}
    frame++;
-   let still=fm.on.value===1;const a=camera.matrixWorld.elements,b=camera.projectionMatrix.elements;
-   for(let i=0;i<16;i++){if(Math.abs(last[i]-a[i])>1e-5||Math.abs(last[16+i]-b[i])>1e-5)still=false;last[i]=a[i];last[16+i]=b[i];}
-   if(still&&frame-drawn<4)return;
-   drawn=frame;if(frame-listed>90){listed=frame;list(scene);}
+   if(frame-tagged>120){tagged=frame;tag(scene);}
+   let still=fm.on.value===1&&frame>30;const a=camera.matrixWorld.elements,b=camera.projectionMatrix.elements;
+   for(let i=0;i<16;i++){if(Math.abs(last[i]-a[i])>1e-6||Math.abs(last[16+i]-b[i])>1e-6)still=false;last[i]=a[i];last[16+i]=b[i];}
+   if(still)return;
    busy=true;
    // The eye reflected in the floor (three's Reflector, with world-space texture coordinates).
    p.set(eye.x,FLOOR_Y,eye.z);rot.extractRotation(camera.matrixWorld);
@@ -390,7 +400,7 @@ function FloorMirror(){
    target.subVectors(p,look).reflect(n).negate().add(p);
    vc.position.subVectors(p,eye).reflect(n).negate().add(p);
    vc.up.set(0,1,0).applyMatrix4(rot).reflect(n);vc.lookAt(target);
-   vc.far=(camera as T.PerspectiveCamera).far;vc.layers.mask=camera.layers.mask;vc.updateMatrixWorld();
+   vc.far=(camera as T.PerspectiveCamera).far;vc.layers.set(MIRROR_LAYER);vc.updateMatrixWorld();
    vc.projectionMatrix.copy(camera.projectionMatrix);
    fm.matrix.value.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
    // Oblique near plane on the floor (Lengyel).
@@ -402,13 +412,14 @@ function FloorMirror(){
    e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1-.003;e[14]=clip.w;
    const prev=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
    for(const mat of fm.materials)mat.visible=false;
-   hidden.length=0;for(const o of skip)if(o.visible){o.visible=false;hidden.push(o);}
    fm.on.value=0;renderer.shadowMap.autoUpdate=false;
    renderer.setRenderTarget(rt);renderer.state.buffers.depth.setMask(true);renderer.clear();
+   // World matrices were just updated by the frame that is drawing this marker.
+   const auto=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
    renderer.render(scene,vc);
+   scene.matrixWorldAutoUpdate=auto;
    renderer.setRenderTarget(prev);renderer.shadowMap.autoUpdate=shadows;
    for(const mat of fm.materials)mat.visible=true;
-   for(const o of hidden)o.visible=true;
    fm.map.value=rt.texture;fm.on.value=1;busy=false;
   };
   return m;

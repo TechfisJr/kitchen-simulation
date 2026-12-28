@@ -16,11 +16,17 @@
       .ride-card small{margin-top:6px;font-size:14px;color:#b9c2ba}
       .ride-bar{display:block;width:220px;height:4px;margin-top:24px;border-radius:4px;background:#ffffff1f;overflow:hidden}
       .ride-bar i{display:block;height:100%;border-radius:4px;background:#ffb557;transition:width .4s}
+      /* First paint, before React mounts: same look as the in-app loader, which removes it. */
+      #boot-splash{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 38%,#1c2d2a 0%,#0f1a19 45%,#070c0c 100%)}
+      #boot-splash div{display:flex;align-items:center;gap:14px;animation:boot-pulse 2.4s ease-in-out infinite}
+      #boot-splash span{font:800 30px Manrope,'DM Sans',system-ui,sans-serif;letter-spacing:.42em;margin-right:-.42em;color:#f6ecd8}
+      @keyframes boot-pulse{0%,100%{opacity:.55}50%{opacity:1}}
       @keyframes ride-blink{50%{opacity:.25}}
       @media(prefers-reduced-motion:reduce){.ride-card>i{animation:none}}
     </style>
   </head>
   <body>
+    <div id="boot-splash" aria-hidden="true"><div><svg width="40" height="40" viewBox="0 0 34 34"><path d="M5 25C5 13 13 6 29 5c0 13-7 21-19 21-2 0-3.5-.3-5-1Z" fill="#e0a64a"/><path d="M5 25c6-7 12-11 20-16" stroke="#173029" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M3 29c2-2 4-3.5 6-4.5" stroke="#e0a64a" stroke-width="2" stroke-linecap="round"/></svg><span>SOLAVITA</span></div></div>
     <div id="root"></div>
     <script>
       // Arriving from another floor: keep the ride screen up until the app takes over.

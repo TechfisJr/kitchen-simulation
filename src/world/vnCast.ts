@@ -64,13 +64,14 @@ export function rigCast(near:GLTF,far:GLTF|null):Rigged{
  const rig=clone(near.scene),mixer=new T.AnimationMixer(rig);softHair(rig);
  const farMeshes:T.Mesh[]=[];far?.scene.traverse(o=>{if(o instanceof T.Mesh)farMeshes.push(o);});
  const meshes:Rigged['meshes']=[];
- rig.traverse(o=>{if(o instanceof T.SkinnedMesh){o.castShadow=!o.userData.fringe;o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};
+ // No cast shadows: the shadow map is refreshed only when the chefs move, so walking guests left frozen shadows that jumped.
+ rig.traverse(o=>{if(o instanceof T.SkinnedMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};
   meshes.push({mesh:o,near:o.geometry,far:farMeshes.find(m=>m.name===o.name)?.geometry||o.geometry});}});
  const actions:Record<string,T.AnimationAction>={};
  for(const clip of near.animations)actions[clip.name]=mixer.clipAction(clip);
  return {rig,mixer,actions,meshes,walkSpeed:clipSpeed(near.animations,'walk',1.1)};
 }
-export function setFar(r:Rigged,far:boolean){for(const m of r.meshes){m.mesh.geometry=far?m.far:m.near;m.mesh.castShadow=!far&&!m.mesh.userData.fringe;}}
+export function setFar(r:Rigged,far:boolean){for(const m of r.meshes)m.mesh.geometry=far?m.far:m.near;}
 /** Stop only: React StrictMode runs the cleanup once on a live rig, so bindings must stay usable. */
 export function disposeRig(r:Rigged){r.mixer.stopAllAction();}
 /** Film capture sets window.__filmTime (s) per frame so motion follows the film clock, not the render speed. */

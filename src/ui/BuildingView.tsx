@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {create} from 'zustand';
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
-import {Edges,Html,Line,OrbitControls} from '@react-three/drei';
+import {Edges,Html,Line,OrbitControls,useProgress} from '@react-three/drei';
 import {EffectComposer,N8AO,SMAA,ToneMapping} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
 import type {OrbitControls as Orbit} from 'three-stdlib';
@@ -15,6 +15,7 @@ import {CUT,SLAB,WALL,areaOf,planOf,shaftsOf,shapeOf,storeyModel,type Finish,typ
 import * as photo from '../world/photo';
 import {Icon} from './Icon';
 import {useView} from './mode';
+import {LoadingScreen} from './LoadingScreen';
 import './building.css';
 
 /* =====================================================================
@@ -187,12 +188,13 @@ function Panel(){
 
 export default function BuildingView(){
  const [ready,setReady]=useState(false);
+ const progress=useProgress(s=>s.progress);
  return <div className="building-view">
   <Canvas frameloop="demand" shadows="soft" dpr={[1,1.5]} camera={{position:[45,30,45],fov:32,near:.5,far:260}} gl={{antialias:false,alpha:true,powerPreference:'high-performance'}} onCreated={()=>setReady(true)} onPointerMissed={()=>set({picked:null})}>
    <Daylight/><GroundPlane/>{FLOORS.map((f,i)=><Storey key={f.id} floor={f} index={i}/>)}<Shafts/><Rig/>
    <EffectComposer multisampling={0}><N8AO halfRes quality="medium" aoRadius={.8} distanceFalloff={.6} intensity={2.2}/><ToneMapping mode={ToneMappingMode.ACES_FILMIC}/><SMAA/></EffectComposer>
   </Canvas>
-  {!ready&&<div className="loading"><div className="loading-mark">S</div><span>Đang dựng tòa nhà…</span></div>}
+  <LoadingScreen active={!ready} progress={progress} eyebrow="TOÀN TÒA NHÀ" label="Đang dựng tòa nhà"/>
   <Panel/>
  </div>;
 }

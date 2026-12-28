@@ -14,3 +14,7 @@ __pycache__/
 
 # Rendered videos (too large for GitHub; kept locally)
 reports/*.mp4
+
+# Local secrets (password gate)
+.env.local
+.env.*.local
