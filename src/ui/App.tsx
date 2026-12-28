@@ -21,8 +21,8 @@ import { useGame } from '../game/store';
 import {PALETTE} from '../data/themes';
 import {useLightingMode,getLightingPreset} from '../world/lightingMode';
 import {RealismToggle} from './RealismToggle';
-import {FLOOR} from '../data/building';
 import {TravelUI} from '../travel/TravelUI';
+import {LoadingScreen} from './LoadingScreen';
 import {arrive} from '../travel/travel';
 
 const BuildingView=lazy(()=>import('./BuildingView'));
@@ -55,7 +55,7 @@ export function App(){
   const quality=useGame(s=>s.quality);
   const lightingMode=useLightingMode(s=>s.mode);
   const bg=getLightingPreset(lightingMode).background||(PALETTE?PALETTE.light.background:undefined);
-  const {active:loading}=useProgress();
+  const {active:loading,progress}=useProgress();
   const view=useView(s=>s.view),editing=useLayoutEditor(s=>s.active),shiftOn=useShift(s=>s.active),placing=useShift(s=>s.placing);
   // The floor scene pauses behind the building view, and is not built at all until a floor is opened.
   const building=view==='building',opened=useRef(!building);if(!building)opened.current=true;
@@ -67,7 +67,7 @@ export function App(){
         </Canvas>
       </CanvasErrorBoundary></div>}
       {building&&<CanvasErrorBoundary><Suspense fallback={null}><BuildingView/></Suspense></CanvasErrorBoundary>}
-      {loading&&!building&&<div className="loading"><div className="loading-mark">S</div><span>Đang mở {FLOOR.name} · {FLOOR.purpose}…</span></div>}
+      <LoadingScreen active={loading&&!building} progress={progress}/>
       <div className="vignette" />
       {!building&&<RealismToggle/>}
       <header className="top-bar"><TopBar/></header>

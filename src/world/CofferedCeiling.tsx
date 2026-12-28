@@ -51,8 +51,11 @@ export function CofferedCeiling(){
 
   const beamTop=M.H-.005;
   const beamBot=2.985;
-  const beamH=beamTop-beamBot;
-  const beamMid=(beamTop+beamBot)/2;
+
+  // Plaster core starts inside the walnut soffit so their undersides never share a plane.
+  const coreBot=beamBot+.03;
+  const coreH=beamTop-coreBot;
+  const coreMid=(beamTop+coreBot)/2;
 
   const addBeam=(ax:number,az:number,bx:number,bz:number,bw:number,withPearls=false)=>{
    const len=Math.hypot(bx-ax,bz-az);
@@ -60,23 +63,26 @@ export function CofferedCeiling(){
    const cx=(ax+bx)/2,cz=(az+bz)/2;
    const ang=-Math.atan2(bz-az,bx-ax);
    const nx=-Math.sin(ang),nz=Math.cos(ang); // Perpendicular local +Z unit vector in world XZ
+   // Crossing beams overlap at junctions; lift north-south trims 2 mm so no face is coplanar with the east-west ones.
+   const dy=Math.abs(bz-az)>Math.abs(bx-ax)?.002:0;
+   const bot=beamBot+dy;
 
    // Recessed cream plaster beam core
-   pushBox(plasterList,cx,beamMid,cz,len,beamH,bw,ang);
+   pushBox(plasterList,cx,coreMid,cz,len,coreH,bw,ang);
    // Stepped dark walnut bottom soffit border & side bed mouldings
-   pushBox(woodList,cx,beamBot+.024,cz,len+.02,.048,bw+.05,ang);
-   pushBox(woodList,cx,beamBot+.068,cz,len+.01,.028,bw+.09,ang);
+   pushBox(woodList,cx,bot+.024,cz,len+.02,.048,bw+.05,ang);
+   pushBox(woodList,cx,bot+.068,cz,len+.01,.028,bw+.09,ang);
    // Crisp brass inlay bead running along both sides of beam soffit
-   pushBox(brassList,cx,beamBot+.048,cz,len+.01,.010,bw+.062,ang);
+   pushBox(brassList,cx,bot+.048,cz,len+.01,.010,bw+.062,ang);
    // Dual warm 2700K indirect ceiling cove LED strips tucked along BOTH sides of the upper beam recess!
    const ledOff=bw/2+.055;
    for(const s of [-1,1]){
-    pushBox(ledList,cx+nx*s*ledOff,M.COVE_LED_Y-.012,cz+nz*s*ledOff,len-.08,.014,.024,ang);
+    pushBox(ledList,cx+nx*s*ledOff,M.COVE_LED_Y-.012+dy,cz+nz*s*ledOff,len-.08,.014,.024,ang);
    }
    if(withPearls&&p!.column==='chinoiserie'){
     const beadOff=bw/2+.052;
     for(const s of [-1,1]){
-     pushPearlLine(woodList,ax+nx*s*beadOff,az+nz*s*beadOff,bx+nx*s*beadOff,bz+nz*s*beadOff,beamBot+.092,.06);
+     pushPearlLine(woodList,ax+nx*s*beadOff,az+nz*s*beadOff,bx+nx*s*beadOff,bz+nz*s*beadOff,bot+.092,.06);
     }
    }
   };

@@ -1,4 +1,4 @@
-import {lazy,Suspense,useState,type FormEvent} from 'react';
+import {lazy,Suspense,useEffect,useState,type FormEvent} from 'react';
 import {passwordHash} from './hash';
 import './gate.css';
 
@@ -16,6 +16,8 @@ const remembered=()=>{try{return localStorage.getItem(KEY)===EXPECTED;}catch{ret
 export function Gate(){
  const [open,setOpen]=useState(()=>EXPECTED===null||remembered());
  const [value,setValue]=useState(''),[wrong,setWrong]=useState(false);
+ // The boot splash (index.html) stays for the app's own loader to take over, but must not cover the password field.
+ useEffect(()=>{if(!open)document.getElementById('boot-splash')?.remove();},[open]);
  if(open)return <Suspense fallback={null}><App/></Suspense>;
  const submit=(e:FormEvent)=>{
   e.preventDefault();
