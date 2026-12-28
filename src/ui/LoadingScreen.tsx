@@ -10,9 +10,10 @@ const STAGES:[number,string][]=[[0,'Đang dựng kết cấu & tường bao'],[2
 /** Full-screen loader: the floor's own plan draws itself in gold as the assets stream in. Once the scene has opened,
  *  later loads (another camera, people, a theme's extras) only show a small chip and never cover the scene again. */
 export function LoadingScreen({active,progress,eyebrow,label}:{active:boolean;progress:number;eyebrow?:string;label?:string}){
- // Mounted from the first paint so the boot splash hands over without a gap; it leaves on its own if nothing loads.
- const [mounted,setMounted]=useState(true);
- const [opened,setOpened]=useState(false);
+ // Active from the first paint, so the boot splash hands over without a gap. Coming back from the building view to a
+ // floor that is already open, there is nothing to cover.
+ const [mounted,setMounted]=useState(active);
+ const [opened,setOpened]=useState(!active);
  const [shown,setShown]=useState(0);
  const target=useRef(0),wasActive=useRef(active);
  if(active&&!wasActive.current){target.current=0;setShown(0);}

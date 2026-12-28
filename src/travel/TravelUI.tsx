@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {useProgress} from '@react-three/drei';
+import {useWarmup} from '../world/shaderWarmup';
 import {Icon} from '../ui/Icon';
 import {useGame} from '../game/store';
 import {FLOOR,FLOORS,elevationOf,floorLabel} from '../data/building';
@@ -46,8 +47,8 @@ function RideScreen(){
  // The floor is ready once loading has been quiet for a moment.
  useEffect(()=>{
   if(phase!=='arriving')return;const began=Date.now();
-  const t=window.setInterval(()=>{const loading=useProgress.getState().active;quiet.current=loading||!document.querySelector('.viewport canvas')?0:quiet.current+1;
-   if((quiet.current>=8&&Date.now()-began>1500)||Date.now()-began>60000){window.clearInterval(t);revealArrival();}},200);
+  const t=window.setInterval(()=>{const loading=useProgress.getState().active||useWarmup.getState().first;quiet.current=loading||!document.querySelector('.viewport canvas')?0:quiet.current+1;
+   if((quiet.current>=8&&Date.now()-began>1500)||Date.now()-began>90000){window.clearInterval(t);revealArrival();}},200);
   return()=>window.clearInterval(t);
  },[phase]);
  if(gone&&!shown||!ride&&!shown&&gone)return null;

@@ -625,7 +625,7 @@ function flightStair(b:Builder,w:number,d:number,h:number,L:number){
 /** Mean colour of a loaded texture (linear), or white without one. */
 function averageColor(map:T.Texture|null){
  const img=map?.image as CanvasImageSource&{width:number;height:number}|undefined;if(!img?.width)return new T.Color(1,1,1);
- const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d')!;x.drawImage(img,0,0,16,16);
+ const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(img,0,0,16,16);
  const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
  const n=d.length/4;return new T.Color().setRGB(r/n/255,g/n/255,b/n/255,T.SRGBColorSpace);
 }

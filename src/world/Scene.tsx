@@ -1,3 +1,4 @@
+import './shaderGuard';
 import {SimulationClock,RuntimeTray,EquipmentEffects,AnchorOverlay} from './InteractionWorld';
 import {cancelActor,request,held,body,isLabRunning} from '../interaction/engine';
 import {ObjectSelection} from './ObjectSelection';

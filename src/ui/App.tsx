@@ -15,6 +15,7 @@ import { useProgress } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Component, Suspense, lazy, useRef, type ReactNode } from 'react';
 import { Scene } from '../world/Scene';
+import {ShaderWarmup,useWarmup} from '../world/shaderWarmup';
 import { registerPlanItems } from '../game/registry';
 import { plan } from '../data/layout';
 import { useGame } from '../game/store';
@@ -55,7 +56,9 @@ export function App(){
   const quality=useGame(s=>s.quality);
   const lightingMode=useLightingMode(s=>s.mode);
   const bg=getLightingPreset(lightingMode).background||(PALETTE?PALETTE.light.background:undefined);
-  const {active:loading,progress}=useProgress();
+  // Models fill the first half of the loader, shaders the rest. A later change of light compiles again: small chip.
+  const {active:fetching,progress:fetched}=useProgress(),warm=useWarmup();
+  const loading=fetching||warm.first||!warm.ready,progress=!warm.first&&warm.ready?fetched:fetching||!warm.total?Math.min(100,fetched)*.5:50+49*warm.done/warm.total;
   const view=useView(s=>s.view),editing=useLayoutEditor(s=>s.active),shiftOn=useShift(s=>s.active),placing=useShift(s=>s.placing);
   // The floor scene pauses behind the building view, and is not built at all until a floor is opened.
   const building=view==='building',opened=useRef(!building);if(!building)opened.current=true;
@@ -63,11 +66,12 @@ export function App(){
     <div className="viewport" style={bg?{background:bg}:undefined}>
       {opened.current&&<div style={{position:'absolute',inset:0,visibility:building?'hidden':undefined}}><CanvasErrorBoundary>
         <Canvas frameloop={building?'never':'always'} onCreated={({gl})=>{gl.domElement.setAttribute('role','application');gl.domElement.setAttribute('aria-label','Không gian 3D SOLAVITA');gl.domElement.tabIndex=0;}} shadows={quality==='high'?'soft':false} dpr={quality==='high'?[1,1.5]:.9} camera={{position:[29.7,25,33.3],fov:42,near:.05,far:150}} gl={{antialias:true,alpha:true,powerPreference:'high-performance'}}>
+          <ShaderWarmup/>
           <Suspense fallback={null}><Scene /></Suspense>
         </Canvas>
       </CanvasErrorBoundary></div>}
       {building&&<CanvasErrorBoundary><Suspense fallback={null}><BuildingView/></Suspense></CanvasErrorBoundary>}
-      <LoadingScreen active={loading&&!building} progress={progress}/>
+      {!building&&<LoadingScreen active={loading} progress={progress}/>}
       <div className="vignette" />
       {!building&&<RealismToggle/>}
       <header className="top-bar"><TopBar/></header>

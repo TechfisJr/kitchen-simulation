@@ -733,13 +733,15 @@ function City(){
    uGround:{value:DAY.ground.clone()},uHaze:{value:DAY.haze.clone()},uFog:{value:DAY.fog},uTime:{value:0},uNight:{value:0},
    uShadow:{value:shadowRT.depthTexture},uShadowM:{value:new T.Matrix4()},uTexel:{value:1/4096},
   };
-  const mat=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms});
+  // In the transparent list (its alpha is 1) so that it is drawn after the room, which hides most of it, and stays out
+  // of the transmission pass: glassware is not worth five million triangles a second time.
+  const mat=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms,transparent:true});
   const group=new T.Group();group.position.set(cx,ground,cz);group.updateMatrix();group.matrixAutoUpdate=false;group.name='CityScape';
   const box=new T.BoxGeometry(1,1,1).translate(0,.5,0);
   const cyl=new T.CylinderGeometry(1,1,1,14,1).rotateZ(Math.PI/2);
   const wheel=new T.CylinderGeometry(1,1,1,10,1).rotateZ(Math.PI/2),ico=new T.IcosahedronGeometry(1,1),icoN=new T.IcosahedronGeometry(1,3),trunk=new T.CylinderGeometry(.62,1,1,9,1).translate(0,.5,0);
   const meshes=[city.B.mesh(box,mat),city.TANK.mesh(cyl,mat),city.TREE.mesh(ico,mat),city.TREEN.mesh(icoN,mat),city.TRUNK.mesh(trunk,mat),city.CAR.mesh(box,mat),city.WHEEL.mesh(wheel,mat)];
-  for(const m of meshes)group.add(m);
+  for(const m of meshes){m.renderOrder=-10;group.add(m);} // before curtains and panes
   for(const g of [box,cyl,wheel,ico,icoN,trunk])g.dispose(); // each batch keeps its own copy
   // Ground: one big plane; streets, river and parks drawn by its shader.
   const pack=(list:{a:number,b:number,major:boolean,walk:number}[])=>{const a=list.slice(0,64).map(r=>new T.Vector4(r.a,r.b,r.walk,r.major?1:0));while(a.length<64)a.push(new T.Vector4(0,0,0,0));return a;};

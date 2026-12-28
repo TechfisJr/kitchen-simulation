@@ -1,6 +1,6 @@
+import {onWarm,useWarmup} from './shaderWarmup';
 import {useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
-import {useProgress} from '@react-three/drei';
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {plan,expand} from '../data/layout';
@@ -313,11 +313,11 @@ function PotRack(){
  *  glare, and brass or glass reflect daylight that is not there. Trúc captures its own lit hall instead: a cube
  *  camera at eye level in the middle of the dining room (rendered without any environment, so only lamps, the
  *  woven serpents, uplights and the city at the windows light it), prefiltered like any environment map.
- *  Captured once the assets have loaded, and again whenever the lighting or the cutaway changes. */
+ *  Captured once the models and shaders are in, and again whenever the lighting or the cutaway changes. */
 let roomEnv:T.WebGLRenderTarget|null=null;
 function RoomReflections(){
  const {gl,scene}=useThree();
- const mode=useLightingMode(s=>s.mode),wallMode=useWallMode(),loading=useProgress(s=>s.active);
+ const mode=useLightingMode(s=>s.mode),wallMode=useWallMode();
  const env=useRef<T.Texture|null>(null);
  useEffect(()=>{
   let dead=false;
@@ -326,14 +326,15 @@ function RoomReflections(){
    const [x,z]=expand(12.3,9.6);cam.position.set(x,1.45,z);scene.add(cam);
    // The post chain turns autoClear off; every face must start clean. The floor mirror is drawn for the eye, not
    // for this camera: the floor falls back to plain stone meanwhile.
-   const before=scene.environment,clear=gl.autoClear,mirror=truc.floorMirror.on.value;
-   scene.environment=null;gl.autoClear=true;truc.floorMirror.on.value=0;
-   cam.update(gl,scene);gl.autoClear=clear;scene.environment=before;truc.floorMirror.on.value=mirror;scene.remove(cam);
+   // The environment is dimmed to nothing, not removed: without one every shader would be compiled a second time.
+   const level=scene.environmentIntensity,clear=gl.autoClear,mirror=truc.floorMirror.on.value;
+   scene.environmentIntensity=0;gl.autoClear=true;truc.floorMirror.on.value=0;
+   cam.update(gl,scene);gl.autoClear=clear;scene.environmentIntensity=level;truc.floorMirror.on.value=mirror;scene.remove(cam);
    // A few texels hold point-light glints off the clear-coated marble (radiance 20-200): prefiltered they would
-   // smear into white blotches. Clamp every channel at 4 (half floats order like their bits when positive), and
-   // hand the faces back as a cube texture. PMREM mirrors x for a plain cube texture, so mirror each face and swap
-   // +X/-X first.
-   const N=256,CAP=0x4400,ONE=0x3c00,raw=new Uint16Array(N*N*4),faces:T.DataTexture[]=[];
+   // smear into white blotches, and the table lamps and light strips into smudges on the moon painting and the
+   // curtains. Clamp every channel at .35 (positive half floats order like their bits), and hand the faces back as a
+   // cube texture. PMREM mirrors x for a plain cube texture, so mirror each face and swap +X/-X first.
+   const N=256,CAP=0x359a,ONE=0x3c00,raw=new Uint16Array(N*N*4),faces:T.DataTexture[]=[];
    for(let f=0;f<6;f++){gl.readRenderTargetPixels(cube,0,0,N,N,raw,f);const d=new Uint16Array(N*N*4);
     for(let y=0;y<N;y++)for(let x0=0;x0<N;x0++){const s=(y*N+x0)*4,t=(y*N+N-1-x0)*4;d[t]=Math.min(raw[s],CAP);d[t+1]=Math.min(raw[s+1],CAP);d[t+2]=Math.min(raw[s+2],CAP);d[t+3]=ONE;}
     faces[f===0?1:f===1?0:f]=new T.DataTexture(d,N,N,T.RGBAFormat,T.HalfFloatType);}
@@ -342,12 +343,12 @@ function RoomReflections(){
    const pm=new T.PMREMGenerator(gl),out=pm.fromCubemap(ct);pm.dispose();ct.dispose();faces.forEach(q=>q.dispose());
    const old=roomEnv;roomEnv=out;env.current=out.texture;scene.environment=out.texture;old?.dispose();
   };
-  // One capture once everything has loaded (under the fading loader); the GPU readback stalls, and each swap of the
-  // environment shifts every reflection at once.
-  if(loading)return()=>{dead=true;};
-  const timer=setTimeout(capture,150);
-  return()=>{dead=true;clearTimeout(timer);};
- },[gl,scene,mode,wallMode,loading]);
+  // Once everything is in, before the hall is shown; or just after a change of light. Only once: the GPU readback
+  // stalls, and each swap of the environment shifts every reflection at once.
+  let cancel=()=>{};const go=()=>{cancel=onWarm(capture);};
+  const timer=useWarmup.getState().ready?setTimeout(go,300):undefined;if(timer===undefined)go();
+  return()=>{dead=true;clearTimeout(timer);cancel();};
+ },[gl,scene,mode,wallMode]);
  useEffect(()=>()=>{if(scene.environment===env.current)scene.environment=null;env.current=null;roomEnv?.dispose();roomEnv=null;},[scene]);
  // The realism pass loads its interior HDRI asynchronously (and turns it): keep the room's own, unrotated.
  useFrame(()=>{if(!env.current)return;if(scene.environment!==env.current)scene.environment=env.current;if(scene.environmentRotation.y!==0)scene.environmentRotation.set(0,0,0);});
@@ -359,41 +360,45 @@ function RoomReflections(){
  *  oblique near plane on the floor so nothing below it shows. truc.marble's floor shader samples the image (mip-blurred
  *  a touch) through its clear coat. Only with the realism pass at high quality; otherwise the cube capture stands in.
  *  Cost: only the large, static room goes into the mirror (its own camera layer): walls, columns, ceiling, big
- *  furniture and the lights. People, small things and glass stay out (each glass costs a whole transmission pass, and
- *  none of it reads through the blurred clear coat). The reflected room is therefore static, so it is redrawn only when
- *  the eye moves: a still eye costs nothing, and there is no periodic heavy frame to judder. */
+ *  furniture and the lights. People, small things and glass stay out (each glass costs a whole transmission pass),
+ *  and so does the city (five of the scene's seven million triangles, behind curtains): none of it reads through the
+ *  blurred clear coat. The reflected room is therefore static: it is redrawn every second frame while the eye moves
+ *  (the image keeps the matrix it was drawn with, so it stays put on the floor) and not at all when it is still. */
 const FLOOR_Y=.004,MIRROR_LAYER=7,MIRROR_SCALE=.35,MIRROR_MIN_RADIUS=.35;
 function FloorMirror(){
  const gl=useThree(s=>s.gl),size=useThree(s=>s.size),get=useThree(s=>s.get);
  const rt=useMemo(()=>new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter}),[]);
  useEffect(()=>{const r=gl.getPixelRatio();rt.setSize(Math.max(2,Math.round(size.width*r*MIRROR_SCALE)),Math.max(2,Math.round(size.height*r*MIRROR_SCALE)));},[gl,size,rt]);
- const marker=useMemo(()=>{
+ // Drawn as a pass of its own before the eye's. Nested in it (from an onBeforeRender, as three's Reflector does) it
+ // had a second set of light data, and every material looked its shader up again twice per frame.
+ const reflect=useMemo(()=>{
   const fm=truc.floorMirror,vc=new T.PerspectiveCamera(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
   const n=new T.Vector3(0,1,0),p=new T.Vector3(),eye=new T.Vector3(),look=new T.Vector3(),target=new T.Vector3(),rot=new T.Matrix4();
   const bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
-  const m=new T.Mesh(new T.PlaneGeometry(.001,.001),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false}));
-  m.frustumCulled=false;m.renderOrder=-1e9;m.raycast=()=>{};
-  let busy=false,frame=0,tagged=-999;const sphere=new T.Sphere(),last=new Float32Array(32);
+  let frame=0,tagged=-999,drawn=-99,pending=true;const sphere=new T.Sphere(),last=new Float32Array(32);
   // Large static meshes and every light join the mirror layer. Re-run now and then for models that load late.
-  const tag=(scene:T.Object3D)=>{scene.traverse(o=>{
-   if((o as T.Light).isLight){o.layers.enable(MIRROR_LAYER);return;}
-   const mesh=o as T.Mesh;if(!mesh.isMesh||o===m||(o as T.SkinnedMesh).isSkinnedMesh||mesh.layers.isEnabled(MIRROR_LAYER))return;
-   const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
-   if(mats.some(q=>((q as T.MeshPhysicalMaterial).transmission??0)>0))return;
-   if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
-   sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(o.matrixWorld);
-   if((o as T.InstancedMesh).isInstancedMesh||sphere.radius>=MIRROR_MIN_RADIUS)mesh.layers.enable(MIRROR_LAYER);});};
-  m.onBeforeRender=(renderer,scene,camera)=>{
-   // Only for the eye: not inside its own render, the cube capture or another mirror.
-   if(busy||camera!==get().camera)return;
+  const tag=(o:T.Object3D)=>{
+   if(o.name==='CityScape')return;
+   if((o as T.Light).isLight)o.layers.enable(MIRROR_LAYER);
+   const mesh=o as T.Mesh;
+   if(mesh.isMesh&&!(o as T.SkinnedMesh).isSkinnedMesh&&!o.layers.isEnabled(MIRROR_LAYER)&&!([] as T.Material[]).concat(mesh.material).some(q=>((q as T.MeshPhysicalMaterial).transmission??0)>0)){
+    if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+    sphere.copy(mesh.geometry.boundingSphere!).applyMatrix4(o.matrixWorld);
+    if((o as T.InstancedMesh).isInstancedMesh||sphere.radius>=MIRROR_MIN_RADIUS)o.layers.enable(MIRROR_LAYER);
+   }
+   for(const c of o.children)tag(c);
+  };
+  return()=>{
+   if(!useWarmup.getState().ready)return;
+   const {gl:renderer,scene,camera}=get();frame++;camera.updateMatrixWorld();
    eye.setFromMatrixPosition(camera.matrixWorld);
    if(!(camera as T.PerspectiveCamera).isPerspectiveCamera||eye.y<FLOOR_Y+.02){fm.on.value=0;return;}
-   frame++;
-   if(frame-tagged>120){tagged=frame;tag(scene);}
+   if(frame-tagged>120){tagged=frame;scene.updateMatrixWorld();tag(scene);}
    let still=fm.on.value===1&&frame>30;const a=camera.matrixWorld.elements,b=camera.projectionMatrix.elements;
    for(let i=0;i<16;i++){if(Math.abs(last[i]-a[i])>1e-6||Math.abs(last[16+i]-b[i])>1e-6)still=false;last[i]=a[i];last[16+i]=b[i];}
-   if(still)return;
-   busy=true;
+   // `pending`: the eye moved in a frame that was skipped, so the last image is one step behind.
+   if(!still)pending=true;if(!pending||fm.on.value===1&&frame-drawn<2)return;
+   drawn=frame;pending=false;
    // The eye reflected in the floor (three's Reflector, with world-space texture coordinates).
    p.set(eye.x,FLOOR_Y,eye.z);rot.extractRotation(camera.matrixWorld);
    look.set(0,0,-1).applyMatrix4(rot).add(eye);
@@ -414,18 +419,16 @@ function FloorMirror(){
    for(const mat of fm.materials)mat.visible=false;
    fm.on.value=0;renderer.shadowMap.autoUpdate=false;
    renderer.setRenderTarget(rt);renderer.state.buffers.depth.setMask(true);renderer.clear();
-   // World matrices were just updated by the frame that is drawing this marker.
-   const auto=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;
    renderer.render(scene,vc);
-   scene.matrixWorldAutoUpdate=auto;
    renderer.setRenderTarget(prev);renderer.shadowMap.autoUpdate=shadows;
    for(const mat of fm.materials)mat.visible=true;
-   fm.map.value=rt.texture;fm.on.value=1;busy=false;
+   fm.map.value=rt.texture;fm.on.value=1;
   };
-  return m;
  },[get,rt]);
- useEffect(()=>()=>{const fm=truc.floorMirror;fm.on.value=0;fm.map.value=null;rt.dispose();marker.geometry.dispose();(marker.material as T.Material).dispose();},[rt,marker]);
- return <primitive object={marker}/>;
+ useEffect(()=>()=>{const fm=truc.floorMirror;fm.on.value=0;fm.map.value=null;rt.dispose();},[rt]);
+ // After the camera has moved (0), before the post chain draws the frame (1).
+ useFrame(reflect,.5);
+ return null;
 }
 
 export function TrucDecor(){

@@ -29,7 +29,7 @@ export function RealismToggle(){
   boxShadow:'var(--hud-shadow, 0 6px 20px rgba(0,0,0,.25))',
  } as const;
 
- return <div style={{position:'absolute',right:24,top:86,zIndex:25,display:'flex',alignItems:'center',gap:8}}>
+ return <div className="view-toggles">
   <button onClick={toggleLight} title="Chuyển ánh sáng Ban ngày dịu / Buổi tối ấm (phím L)" aria-pressed={isDark} style={{
    ...pillBase,
    background:isDark?'rgba(24,22,28,.86)':'rgba(246,238,224,.90)',

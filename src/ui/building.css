@@ -1,6 +1,5 @@
 /* Building view and floor switcher. --floor = identity colour of the storey. */
 .building-view{position:absolute;inset:0;z-index:2;background:radial-gradient(110% 85% at 55% 40%,#59605a 0%,#2c3532 52%,#141a19 100%)}
-.top-bar{z-index:8}
 .building-panel{position:absolute;left:22px;top:92px;width:290px;max-height:calc(100vh - 130px);overflow:auto;padding:16px 14px;background:var(--hud-panel);border:1px solid var(--hud-line-strong);border-radius:var(--hud-radius);box-shadow:var(--hud-shadow);backdrop-filter:blur(18px);color:var(--hud-text);z-index:7}
 .building-panel h2{margin:0;font:800 17px Manrope,sans-serif}
 .building-panel header small{color:var(--hud-dim);font-size:12px}

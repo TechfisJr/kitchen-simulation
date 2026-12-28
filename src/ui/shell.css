@@ -62,6 +62,10 @@
 .search-field.small{padding:8px 10px;margin:0 0 10px}
 .search-field.small input{font-size:12.5px}
 
+/* ---------- view toggles (day/evening, people, realism): under the menus and panels, beside the breadcrumb when both fit, else below it ---------- */
+.view-toggles{position:absolute;right:24px;top:146px;z-index:5;display:flex;align-items:center;gap:8px}
+@media(min-width:1960px),(max-width:760px){.view-toggles{top:86px}}
+
 /* ---------- breadcrumb ---------- */
 .breadcrumb{position:absolute;top:84px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 10px 9px 18px;background:var(--hud-bg);border:1px solid var(--hud-line);border-radius:999px;box-shadow:var(--hud-shadow);backdrop-filter:blur(16px);color:#e6ece2;font-size:14px;white-space:nowrap;z-index:6}
 .breadcrumb b{font-weight:800;color:#fff}

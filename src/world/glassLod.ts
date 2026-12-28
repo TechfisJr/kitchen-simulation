@@ -12,7 +12,7 @@ import {useGame} from '../game/store';
  * otherwise the same materials draw as cheap see-through glass (alpha blend, same reflections).
  * ===================================================================== */
 
-const NEAR=4;
+const NEAR=2.5;
 type Entry={m:T.MeshPhysicalMaterial;transmission:number;transparent:boolean;opacity:number;fake:number};
 const glass=new Map<T.Material,Entry>();
 let cheap=true;

@@ -84,6 +84,10 @@ class SafeBrightnessContrastEffect extends BrightnessContrastEffect{
 }
 const BrightnessContrast=createEffectComponent<typeof SafeBrightnessContrastEffect,{brightness:number;contrast:number}>(SafeBrightnessContrastEffect);
 
+/** N8AO draws every see-through object twice more per frame as soon as one exists (there always is one here), only to
+ *  thin the occlusion seen through glass. Not worth a fifth of the frame in these rooms. */
+const plainAO=(pass:{configuration:{transparencyAware:boolean}}|null)=>{if(pass)pass.configuration.transparencyAware=false;};
+
 export function RealismFX(){
  const on=useRealism(s=>s.on),quality=useGame(s=>s.quality),camera=useGame(s=>s.camera);
  const lightingMode=useLightingMode(s=>s.mode);
@@ -96,7 +100,7 @@ export function RealismFX(){
  return <>
   <RealEnvironment envIntensity={preset.env}/>
   <EffectComposer multisampling={high?4:0} enableNormalPass={false}>
-   <N8AO aoRadius={radius} distanceFalloff={.85} intensity={person?1.45:2.25} aoSamples={high?16:8} denoiseSamples={high?8:4} denoiseRadius={high?8:10} halfRes={!high} color={new T.Color('#1b140d')}/>
+   <N8AO ref={plainAO as never} aoRadius={radius} distanceFalloff={.85} intensity={person?1.45:2.25} aoSamples={high?16:8} denoiseSamples={high?8:4} denoiseRadius={high?8:10} halfRes={!high} color={new T.Color('#1b140d')}/>
    {/* High threshold in Light mode prevents milky haze on stone/walls; softer glow in Dark mode highlights lamps & chandelier. */}
    <Bloom mipmapBlur intensity={preset.bloomIntensity} luminanceThreshold={preset.bloomThreshold} luminanceSmoothing={.28}/>
    {/* AgX Filmic tone mapping matching Blender 5.2 Cycles dynamic range & golden highlight roll-off. */}
