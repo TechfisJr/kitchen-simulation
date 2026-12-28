@@ -14,3 +14,8 @@ __pycache__/
 
 # Rendered videos (too large for GitHub; kept locally)
 reports/*.mp4
+
+# Environment files (entry password): commit only the example
+.env
+.env.*
+!.env.example
