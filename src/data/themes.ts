@@ -9,6 +9,9 @@ import {FLOOR,IS_RESTAURANT,themeKey} from './building';
  *  - 'luxe'      : Bản thực tế · Lumière (free design): black-and-gold onyx, Calacatta marble, herringbone oak,
  *                  emerald velvet, cognac leather and champagne bronze under warm evening light.
  *  - 'noir'      : Hắc Mộc — floor 1 (lobby): near-black oak, black stone with gold veins, amber leather.
+ *  - 'truc'      : Trúc — floor 3 at night, after the bamboo-forest restaurant photos (assets/sample_assets/WhatsApp
+ *                  Unknown 2026-12-27…): woven bamboo serpents under a dark ceiling, uplit green bamboo columns,
+ *                  Nero Marquina floor, carved cream plaster, fluted walnut, backlit gold lacquer, blue-and-white ceramics.
  * Each floor lists the themes it offers (data/floors/*) and remembers its own choice.
  * The two realistic themes share one corrected floor (see realistic.ts) and differ only
  * in finishes and lighting. The plan is patched at load, so switching reloads the page
@@ -16,7 +19,7 @@ import {FLOOR,IS_RESTAURANT,themeKey} from './building';
  * Realistic themes exist only for the drawing revision they were checked against.
  * ===================================================================== */
 
-export type ThemeId='original'|'indochine'|'zen'|'luxe'|'noir';
+export type ThemeId='original'|'indochine'|'zen'|'luxe'|'noir'|'truc';
 export interface Theme{id:ThemeId;short:string;label:string;realistic:boolean;description:string}
 
 const ALL_THEMES:Theme[]=[
@@ -25,6 +28,7 @@ const ALL_THEMES:Theme[]=[
  {id:'zen',short:'Dark Zen',label:'Bản thực tế · Dark Oriental Zen',realistic:true,description:'Gỗ than chì, thủy mặc, đá đen vân vàng · ca tối 2700K'},
  {id:'noir',short:'Hắc Mộc',label:'Bản thực tế · Hắc Mộc',realistic:true,description:'Gỗ sồi gần đen, đá đen vân vàng, kệ đèn LED ấm, da hổ phách, thảm xanh navy · theo bộ ảnh mẫu tầng khác'},
  {id:'luxe',short:'Lumière',label:'Bản thực tế · Lumière',realistic:true,description:'Onyx đen vân vàng, đá Calacatta, sàn xương cá, nhung lục bảo, đồng champagne · tối 2700K'},
+ {id:'truc',short:'Trúc',label:'Bản thực tế · Trúc',realistic:true,description:'Rừng tre về đêm: dải tre đan phát sáng, cột tre xanh, sàn đá đen vân trắng, tường kem chạm nổi, quầy gỗ múi, sơn mài vàng son, gốm men lam'},
 ];
 
 // Order = order of the buttons; the first theme of a floor is its default.
@@ -37,8 +41,10 @@ export const REALISTIC_AVAILABLE=!IS_RESTAURANT||VERSION.id===REALISTIC_VERSION;
 
 const read=()=>{try{return localStorage.getItem(THEME_KEY);}catch{return null;}};
 const chosen=THEMES.find(t=>t.id===read());
+/** Without a saved choice a floor may open in its preferred realistic theme (floor 3: Trúc), when that floor is available. */
+const preferred=FLOOR.defaultTheme&&REALISTIC_AVAILABLE?THEMES.find(t=>t.id===FLOOR.defaultTheme):undefined;
 /** Theme in use. Falls back to the original whenever the realistic floor is not available. */
-export const THEME:Theme=chosen&&(!chosen.realistic||REALISTIC_AVAILABLE)?chosen:THEMES[0];
+export const THEME:Theme=chosen&&(!chosen.realistic||REALISTIC_AVAILABLE)?chosen:preferred??THEMES[0];
 /** True for the realistic floor (either realistic theme). */
 export const REALISTIC=THEME.realistic;
 
@@ -65,9 +71,9 @@ export interface Palette{
  /** Rug field & border. */
  rug:[string,string];
  /** Decorative column treatment. */
- column:'chinoiserie'|'shoji'|'onyx'|'noir';
+ column:'chinoiserie'|'shoji'|'onyx'|'noir'|'bamboo';
  /** Large painting on the wall behind the bar. */
- painting:'teal-botanical'|'ink-pine'|'gold-pine';
+ painting:'teal-botanical'|'ink-pine'|'gold-pine'|'moon-lacquer';
  /** Ceiling over the round table & flower table. */
  ceilingFeature:'flat'|'stepped-circle';
  /** Washroom mirror. */
@@ -120,6 +126,19 @@ export const PALETTES:Record<Exclude<ThemeId,'original'>,Palette>={
   tint:{walnut:'#8c6f5c',leather:'#e0a56e',stone:'#ffffff',brass:'#ffeccc'},
   light:{sky:'#ffe9cc',ground:'#2e231b',hemi:.75,ambient:.13,key:'#ffd9ab',keyIntensity:1.7,fill:'#b9c6e2',fillIntensity:.22,exposure:1.03,env:.55,
    background:'radial-gradient(120% 90% at 50% 38%,#2d2721 0%,#171310 52%,#090807 100%)'},
+ },
+ // Trúc: the photos are night shots. A charcoal ceiling and black marble let the woven bamboo and the uplit
+ // green columns carry the room; walnut is a red-brown figured veneer, upholstery a taupe leather.
+ truc:{
+  wood:'#5a3524',woodDark:'#1c1411',floor:'#151515',floorLounge:'#151515',lobby:['#151515','#d9d9d9'],
+  wall:'#c9b796',grasscloth:'#c9b796',ceiling:'#2b2723',cornice:'#2a221d',
+  stone:['#141414','#d6d6d6'],wcStone:['#16130f','#9a7a4a'],wcBorder:['#0f0d0a','#736250'],
+  fabric:'#6e5a46',fabricAlt:'#b9a585',linen:'#a8977b',
+  accent:'#1f3f8c',brass:'#b88f55',lamp:'#ffc78a',rug:['#26302a','#a88a52'],
+  column:'bamboo',painting:'moon-lacquer',ceilingFeature:'flat',mirror:'led-bars',
+  tint:{walnut:'#8a5f4a',leather:'#a88a6c',stone:'#3a3a3a',brass:'#ffe4bf'},
+  light:{sky:'#5a4a3a',ground:'#1c1510',hemi:.22,ambient:.02,key:'#ffcf9a',keyIntensity:.6,fill:'#7f95bd',fillIntensity:.14,exposure:1.0,env:.3,
+   background:'radial-gradient(120% 90% at 50% 38%,#29241e 0%,#14110e 52%,#080706 100%)'},
  },
 };
 /** Palette of the active realistic theme (null for the original). */

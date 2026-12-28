@@ -97,6 +97,17 @@ function item(m:Model,it:PlanItem,cut:boolean,outside:boolean){
   case 'showcase_cabinet':case 'storage_shelf':if(cut){m.box('dark',0,CUT/2,0,w,CUT,d);m.box('cap',0,CUT+.006,0,w,.012,d);m.box('glow',0,.82,d/2+.005,w-.06,.02,.012);}else shelves(m,w,d,Math.min(h,WALL-.05));return;
   case 'office_desk':m.box('wood',0,.73,0,w,.04,d);for(const s of [-1,1])m.box('dark',s*(w/2-.03),.36,0,.04,.7,d-.06);m.box('dark',0,.98,-d/2+.14,.5,.3,.03);return;
   case 'planter_divider':{m.box('dark',0,.3,0,w,.6,d);const n=Math.max(2,Math.round(w/.22));for(let i=0;i<n;i++)m.ball('green',-w/2+(i+.5)*w/n,.74+.07*(i%3),0,.16,.22,Math.min(.17,d*.6));return;}
+  case 'bed':m.box('dark',0,.12,0,w,.22,d);m.box('white',0,.4,.03,w-.06,.3,d-.1);m.box('wood',0,.7,-d/2+.05,w+.1,1.0,.1);return;
+  case 'nightstand':case 'minibar':case 'tv_console':case 'luggage_bench':case 'writing_desk':m.box('dark',0,Math.min(h,.9)/2,0,w,Math.min(h,.9),d);return;
+  case 'wardrobe':case 'locker_bank':case 'aquarium_cabinet':case 'fridge':m.box('dark',0,Math.min(h,top)/2,0,w,Math.min(h,top),d);return;
+  case 'bathtub':m.ball('white',0,.28,0,w/2,.3,d/2);return;
+  case 'shower':m.box('glass',0,1,0,w,2,d);return;
+  case 'massage_bed':case 'gym_bench':m.box('leather',0,h/2,0,w,h,d);return;
+  case 'floor_mat':m.box('fabric',0,.04,0,w,.08,d);return;
+  case 'meeting_table':m.box('wood',0,h-.03,0,w,.05,d);m.box('dark',0,(h-.05)/2,0,Math.max(.1,w-.5),h-.05,Math.max(.1,d-.5));return;
+  case 'tree_planter':m.box('stone',0,.3,0,w,.6,d);m.ball('green',0,1.6,0,w*.8,.8,d*.8);return;
+  case 'sun_lounger':m.box('white',0,.3,0,w,.12,d);return;
+  case 'car':m.box('dark',0,.45,0,w,.6,d);m.box('glass',0,.95,-.1,w-.2,.4,d*.5);return;
   case 'wc_toilet':m.ball('white',0,.3,.08,.19,.16,.25);m.box('white',0,.55,-d/2+.1,.38,.5,.16);return;
   case 'wc_urinal':m.box('white',0,.75,0,.34,.6,.28);return;
   case 'wc_lavabo':m.box('stone',0,.78,0,w,.14,d);m.ball('white',0,.88,.02,Math.min(.2,w*.35),.07,.15);return;
@@ -111,6 +122,7 @@ function shell(m:Model,floor:FloorDef,outline:P2[],kinds:string[]|undefined,cut:
  const h=cut?CUT:WALL;
  outline.forEach((a,i)=>{const b=outline[(i+1)%outline.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.01)return;
   const kind=kinds?.[i]??(floor.glazedEdge?.(a,b)?'glazed':'solid');m.at((a[0]+b[0])/2,(a[1]+b[1])/2,-Math.atan2(b[1]-a[1],b[0]-a[0]));
+  if(kind==='parapet'){const ph=Math.min(h,1.1);m.box('facade',0,.225,0,len+.12,.45,.2);m.box('glass',0,(ph+.45)/2,0,len,ph-.45,.02);m.box('frame',0,ph-.02,0,len+.12,.05,.09);return;}
   if(kind==='solid'){m.box('facade',0,h/2,-.03,len+.16,h,.14);m.box('wall',0,h/2,.06,len+.1,h,.05);if(cut)m.box('cap',0,h+.006,0,len+.16,.012,.2);return;}
   const n=Math.max(1,Math.round(len/(kind==='door'?1.1:1.45)));
   m.box('glass',0,h/2,0,len,h-.06,.03);m.box('frame',0,.06,0,len+.04,.12,.12);m.box('frame',0,h-(cut?.02:.1),0,len+.04,cut?.04:.2,.14);if(!cut)m.box('frame',0,2.4,0,len,.05,.08);

@@ -19,9 +19,14 @@ import * as flora from './florals';
 import {pbr,stainless} from './pbr';
 import * as photo from './photo';
 import * as luxe from './luxe';
+import * as truc from './truc';
+import {tubChair,flutedSkin,trucCeramic} from './trucFurniture';
 import {lodGlass} from './glassLod';
+import {isPropToken,propMaterial,dressShelf,hashStr} from './props';
 import {CEILING_HEIGHT} from '../data/realistic';
 import {buildLobby,lobbyTypes} from './lobbyFurniture';
+import {buildHotel,hotelTypes,hotelMaterial,cutAware,hotelStyled,equipFor,equipUrl} from './hotelFurniture';
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {doorOpen,carVisible} from '../travel/travel';
 import {FLOOR,IS_RESTAURANT} from '../data/building';
 import {ensurePhysical,getPromoted,loadPbrMap,smudgeRoughMap,porcelainMicroNormal,velvetPileMap,lampShadeGradientMap,normalizeShadeUV} from './realMaterials';
@@ -63,7 +68,9 @@ function themed(color:string):T.MeshStandardMaterial|null{
 }
 /** Prefixed colours: "ds:" double-sided (petals, leaves), "gl:" glazed ceramic, "sk:" photo vase skin (keeps its own UVs). */
 function special(color:string):T.MeshStandardMaterial|null{
+ if(isPropToken(color))return propMaterial(color);
  if(color.startsWith('sk:'))return photo.vaseSkin(color.slice(3) as photo.SkinId);
+ if(color.startsWith('h:'))return hotelMaterial(color.slice(2));
  if(color.startsWith('ds:'))return new T.MeshStandardMaterial({color:color.slice(3),side:T.DoubleSide,roughness:.62});
  // Glaze: glossy clear coat over a slightly satin body, like fired porcelain.
  // Bottle glass ("bt:") and the drink inside ("lq:"): transmissive, tinted by absorption like real glass.
@@ -108,7 +115,7 @@ export class Builder{
    const edge=Math.max(Math.abs(sx),Math.abs(sy)),puff=1-Math.pow(edge,3)*.85;
    a.setXYZ(i,sx*s[0]/2,sy*s[1]/2,z*s[2]/2*puff);}
   g.computeVertexNormals();this.add(g,p,c,r);}
- finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if((m.map||m.normalMap)&&!c.startsWith('sk:'))kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);}return group;}
+ finish(){const group=new T.Group();for(const[c,list]of this.parts){const geometry=mergeGeometries(list);list.forEach(g=>g.dispose());const m=mat(c);if((m.map||m.normalMap)&&!c.startsWith('sk:')&&!isPropToken(c))kit.metricUV(geometry);const mesh=new T.Mesh(geometry,m);mesh.castShadow=!m.userData.noShadow;mesh.receiveShadow=true;group.add(mesh);}return group;}
 }
 const oak='#805939',dark='#233b36',cream='#e7dfca',gold='#b99a58',steel='#b8c4c1';
 /** Spun-brass dome pendant on a cord from a ceiling canopy; the opal diffuser glows. */
@@ -121,7 +128,7 @@ function pendant(b:Builder,w:number,h:number,drop:number){
  b.cyl([0,h+.02,0],.022,.026,.04,gold);b.cyl([0,h+.04+drop/2,0],.004,.004,drop,'#1d1b19');
  b.cyl([0,h+.04+drop-.012,0],.06,.065,.024,gold);
 }
-export const furnitureTypes=new Set(['sofa_banquette','sofa_lounge','curved_booth','bar_counter','bar_stool','display_island','dining_chair','service_trolley','round_decor_table','dining_table_2','credenza_sideboard','waiter_station','planter_divider','reception_cashier','wc_toilet','wc_lavabo','staircase_fire_exit','elevator_door_bank','vented_shelf_4tier','waste_bin_90l','heating_lamp_ceiling',...lobbyTypes]);
+export const furnitureTypes=new Set(['sofa_banquette','sofa_lounge','curved_booth','bar_counter','bar_stool','display_island','dining_chair','service_trolley','round_decor_table','dining_table_2','credenza_sideboard','waiter_station','planter_divider','reception_cashier','wc_toilet','wc_lavabo','staircase_fire_exit','elevator_door_bank','vented_shelf_4tier','waste_bin_90l','heating_lamp_ceiling',...lobbyTypes,...hotelTypes]);
 function plant(b:Builder,x:number,y:number,z:number,scale=1){
  // Tapered ceramic pot, soil, and a fan of flat leaves angled outward (reads as foliage, not a toy cactus).
  const k=scale;
@@ -252,7 +259,23 @@ const FURNITURE_GLB={
  loungeChair:'/assets/furniture/armchair_cane_lounge.glb',
 };
 const ROUND_TABLE_SIZE=[.758,.751,.758];
-type Models=Record<keyof typeof FURNITURE_GLB,T.Object3D>;
+type Models=Record<keyof typeof FURNITURE_GLB,T.Object3D>&{equip:Record<string,T.Object3D>};
+/** Equipment GLBs needed by this floor's plan only (vans, gym machines, plant, refrigeration). */
+const EQUIP_NAMES=[...new Set(plan.items.map(i=>equipFor(i)?.name).filter((n):n is string=>!!n))];
+/** Blender finishes → the app's photographic ones: brushed stainless gets the scanned brushed-steel set. */
+function prepEquip(root:T.Object3D){
+ const steel=stainless('#c9cfce',.28);
+ root.traverse(o=>{if(!(o instanceof T.Mesh)||o.userData.eqPrepped)return;o.userData.eqPrepped=true;
+  const m=o.material as T.MeshStandardMaterial;
+  if(m.name==='eq_steel'){kit.metricUV(o.geometry);o.material=steel;}
+  if(m.name==='eq_glass_dark'||m.name==='eq_glass_clear'){m.envMapIntensity=m.name==='eq_glass_dark'?3:1.6;
+   // Tinted glazing, not a black panel: a smoky grey with a wet coat that picks up the room.
+   if(m.name==='eq_glass_dark'){m.color.set('#222b2f');m.roughness=.05;const pm=m as T.MeshPhysicalMaterial;if('clearcoat' in pm){pm.clearcoat=1;pm.clearcoatRoughness=.02;}}}
+  // Vehicle and machine enamel: a deep wet clear coat over the colour, so the room's lights run across the panels.
+  if(m.name.startsWith('eq_paint_')){const pm=m as T.MeshPhysicalMaterial;pm.roughness=.26;pm.envMapIntensity=1.7;if('clearcoat' in pm){pm.clearcoat=1;pm.clearcoatRoughness=.035;}
+   if(m.name==='eq_paint_teal')pm.color.set('#27a497');}
+  if(/eq_(led|screen|lamp)/.test(m.name))o.userData.noShadow=true;});
+}
 function instance(source:T.Object3D,scale:number[]=[1,1,1]){
  const o=source.clone(true);o.scale.set(scale[0],scale[1],scale[2]);
  o.traverse(m=>{if(m instanceof T.Mesh){m.castShadow=m.userData.noShadow?false:true;m.receiveShadow=true;m.userData.sharedGeometry=true;}});
@@ -270,6 +293,16 @@ export function prepFohGlb(root:T.Object3D){
 
   // Normalize shade UVs along local Y BEFORE material check (geometry is shared per GLB)
   if(nm.includes('Pleated_Silk_Shade')||nm.includes('Opal_Ribbed'))normalizeShadeUV(o.geometry);
+  // Lift portals: the piers and header are plain white in the asset (no map), which reads as unfinished boxes.
+  // They take the scanned Calacatta with its grey veins, laid in metres.
+  // Trúc: Nero Marquina for the island and bar tops, walnut tops on the dining tables, no linen runner.
+  if(PALETTE?.column==='bamboo'){
+   if(nm.includes('Marble_Calacatta')){kit.metricUV(o.geometry);o.material=truc.marble(1.2);return;}
+   if(nm==='Table_Marble_Cream'){kit.metricUV(o.geometry);o.material=kit.wood(PALETTE.wood,.36);return;}
+   if(nm==='Table_Linen_Runner'){o.visible=false;o.castShadow=false;return;}
+   if(nm.startsWith('Indo_Ceramic_')){const m=trucCeramic(o);if(m){o.material=m;return;}}
+  }
+  if(nm==='Indo_Marble_Calacatta'){kit.metricUV(o.geometry);o.material=luxe.calacatta(1.6);return;}
 
   // Skip re-mutating an already tuned shared material instance (just point mesh at promoted physical material if one exists!)
   if(rawMat.userData.fohMatTuned){
@@ -436,19 +469,35 @@ export function prepFohGlb(root:T.Object3D){
   }else if(PALETTE?.column==='onyx'){
    if(nm.includes('Marble'))pm.color.multiply(new T.Color('#f6f5f2'));
    else if(nm.includes('Walnut'))pm.color.multiplyScalar(.72);
+  }else if(PALETTE?.column==='bamboo'){
+   // Trúc: reddish walnut, taupe upholstery and linen, teal-ink, ochre and vermilion cushions.
+   if(nm.includes('Walnut')||nm.includes('Ebony'))pm.color.multiply(new T.Color('#b77f62'));
+   else if(nm.includes('Pillow_Navy'))pm.color.set('#2a4a48');
+   else if(nm.includes('Pillow_Gold'))pm.color.set('#a8823f');
+   else if(nm.includes('Pillow_Terracotta'))pm.color.set('#8a2f1c');
+   else if(nm.includes('Velvet'))pm.color.set('#6b5644');
+   else if(nm.includes('Linen_Oatmeal')||nm.includes('Linen_Sand'))pm.color.set(nm.includes('Sand')?'#8c7a62':'#a08c70');
   }
   pm.userData.fohMatTuned=true;
   pm.needsUpdate=true;
  });
 }
-function build(it:PlanItem,models:Models){
+/** The gym's mirror wall: a live planar reflection, so the room, the light and the people really show in it
+ * (an environment map reads as a flat grey slab). One sheet behind the panel joints, front = local +z. */
+function liveMirror(w:number,h:number){
+ const mw=w-.02,mh=h-.2,m=new Reflector(new T.PlaneGeometry(mw,mh),{clipBias:.003,textureWidth:1536,textureHeight:Math.round(1536*mh/mw),color:0x7d8280,multisample:4});
+ m.position.set(0,h/2+.05,.004);m.userData.batchSkip=true;m.userData.noShadow=true;m.name='LiveMirror';return m;
+}
+function build(it:PlanItem,models:Models,cut=false){
  const b=new Builder(),{w,d,h}=it,k=it.catalogKey;
+ const eq=equipFor(it as PlanItem);if(eq&&models.equip[eq.name])return instance(models.equip[eq.name],[w/eq.w,h/eq.h,d/eq.d]);
  // Lobby floors: the drawing shows round-backed armchairs at the Ø0.6 m tables.
- if(k==='dining_chair')return IS_RESTAURANT?instance(models.chair):instance(models.loungeChair,[.97,.97,.97]);
+ if(k==='dining_chair')return IS_RESTAURANT?(PALETTE?.column==='bamboo'?tubChair():instance(models.chair)):instance(models.loungeChair,[.97,.97,.97]);
  if(k==='armchair')return instance(models.loungeChair,[w/.64,h/.83,d/.67]);
  if(k==='lounge_table')return instance(models.coffeeTable,[w/1.05,h/.42,d/.85]);
  if(k==='lobby_console'&&it.style==='half_round')return instance(it.x<10?models.consoleLotus:models.consoleOrchid,[w/1.10,h/.85,d/.36]);
  if(k==='dining_table_2'&&it.style==='cafe')return instance(models.roundTable,[w/ROUND_TABLE_SIZE[0],h/ROUND_TABLE_SIZE[1],d/ROUND_TABLE_SIZE[2]]);
+ if(hotelStyled(it)){buildHotel(b,it,cut);const g=b.finish();if(k==='vanity_mirror'&&!cut)g.add(liveMirror(w,h));return g;}
  if(lobbyTypes.has(k)||(k==='wc_lavabo'&&it.style==='stone')){buildLobby(b,it);return b.finish();}
  if(k==='dining_table_2'&&it.style==='round'){
   if(REALISTIC)return instance(models.roundTable1200,[w/1.2,h/.75,d/1.2]);
@@ -500,7 +549,7 @@ function build(it:PlanItem,models:Models){
  }else if(k==='curved_booth'){
   if(REALISTIC)return instance(models.curvedBooth,[1,1,1]);
   curvedBooth(b,it);
- }else if(k==='bar_counter'){if(REALISTIC)return instance(models.barCounter,[w/2.35,h/1.05,d/.89]);barCounter(b,w,d,h);
+ }else if(k==='bar_counter'){if(REALISTIC){const g=instance(models.barCounter,[w/2.35,h/1.05,d/.89]);if(PALETTE?.column==='bamboo')g.add(flutedSkin(w,d,h));return g;}barCounter(b,w,d,h);
  }else if(k==='bar_stool'){if(REALISTIC)return instance(models.barStool,[w/.42,h/.75,d/.42]);barStool(b,h);
  }else if(k==='display_island'){if(REALISTIC)return instance(models.displayIsland,[w/3.41,h/1.0,d/1.38]);displayIsland(b,w,d,h);
  }else if(k==='dining_table_2'&&it.style==='coffee'){
@@ -519,7 +568,7 @@ function build(it:PlanItem,models:Models){
  }else if(k==='planter_divider'){if(!REALISTIC)plant(b,0,0,0,.9);}
  else if(k==='vented_shelf_4tier'){
   for(const x of [-w*.46,w*.46])for(const z of [-d*.44,d*.44])b.box([x,h/2,z],[.026,h,.026],steel);
-  for(let level=0;level<4;level++){const y=.13+level*(h-.2)/3;b.box([0,y,0],[w,.025,d],steel);for(let n=0;n<3;n++)b.cyl([-w*.25+n*w*.25,y+.035,0],.10,.10,.035,cream);}
+  for(let level=0;level<4;level++){const y=.13+level*(h-.2)/3;b.box([0,y,0],[w,.025,d],steel);dressShelf(b,'kitchen',-w*.44,w*.44,y+.0125,0,d-.06,level===3?.5:(h-.2)/3-.05,hashStr(it.id)+level);}
  }else if(k==='wc_toilet'){
   if(REALISTIC)return instance(models.wcToilet,[w/.42,h/.80,Math.min(1.05,d/.78)]);
   b.box([0,.52,-d*.33],[w*.86,.62,.19],'#eeeae0');b.ball([0,.28,d*.04],[w*.46,.29,d*.32],'#f4f0e5');b.ball([0,.48,d*.08],[w*.36,.035,d*.25],dark);b.ball([0,.49,d*.07],[w*.28,.025,d*.18],'#c4d3cd');b.box([0,.84,-d*.33],[w*.9,.025,.2],'#eeeae0');b.box([0,.85,-d*.33],[.055,.012,.035],steel);
@@ -632,6 +681,8 @@ function FurnitureModels(){
  const serviceTrolleyGltf=useGLTF(FURNITURE_GLB.serviceTrolley),lavaboDoubleGltf=useGLTF(FURNITURE_GLB.lavaboDouble),lavaboSingleGltf=useGLTF(FURNITURE_GLB.lavaboSingle);
  const loungeChairGltf=useGLTF(FURNITURE_GLB.loungeChair);
  const wcToiletGltf=useGLTF(FURNITURE_GLB.wcToilet),elevatorPortalGltf=useGLTF(FURNITURE_GLB.elevatorPortal);
+ // Constant per page load (one floor per page), so the hook order never changes.
+ const equipGltfs=EQUIP_NAMES.length?useGLTF(EQUIP_NAMES.map(equipUrl)):[];
  const models=useMemo<Models>(()=>{
   for(const s of [chairGltf.scene,tableGltf.scene,loungeChairGltf.scene])tint(s,PALETTE?.tint);
   const fohScenes=[
@@ -642,6 +693,7 @@ function FurnitureModels(){
    serviceTrolleyGltf.scene,lavaboDoubleGltf.scene,lavaboSingleGltf.scene,wcToiletGltf.scene,elevatorPortalGltf.scene,
   ];
   for(const s of fohScenes)prepFohGlb(s);
+  const equip:Record<string,T.Object3D>={};EQUIP_NAMES.forEach((n,i)=>{const s=equipGltfs[i].scene;prepEquip(s);equip[n]=s;});
   return {
    chair:chairGltf.scene,roundTable:tableGltf.scene,table800:table800Gltf.scene,table1200:table1200Gltf.scene,
    roundTable1200:round1200Gltf.scene,flowerTable:flowerGltf.scene,barCounter:barGltf.scene,
@@ -649,12 +701,12 @@ function FurnitureModels(){
    sofaLounge:sofaLoungeGltf.scene,curvedBooth:curvedBoothGltf.scene,coffeeTable:coffeeTableGltf.scene,
    consoleLotus:consoleLotusGltf.scene,consoleOrchid:consoleOrchidGltf.scene,receptionDesk:receptionDeskGltf.scene,
    cabTall:cabTallGltf.scene,cabLow:cabLowGltf.scene,serviceTrolley:serviceTrolleyGltf.scene,
-   lavaboDouble:lavaboDoubleGltf.scene,lavaboSingle:lavaboSingleGltf.scene,wcToilet:wcToiletGltf.scene,elevatorPortal:elevatorPortalGltf.scene,loungeChair:loungeChairGltf.scene,
+   lavaboDouble:lavaboDoubleGltf.scene,lavaboSingle:lavaboSingleGltf.scene,wcToilet:wcToiletGltf.scene,elevatorPortal:elevatorPortalGltf.scene,loungeChair:loungeChairGltf.scene,equip,
   };
- },[chairGltf,tableGltf,table800Gltf,table1200Gltf,round1200Gltf,flowerGltf,barGltf,barStoolGltf,displayIslandGltf,banqNorthGltf,banqWestGltf,sofaLoungeGltf,curvedBoothGltf,coffeeTableGltf,consoleLotusGltf,consoleOrchidGltf,receptionDeskGltf,cabTallGltf,cabLowGltf,serviceTrolleyGltf,lavaboDoubleGltf,lavaboSingleGltf,wcToiletGltf,elevatorPortalGltf,loungeChairGltf]);
+ },[chairGltf,tableGltf,table800Gltf,table1200Gltf,round1200Gltf,flowerGltf,barGltf,barStoolGltf,displayIslandGltf,banqNorthGltf,banqWestGltf,sofaLoungeGltf,curvedBoothGltf,coffeeTableGltf,consoleLotusGltf,consoleOrchidGltf,receptionDeskGltf,cabTallGltf,cabLowGltf,serviceTrolleyGltf,lavaboDoubleGltf,lavaboSingleGltf,wcToiletGltf,elevatorPortalGltf,loungeChairGltf,equipGltfs]);
  const mode=useGame(s=>s.camera),wallMode=useWallMode();const cut=wallMode!=='full';const pack=useContent(s=>s.pack);const movableIds=useMemo(()=>new Set(pack.instances.filter(i=>['dining_table_2','dining_chair','service_trolley'].includes(i.definitionId)).map(i=>i.id)),[pack]);const layout=useSimulation(s=>Object.entries(s.bodies).filter(([id])=>movableIds.has(id)).map(([id,b])=>[id,...b.relation.position,b.relation.yaw].join(',')).join(';'));
- const root=useMemo(()=>{const g=new T.Group();for(const it of [...plan.items,...pack.instances.filter(i=>['dining_chair','service_trolley'].includes(i.definitionId)).map(i=>{const d=pack.definitions.find(d=>d.id===i.definitionId)!;return {id:i.id,catalogKey:i.definitionId,name:d.name,x:i.position[0],y:i.position[2],w:Number(d.properties.width),h:Number(d.properties.height),d:Number(d.properties.depth),rot:-i.rotation[1]*180/Math.PI,fixed:false,mep:{}};})].filter(i=>furnitureTypes.has(i.catalogKey)&&!modelledIds.has(i.id)&&pack.definitions.find(d=>d.id===i.catalogKey)?.asset.kind!=='glb')){const obj=build(it,models);if(['credenza_sideboard','waiter_station','reception_cashier'].includes(it.catalogKey)&&!(it as PlanItem).style){const pivot=new T.Group();pivot.name='CabinetDoor';pivot.userData.batchSkip=true;pivot.position.set(-it.w*.465,it.h*.46,it.d*.49);const panel=new T.Mesh(new T.BoxGeometry(it.w*.93,it.h*.74,.035),mat(oak));panel.position.x=it.w*.465;panel.castShadow=true;const handle=new T.Mesh(new T.BoxGeometry(.10,.018,.025),mat(gold));handle.position.set(it.w*.83,0,.03);pivot.add(panel,handle);obj.add(pivot);}obj.name=it.id;obj.userData.entityId=it.id;obj.userData.overhead=it.catalogKey==='heating_lamp_ceiling';obj.userData.batchSkip=obj.userData.overhead;const pose=transform(it.id);obj.position.set(...pose.position);obj.rotation.y=pose.yaw;// Cutaway views: anything taller than the cut walls is cut to the same 1.05 m datum.
-if(cut&&it.h>1.3&&it.catalogKey!=='heating_lamp_ceiling')obj.scale.y=1.05/it.h;g.add(obj);}return g;},[pack,layout,cut,models]);
+ const root=useMemo(()=>{const g=new T.Group();for(const it of [...plan.items,...pack.instances.filter(i=>['dining_chair','service_trolley'].includes(i.definitionId)).map(i=>{const d=pack.definitions.find(d=>d.id===i.definitionId)!;return {id:i.id,catalogKey:i.definitionId,name:d.name,x:i.position[0],y:i.position[2],w:Number(d.properties.width),h:Number(d.properties.height),d:Number(d.properties.depth),rot:-i.rotation[1]*180/Math.PI,fixed:false,mep:{}};})].filter(i=>furnitureTypes.has(i.catalogKey)&&!modelledIds.has(i.id)&&pack.definitions.find(d=>d.id===i.catalogKey)?.asset.kind!=='glb')){const obj=build(it,models,cut);if(['credenza_sideboard','waiter_station','reception_cashier'].includes(it.catalogKey)&&!(it as PlanItem).style){const pivot=new T.Group();pivot.name='CabinetDoor';pivot.userData.batchSkip=true;pivot.position.set(-it.w*.465,it.h*.46,it.d*.49);const panel=new T.Mesh(new T.BoxGeometry(it.w*.93,it.h*.74,.035),mat(oak));panel.position.x=it.w*.465;panel.castShadow=true;const handle=new T.Mesh(new T.BoxGeometry(.10,.018,.025),mat(gold));handle.position.set(it.w*.83,0,.03);pivot.add(panel,handle);obj.add(pivot);}obj.name=it.id;obj.userData.entityId=it.id;obj.userData.overhead=it.catalogKey==='heating_lamp_ceiling';obj.userData.batchSkip=obj.userData.overhead;const pose=transform(it.id);obj.position.set(...pose.position);obj.rotation.y=pose.yaw;// Cutaway views: anything taller than the cut walls is cut to the same 1.05 m datum.
+if(cut&&it.h>1.3&&it.catalogKey!=='heating_lamp_ceiling'&&!equipFor(it as PlanItem)&&!(cutAware.has(it.catalogKey)&&(hotelTypes.has(it.catalogKey)||(it as PlanItem).style==='vanity')))obj.scale.y=1.05/it.h;g.add(obj);}return g;},[pack,layout,cut,models]);
  const lifts=useMemo(()=>root.children.flatMap(o=>{const car=o.getObjectByName('LiftCar');return car?[{id:o.name,car,leaves:[-1,1].map(s=>({s,o:o.getObjectByName('LiftLeaf'+s)!}))}]:[];}),[root]);
  useFrame(()=>{for(const l of lifts){const v=T.MathUtils.smoothstep(doorOpen(l.id),0,1);l.car.visible=carVisible(l.id);for(const f of l.leaves)f.o.position.x=f.s*v*.5;}});
  useFrame((_,dt)=>{for(const o of root.children){const door=o.getObjectByName('CabinetDoor');if(door)door.rotation.y=T.MathUtils.damp(door.rotation.y,body(o.name)?.states.open?-1.35:0,7,dt);}});

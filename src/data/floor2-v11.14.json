@@ -1,0 +1,1679 @@
+{
+ "id": "f2-v11.14",
+ "name": "SOLAVITA · Tầng 2 · Spa, gym, sound healing",
+ "scale": 45,
+ "room": {
+  "width": 22.25,
+  "depth": 18.8,
+  "height": 3.2,
+  "walls": [
+   [
+    0,
+    0.6
+   ],
+   [
+    4.62,
+    0.72
+   ],
+   [
+    4.62,
+    -0.15
+   ],
+   [
+    13.05,
+    -0.05
+   ],
+   [
+    13.08,
+    1.35
+   ],
+   [
+    21.75,
+    1.88
+   ],
+   [
+    21.75,
+    3.78
+   ],
+   [
+    20.55,
+    3.82
+   ],
+   [
+    20.5,
+    6.2
+   ],
+   [
+    13.65,
+    6.18
+   ],
+   [
+    13.6,
+    11.6
+   ],
+   [
+    13.55,
+    18.3
+   ],
+   [
+    5.4,
+    18.3
+   ],
+   [
+    0,
+    18.3
+   ]
+  ],
+  "edges": [
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "solid",
+   "glazed",
+   "glazed",
+   "solid",
+   "solid"
+  ],
+  "doors": []
+ },
+ "items": [
+  {
+   "id": "f2w_lift_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường bắc giếng thang 1",
+   "x": 1.67,
+   "y": 2.96,
+   "w": 2.561,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.34,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây giếng thang",
+   "x": 0.25,
+   "y": 6.63,
+   "w": 7.143,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_1a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (bắc)",
+   "x": 3.045,
+   "y": 3.305,
+   "w": 0.751,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 92.29,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_1b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (nam)",
+   "x": 3.005,
+   "y": 5.09,
+   "w": 0.94,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.83,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 1 / 2",
+   "x": 1.6,
+   "y": 5.435,
+   "w": 2.601,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.54,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_2a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 (bắc)",
+   "x": 2.78,
+   "y": 5.88,
+   "w": 0.6,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.91,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_23e",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 / 3",
+   "x": 2.72,
+   "y": 7.875,
+   "w": 1.351,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.7,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 2 / 3",
+   "x": 1.435,
+   "y": 7.8,
+   "w": 2.371,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.45,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_3b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 3 (nam)",
+   "x": 2.66,
+   "y": 9.915,
+   "w": 0.73,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.57,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2w_lift_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam giếng thang 3",
+   "x": 1.325,
+   "y": 10.155,
+   "w": 2.451,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.64,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2_lift_1",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy hàng (giếng 1)",
+   "x": 1.85,
+   "y": 4.15,
+   "w": 2.1,
+   "d": 2.2,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2_lift_2",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 2)",
+   "x": 1.62,
+   "y": 6.69,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2_lift_3",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 3)",
+   "x": 1.55,
+   "y": 9.05,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2_stairs_1",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+   "x": 1.87,
+   "y": 1.75,
+   "w": 3.28,
+   "d": 1.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.78,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f2_stairs_2",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ 2 (phía Tây Nam)",
+   "x": 1.08,
+   "y": 15.1,
+   "w": 2.9,
+   "d": 1.7,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.9,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_col_1c",
+   "catalogKey": "column_square",
+   "name": "Cột K1-C",
+   "x": 0.19,
+   "y": 2.86,
+   "w": 0.4,
+   "d": 0.4,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_2c",
+   "catalogKey": "column_square",
+   "name": "Cột K2-C",
+   "x": 4.8,
+   "y": 2.91,
+   "w": 0.35,
+   "d": 0.96,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_3c",
+   "catalogKey": "column_square",
+   "name": "Cột K3-C",
+   "x": 9.09,
+   "y": 3.05,
+   "w": 0.43,
+   "d": 0.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_4c",
+   "catalogKey": "column_square",
+   "name": "Cột K4-C",
+   "x": 13.77,
+   "y": 3.36,
+   "w": 0.43,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_5c",
+   "catalogKey": "column_square",
+   "name": "Cột K5-C",
+   "x": 18.0,
+   "y": 3.5,
+   "w": 0.56,
+   "d": 0.66,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_6c",
+   "catalogKey": "column_square",
+   "name": "Cột K6-C",
+   "x": 20.52,
+   "y": 3.62,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_w1",
+   "catalogKey": "column_square",
+   "name": "Cột tây 1",
+   "x": 0.16,
+   "y": 11.42,
+   "w": 0.42,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_1a",
+   "catalogKey": "column_square",
+   "name": "Cột góc Tây Nam",
+   "x": 0.19,
+   "y": 16.79,
+   "w": 0.4,
+   "d": 0.42,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_2b",
+   "catalogKey": "column_square",
+   "name": "Cột K2-B",
+   "x": 4.52,
+   "y": 11.06,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_wc",
+   "catalogKey": "column_square",
+   "name": "Cột cạnh bàn decor",
+   "x": 4.04,
+   "y": 11.87,
+   "w": 0.46,
+   "d": 0.46,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_2a",
+   "catalogKey": "column_square",
+   "name": "Cột K2-A",
+   "x": 4.06,
+   "y": 16.6,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_bar_n",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee bắc",
+   "x": 8.91,
+   "y": 11.05,
+   "w": 0.46,
+   "d": 0.52,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_bar_w",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee tây",
+   "x": 7.66,
+   "y": 11.81,
+   "w": 0.58,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_bar_e",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee đông",
+   "x": 11.12,
+   "y": 11.3,
+   "w": 0.62,
+   "d": 1.08,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_e1",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 1",
+   "x": 13.46,
+   "y": 10.88,
+   "w": 0.47,
+   "d": 0.5,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_e2",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 2",
+   "x": 13.58,
+   "y": 11.53,
+   "w": 0.5,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_4a",
+   "catalogKey": "column_square",
+   "name": "Cột K4-A",
+   "x": 13.46,
+   "y": 14.35,
+   "w": 0.56,
+   "d": 0.51,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_3a",
+   "catalogKey": "column_square",
+   "name": "Cột K3-A",
+   "x": 7.77,
+   "y": 16.5,
+   "w": 0.53,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2_col_p23",
+   "catalogKey": "column_square",
+   "name": "Cột mặt nam",
+   "x": 11.26,
+   "y": 16.41,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f2w_1",
+   "catalogKey": "partition_wall",
+   "name": "Tường 1",
+   "x": 5.078,
+   "y": 14.361,
+   "w": 7.49,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_2",
+   "catalogKey": "partition_wall",
+   "name": "Tường 2",
+   "x": 10.665,
+   "y": 4.385,
+   "w": 3.96,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_3",
+   "catalogKey": "partition_wall",
+   "name": "Tường 3",
+   "x": 6.351,
+   "y": 2.101,
+   "w": 4.44,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_4",
+   "catalogKey": "partition_wall",
+   "name": "Tường 4",
+   "x": 8.725,
+   "y": 10.75,
+   "w": 4.08,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_5",
+   "catalogKey": "partition_wall",
+   "name": "Tường 5",
+   "x": 9.873,
+   "y": 5.713,
+   "w": 3.53,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_6",
+   "catalogKey": "partition_wall",
+   "name": "Tường 6",
+   "x": 3.215,
+   "y": 14.7,
+   "w": 3.23,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_7",
+   "catalogKey": "partition_wall",
+   "name": "Tường 7",
+   "x": 8.909,
+   "y": 1.346,
+   "w": 2.85,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 93.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_8",
+   "catalogKey": "partition_wall",
+   "name": "Tường 8",
+   "x": 5.837,
+   "y": 5.598,
+   "w": 2.3,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 179.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_9",
+   "catalogKey": "partition_wall",
+   "name": "Tường 9",
+   "x": 4.779,
+   "y": 4.457,
+   "w": 2.22,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_10",
+   "catalogKey": "partition_wall",
+   "name": "Tường 10",
+   "x": 4.675,
+   "y": 1.219,
+   "w": 2.43,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_11",
+   "catalogKey": "partition_wall",
+   "name": "Tường 11",
+   "x": 12.162,
+   "y": 10.855,
+   "w": 2.09,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường 12",
+   "x": 6.844,
+   "y": 9.753,
+   "w": 1.92,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_13",
+   "catalogKey": "partition_wall",
+   "name": "Tường 13",
+   "x": 6.943,
+   "y": 6.37,
+   "w": 1.56,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 93.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_14",
+   "catalogKey": "partition_wall",
+   "name": "Tường 14",
+   "x": 7.064,
+   "y": 4.282,
+   "w": 1.43,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_15",
+   "catalogKey": "partition_wall",
+   "name": "Tường 15",
+   "x": 13.741,
+   "y": 2.202,
+   "w": 1.52,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_16",
+   "catalogKey": "partition_wall",
+   "name": "Tường 16",
+   "x": 13.69,
+   "y": 4.231,
+   "w": 1.29,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 89.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_17",
+   "catalogKey": "partition_wall",
+   "name": "Tường 17",
+   "x": 13.452,
+   "y": 11.223,
+   "w": 0.465,
+   "d": 0.16,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_18",
+   "catalogKey": "partition_wall",
+   "name": "Tường 18",
+   "x": 3.761,
+   "y": 15.227,
+   "w": 1.02,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 3.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_19",
+   "catalogKey": "partition_wall",
+   "name": "Tường 19",
+   "x": 4.059,
+   "y": 11.13,
+   "w": 1.09,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 89.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_20",
+   "catalogKey": "partition_wall",
+   "name": "Tường 20",
+   "x": 13.192,
+   "y": 5.81,
+   "w": 1.0,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 179.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_21",
+   "catalogKey": "partition_wall",
+   "name": "Tường 21",
+   "x": 8.833,
+   "y": 3.906,
+   "w": 0.87,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 89.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_22",
+   "catalogKey": "partition_wall",
+   "name": "Tường 22",
+   "x": 3.538,
+   "y": 16.27,
+   "w": 0.87,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 179.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường 23",
+   "x": 4.648,
+   "y": 16.561,
+   "w": 0.68,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 179.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_24",
+   "catalogKey": "partition_wall",
+   "name": "Tường 24",
+   "x": 5.12,
+   "y": 3.289,
+   "w": 0.52,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_25",
+   "catalogKey": "partition_wall",
+   "name": "Tường 25",
+   "x": 13.251,
+   "y": 11.589,
+   "w": 0.57,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_26",
+   "catalogKey": "partition_wall",
+   "name": "Tường 26",
+   "x": 3.483,
+   "y": 11.69,
+   "w": 0.6,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 179.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_27",
+   "catalogKey": "partition_wall",
+   "name": "Tường 27",
+   "x": 3.801,
+   "y": 16.964,
+   "w": 0.61,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_28",
+   "catalogKey": "partition_wall",
+   "name": "Tường 28",
+   "x": 4.979,
+   "y": 11.118,
+   "w": 0.52,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2w_29",
+   "catalogKey": "partition_wall",
+   "name": "Tường 29",
+   "x": 3.295,
+   "y": 11.951,
+   "w": 0.43,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_door_single_1",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 3.26,
+   "y": 12.625,
+   "w": 0.92,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_reception_desk_1",
+   "catalogKey": "reception_desk",
+   "name": "Quầy lễ tân spa (Receptionist)",
+   "x": 5.95,
+   "y": 7.0,
+   "w": 1.3,
+   "d": 0.5,
+   "h": 1.05,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_office_chair_1",
+   "catalogKey": "office_chair",
+   "name": "Ghế lễ tân",
+   "x": 5.95,
+   "y": 6.45,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_armchair_1",
+   "catalogKey": "armchair",
+   "name": "Ghế nghỉ trước trị liệu",
+   "x": 7.45,
+   "y": 10.25,
+   "w": 0.66,
+   "d": 0.66,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_armchair_2",
+   "catalogKey": "armchair",
+   "name": "Ghế nghỉ trước trị liệu",
+   "x": 9.1,
+   "y": 10.25,
+   "w": 0.66,
+   "d": 0.66,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_side_table_1",
+   "catalogKey": "side_table",
+   "name": "Bàn 500",
+   "x": 8.28,
+   "y": 10.05,
+   "w": 0.5,
+   "d": 0.5,
+   "h": 0.52,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_sofa_lounge_1",
+   "catalogKey": "sofa_lounge",
+   "name": "Sofa nghỉ sau trị liệu",
+   "x": 10.85,
+   "y": 10.3,
+   "w": 1.8,
+   "d": 0.8,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_sofa_lounge_2",
+   "catalogKey": "sofa_lounge",
+   "name": "Sofa nghỉ sau trị liệu",
+   "x": 12.15,
+   "y": 8.9,
+   "w": 2.1,
+   "d": 0.8,
+   "h": 0.8,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_lounge_table_1",
+   "catalogKey": "lounge_table",
+   "name": "Bàn 1.08 x 1.6 m",
+   "x": 10.6,
+   "y": 8.85,
+   "w": 1.08,
+   "d": 1.6,
+   "h": 0.42,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_side_table_2",
+   "catalogKey": "side_table",
+   "name": "Bàn TT",
+   "x": 12.25,
+   "y": 10.25,
+   "w": 0.44,
+   "d": 0.44,
+   "h": 0.52,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_storage_shelf_1",
+   "catalogKey": "storage_shelf",
+   "name": "Tủ cao 1080",
+   "x": 12.95,
+   "y": 9.0,
+   "w": 3.2,
+   "d": 0.4,
+   "h": 1.08,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_massage_bed_1",
+   "catalogKey": "massage_bed",
+   "name": "Giường trị liệu 1 (1.9 x 0.8 m)",
+   "x": 7.7,
+   "y": 2.45,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.72,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_massage_bed_2",
+   "catalogKey": "massage_bed",
+   "name": "Giường trị liệu 2 (1.9 x 0.8 m)",
+   "x": 10.45,
+   "y": 2.45,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.72,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_massage_bed_3",
+   "catalogKey": "massage_bed",
+   "name": "Giường trị liệu 3 (1.9 x 0.8 m)",
+   "x": 12.2,
+   "y": 2.45,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.72,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wardrobe_1",
+   "catalogKey": "wardrobe",
+   "name": "Tủ đồ phòng trị liệu",
+   "x": 7.1,
+   "y": 0.25,
+   "w": 1.4,
+   "d": 0.45,
+   "h": 2.0,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wardrobe_2",
+   "catalogKey": "wardrobe",
+   "name": "Tủ đồ phòng couple",
+   "x": 12.1,
+   "y": 0.25,
+   "w": 1.4,
+   "d": 0.45,
+   "h": 2.0,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wc_lavabo_1",
+   "catalogKey": "wc_lavabo",
+   "name": "Lavabo đôi phòng couple",
+   "x": 10.2,
+   "y": 0.3,
+   "w": 1.4,
+   "d": 0.5,
+   "h": 0.85,
+   "rot": 1.4,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_1",
+   "catalogKey": "floor_mat",
+   "name": "Nệm sound healing 1 (1.9 x 0.8 m)",
+   "x": 15.0,
+   "y": 4.0,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.16,
+   "rot": 1.4,
+   "fixed": true,
+   "style": "sound",
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_2",
+   "catalogKey": "floor_mat",
+   "name": "Nệm sound healing 2 (1.9 x 0.8 m)",
+   "x": 16.15,
+   "y": 4.0,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.16,
+   "rot": 1.4,
+   "fixed": true,
+   "style": "sound",
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_3",
+   "catalogKey": "floor_mat",
+   "name": "Nệm sound healing 3 (1.9 x 0.8 m)",
+   "x": 17.2,
+   "y": 4.0,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.16,
+   "rot": 1.4,
+   "fixed": true,
+   "style": "sound",
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_4",
+   "catalogKey": "floor_mat",
+   "name": "Nệm sound healing 4 (1.9 x 0.8 m)",
+   "x": 18.9,
+   "y": 4.0,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 0.16,
+   "rot": 1.4,
+   "fixed": true,
+   "style": "sound",
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_storage_shelf_2",
+   "catalogKey": "storage_shelf",
+   "name": "Tủ cao sound healing",
+   "x": 16.8,
+   "y": 2.1,
+   "w": 5.0,
+   "d": 0.4,
+   "h": 1.8,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wardrobe_3",
+   "catalogKey": "wardrobe",
+   "name": "Tủ cao 1.08 m",
+   "x": 20.2,
+   "y": 4.9,
+   "w": 1.9,
+   "d": 0.45,
+   "h": 1.08,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_treadmill_1",
+   "catalogKey": "treadmill",
+   "name": "Máy chạy bộ 1 (nhìn ra kính)",
+   "x": 12.2,
+   "y": 12.75,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 1.4,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_treadmill_2",
+   "catalogKey": "treadmill",
+   "name": "Máy chạy bộ 2 (nhìn ra kính)",
+   "x": 12.2,
+   "y": 13.75,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 1.4,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_treadmill_3",
+   "catalogKey": "treadmill",
+   "name": "Máy chạy bộ 3 (nhìn ra kính)",
+   "x": 12.2,
+   "y": 15.55,
+   "w": 0.8,
+   "d": 1.9,
+   "h": 1.4,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_exercise_bike_1",
+   "catalogKey": "exercise_bike",
+   "name": "Xe đạp tập 1",
+   "x": 6.3,
+   "y": 17.55,
+   "w": 0.6,
+   "d": 1.2,
+   "h": 1.2,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_exercise_bike_2",
+   "catalogKey": "exercise_bike",
+   "name": "Xe đạp tập 2",
+   "x": 7.0,
+   "y": 17.55,
+   "w": 0.6,
+   "d": 1.2,
+   "h": 1.2,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_weight_rack_1",
+   "catalogKey": "weight_rack",
+   "name": "Giá tạ đơn",
+   "x": 6.0,
+   "y": 13.8,
+   "w": 1.8,
+   "d": 0.6,
+   "h": 1.2,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_gym_bench_1",
+   "catalogKey": "gym_bench",
+   "name": "Ghế tập tạ",
+   "x": 7.6,
+   "y": 13.6,
+   "w": 0.5,
+   "d": 1.3,
+   "h": 0.5,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_gym_bench_2",
+   "catalogKey": "gym_bench",
+   "name": "Ghế tập tạ",
+   "x": 9.0,
+   "y": 13.6,
+   "w": 0.5,
+   "d": 1.3,
+   "h": 0.5,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_5",
+   "catalogKey": "floor_mat",
+   "name": "Thảm tập 1",
+   "x": 9.2,
+   "y": 17.35,
+   "w": 0.7,
+   "d": 1.8,
+   "h": 0.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_floor_mat_6",
+   "catalogKey": "floor_mat",
+   "name": "Thảm tập 2",
+   "x": 10.1,
+   "y": 17.35,
+   "w": 0.7,
+   "d": 1.8,
+   "h": 0.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_vanity_mirror_1",
+   "catalogKey": "vanity_mirror",
+   "name": "Vách full gương gym",
+   "x": 5.55,
+   "y": 13.7,
+   "w": 3.2,
+   "d": 0.04,
+   "h": 2.2,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_locker_bank_1",
+   "catalogKey": "locker_bank",
+   "name": "Locker nam",
+   "x": 3.55,
+   "y": 12.0,
+   "w": 1.6,
+   "d": 0.5,
+   "h": 2.0,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_locker_bank_2",
+   "catalogKey": "locker_bank",
+   "name": "Locker",
+   "x": 5.1,
+   "y": 4.6,
+   "w": 1.4,
+   "d": 0.5,
+   "h": 2.0,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_luggage_bench_1",
+   "catalogKey": "luggage_bench",
+   "name": "Ghế ngồi thay đồ",
+   "x": 2.4,
+   "y": 17.75,
+   "w": 1.1,
+   "d": 0.4,
+   "h": 0.45,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wc_toilet_2",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC 1",
+   "x": 3.75,
+   "y": 15.75,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wc_toilet_3",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC 2",
+   "x": 0.9,
+   "y": 17.45,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_wc_toilet_4",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC 3",
+   "x": 5.25,
+   "y": 1.2,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_shower_1",
+   "catalogKey": "shower",
+   "name": "Tắm",
+   "x": 4.15,
+   "y": 17.75,
+   "w": 0.9,
+   "d": 0.9,
+   "h": 2.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  },
+  {
+   "id": "f2_shower_2",
+   "catalogKey": "shower",
+   "name": "Tắm",
+   "x": 5.2,
+   "y": 0.45,
+   "w": 0.9,
+   "d": 0.9,
+   "h": 2.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 5"
+   }
+  }
+ ],
+ "flows": [],
+ "bgImages": []
+}

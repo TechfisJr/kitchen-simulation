@@ -39,7 +39,7 @@ const BEAM_RUNS:BeamSeg[]=[
 export function CofferedCeiling(){
  const p=PALETTE;
  // Coffered timber beams enhance Indochine & Luxe; Zen keeps its signature stepped-circle coffers.
- const show=!!p&&p.column!=='shoji';
+ const show=!!p&&p.column!=='shoji'&&p.column!=='bamboo';
 
  const built=useMemo(()=>{
   if(!show)return null;

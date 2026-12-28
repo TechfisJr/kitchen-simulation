@@ -13,6 +13,7 @@ import {useGame,locomote} from '../game/store';
 import * as nav from '../game/navigation';
 import * as shiftApi from '../service/sim';
 import {ServiceWorld} from './ServiceWorld';
+import {AmbientPeople} from './AmbientPeople';
 import {LayoutGhosts,useLayoutEditor} from '../ui/LayoutEditor';
 import {useView} from '../ui/mode';
 import {usePrefs,useLook,useZoom,releasePointer} from '../ui/prefs';
@@ -28,6 +29,7 @@ import {ThemeDecor} from './ThemeDecor';
 import {RealismFX,useRealism} from './RealismFX';
 import {useLightingMode,getLightingPreset} from './lightingMode';
 import {WindowView} from './WindowView';
+import {CityScape} from './CityScape';
 /** Realistic themes: warm fills over the dining room, lounge, sofa and bar (drawing metres). */
 const DINING_FILLS=FLOOR.fills.map(p=>expand(...p));
 const KITCHEN_LIGHTS=FLOOR.serviceLights.map(p=>expand(...p));
@@ -211,4 +213,4 @@ function CameraRig(){
  return <>{mode==='top'&&<OrthographicCamera makeDefault position={[plan.room.width/2,30,plan.room.depth/2]} rotation={[-Math.PI/2,0,0]} zoom={topZoom} near={.05} far={150}/>}{(mode==='isometric'||mode==='top')&&<OrbitControls ref={controls} makeDefault enableDamping dampingFactor={.12} target={[focus[0],0,focus[1]]} enableRotate={mode==='isometric'} minDistance={2.5} maxDistance={55} minZoom={15} maxZoom={160} maxPolarAngle={mode==='top'?Math.PI:Math.PI*.46} minPolarAngle={mode==='top'?0:.15} screenSpacePanning={mode==='top'}/>}</>;
 }
 function Telemetry(){const {gl,scene,camera}=useThree();useEffect(()=>{(window as any).__kitchen={floor:FLOOR.id,theme:THEME.id,plan,game:useGame,travel:useTravel,checkPorts,nav,locomote,shift:shiftApi,view:useView,editor:useLayoutEditor,renderer:gl,scene,getCamera:()=>camera};return()=>{delete (window as any).__kitchen;};},[gl,scene,camera]);return null;}
-export const Scene=memo(function Scene(){return <><Lighting/>{!FLOOR.decor&&<ThemeDecor/>}<ObjectSelection>{FLOOR.decor?<FloorShell decor={FLOOR.decor}/>:<Architecture/>}<GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><TravellerHeight><Chefs/></TravellerHeight><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><CameraRig/><SimulationClock/><Telemetry/><WindowView/><RealismFX/><AdaptiveResolution/><GlassLod/></>;});
+export const Scene=memo(function Scene(){return <><Lighting/>{!FLOOR.decor&&<ThemeDecor/>}<ObjectSelection>{FLOOR.decor?<FloorShell decor={FLOOR.decor}/>:<Architecture/>}<GroundShadows/><Furniture/><Equipment/><EquipmentModels/><ConfiguredObjects/><RuntimeTray/><EquipmentEffects/><AnchorOverlay/><TravellerHeight><Chefs/></TravellerHeight><PathPreview/><LayoutGhosts/></ObjectSelection><ServiceWorld/><AmbientPeople/><CameraRig/><SimulationClock/><Telemetry/><WindowView/><CityScape/><RealismFX/><AdaptiveResolution/><GlassLod/></>;});

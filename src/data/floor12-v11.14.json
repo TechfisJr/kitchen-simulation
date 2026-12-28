@@ -1,0 +1,1244 @@
+{
+ "id": "f12-v11.14",
+ "name": "SOLAVITA · Tầng 12 · Phòng họp 42.6 m² và 58 m²",
+ "scale": 45,
+ "room": {
+  "width": 21.55,
+  "depth": 14.45,
+  "height": 3.2,
+  "walls": [
+   [
+    0,
+    0.6
+   ],
+   [
+    4.62,
+    0.72
+   ],
+   [
+    4.62,
+    2.85
+   ],
+   [
+    13.6,
+    2.92
+   ],
+   [
+    21.05,
+    3.0
+   ],
+   [
+    21.0,
+    9.5
+   ],
+   [
+    20.889,
+    10.222
+   ],
+   [
+    20.566,
+    10.877
+   ],
+   [
+    20.061,
+    11.404
+   ],
+   [
+    19.421,
+    11.755
+   ],
+   [
+    15.4,
+    11.75
+   ],
+   [
+    15.0,
+    12.7
+   ],
+   [
+    14.3,
+    13.5
+   ],
+   [
+    13.3,
+    13.95
+   ],
+   [
+    0,
+    13.95
+   ]
+  ],
+  "edges": [
+   "solid",
+   "solid",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "solid"
+  ],
+  "doors": []
+ },
+ "items": [
+  {
+   "id": "f12w_lift_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường bắc giếng thang 1",
+   "x": 1.67,
+   "y": 2.96,
+   "w": 2.561,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.34,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây giếng thang",
+   "x": 0.25,
+   "y": 6.63,
+   "w": 7.143,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_1a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (bắc)",
+   "x": 3.045,
+   "y": 3.305,
+   "w": 0.751,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 92.29,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_1b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (nam)",
+   "x": 3.005,
+   "y": 5.09,
+   "w": 0.94,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.83,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 1 / 2",
+   "x": 1.6,
+   "y": 5.435,
+   "w": 2.601,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.54,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_2a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 (bắc)",
+   "x": 2.78,
+   "y": 5.88,
+   "w": 0.6,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.91,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_23e",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 / 3",
+   "x": 2.72,
+   "y": 7.875,
+   "w": 1.351,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.7,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 2 / 3",
+   "x": 1.435,
+   "y": 7.8,
+   "w": 2.371,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.45,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_3b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 3 (nam)",
+   "x": 2.66,
+   "y": 9.915,
+   "w": 0.73,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.57,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12w_lift_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam giếng thang 3",
+   "x": 1.325,
+   "y": 10.155,
+   "w": 2.451,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.64,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12_lift_1",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy hàng (giếng 1)",
+   "x": 1.85,
+   "y": 4.15,
+   "w": 2.1,
+   "d": 2.2,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12_lift_2",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 2)",
+   "x": 1.62,
+   "y": 6.69,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12_lift_3",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 3)",
+   "x": 1.55,
+   "y": 9.05,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12_stairs_1",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+   "x": 1.87,
+   "y": 1.75,
+   "w": 3.28,
+   "d": 1.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.78,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f12_stairs_2",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ 2 (phía Tây Nam)",
+   "x": 1.12,
+   "y": 12.55,
+   "w": 2.7,
+   "d": 1.72,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.9,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_col_1c",
+   "catalogKey": "column_square",
+   "name": "Cột K1-C",
+   "x": 0.19,
+   "y": 2.86,
+   "w": 0.4,
+   "d": 0.4,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_2c",
+   "catalogKey": "column_square",
+   "name": "Cột K2-C",
+   "x": 4.8,
+   "y": 2.91,
+   "w": 0.35,
+   "d": 0.96,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_3c",
+   "catalogKey": "column_square",
+   "name": "Cột K3-C",
+   "x": 9.09,
+   "y": 3.05,
+   "w": 0.43,
+   "d": 0.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_4c",
+   "catalogKey": "column_square",
+   "name": "Cột K4-C",
+   "x": 13.77,
+   "y": 3.36,
+   "w": 0.43,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_5c",
+   "catalogKey": "column_square",
+   "name": "Cột K5-C",
+   "x": 18.0,
+   "y": 3.5,
+   "w": 0.56,
+   "d": 0.66,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_6c",
+   "catalogKey": "column_square",
+   "name": "Cột K6-C",
+   "x": 20.52,
+   "y": 3.62,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_w1",
+   "catalogKey": "column_square",
+   "name": "Cột tây 1",
+   "x": 0.16,
+   "y": 11.42,
+   "w": 0.42,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_2b",
+   "catalogKey": "column_square",
+   "name": "Cột K2-B",
+   "x": 4.52,
+   "y": 11.06,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_wc",
+   "catalogKey": "column_square",
+   "name": "Cột cạnh bàn decor",
+   "x": 4.04,
+   "y": 11.87,
+   "w": 0.46,
+   "d": 0.46,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_bar_n",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee bắc",
+   "x": 8.91,
+   "y": 11.05,
+   "w": 0.46,
+   "d": 0.52,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_bar_e",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee đông",
+   "x": 11.12,
+   "y": 11.3,
+   "w": 0.62,
+   "d": 1.08,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_e1",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 1",
+   "x": 13.46,
+   "y": 10.88,
+   "w": 0.47,
+   "d": 0.5,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_col_e2",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 2",
+   "x": 13.58,
+   "y": 11.53,
+   "w": 0.5,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f12_partition_wall_1",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 13.75,
+   "y": 6.95,
+   "w": 7.906,
+   "d": 0.14,
+   "h": 3.2,
+   "rot": 92.17,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_2",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 9.3,
+   "y": 3.85,
+   "w": 1.7,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_3",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 9.3,
+   "y": 5.8,
+   "w": 0.8,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_4",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 5.925,
+   "y": 6.305,
+   "w": 0.95,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.6,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_5",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 8.3,
+   "y": 6.315,
+   "w": 2.0,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.29,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_6",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 5.445,
+   "y": 6.76,
+   "w": 0.88,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.65,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_7",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 5.425,
+   "y": 10.325,
+   "w": 2.25,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_8",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 9.29,
+   "y": 7.91,
+   "w": 3.18,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.36,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_9",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 9.255,
+   "y": 11.025,
+   "w": 0.85,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.67,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_10",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 8.15,
+   "y": 11.54,
+   "w": 7.1,
+   "d": 0.12,
+   "h": 3.2,
+   "rot": 0.65,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_partition_wall_11",
+   "catalogKey": "partition_wall",
+   "name": "Vách phòng họp / sảnh",
+   "x": 13.3,
+   "y": 11.61,
+   "w": 0.201,
+   "d": 0.12,
+   "h": 3.2,
+   "rot": 5.71,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_door_double_1",
+   "catalogKey": "door_double",
+   "name": "Cửa 2 cánh P.họp 42.6 m²",
+   "x": 12.45,
+   "y": 11.59,
+   "w": 1.45,
+   "d": 0.12,
+   "h": 2.4,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_door_double_2",
+   "catalogKey": "door_double",
+   "name": "Cửa 2 cánh P.họp 58 m²",
+   "x": 14.55,
+   "y": 11.66,
+   "w": 1.5,
+   "d": 0.12,
+   "h": 2.4,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_door_double_3",
+   "catalogKey": "door_double",
+   "name": "Cửa xoay sảnh tầng",
+   "x": 5.44,
+   "y": 8.2,
+   "w": 1.9,
+   "d": 0.12,
+   "h": 2.4,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_door_single_4",
+   "catalogKey": "door_single",
+   "name": "Cửa sảnh tầng",
+   "x": 6.85,
+   "y": 6.31,
+   "w": 0.85,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_door_single_5",
+   "catalogKey": "door_single",
+   "name": "Cửa P.họp từ sảnh",
+   "x": 9.27,
+   "y": 10.05,
+   "w": 0.95,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_meeting_table_1",
+   "catalogKey": "meeting_table",
+   "name": "Bàn họp P.họp 42.6 m²",
+   "x": 10.85,
+   "y": 7.1,
+   "w": 1.3,
+   "d": 4.4,
+   "h": 0.75,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_1",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 9.65,
+   "y": 5.3,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_2",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 9.65,
+   "y": 6.2,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_3",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 9.65,
+   "y": 7.1,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_4",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 9.65,
+   "y": 8.0,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_5",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 9.65,
+   "y": 8.9,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_6",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 12.1,
+   "y": 5.3,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_7",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 12.1,
+   "y": 6.2,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_8",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 12.1,
+   "y": 7.1,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_9",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 12.1,
+   "y": 8.0,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_10",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 12.1,
+   "y": 8.9,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_meeting_table_2",
+   "catalogKey": "meeting_table",
+   "name": "Bàn họp P.họp 58 m²",
+   "x": 17.35,
+   "y": 7.3,
+   "w": 1.0,
+   "d": 4.4,
+   "h": 0.75,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_11",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 5.35,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_12",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 6.05,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_13",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 6.8,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_14",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 7.55,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_15",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 8.3,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_16",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 16.45,
+   "y": 9.0,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_17",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 5.35,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_18",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 6.05,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_19",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 6.8,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_20",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 7.55,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_21",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 8.3,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_22",
+   "catalogKey": "office_chair",
+   "name": "Ghế họp",
+   "x": 18.3,
+   "y": 9.0,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_23",
+   "catalogKey": "office_chair",
+   "name": "Ghế đầu bàn",
+   "x": 17.0,
+   "y": 4.4,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 1.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_office_chair_24",
+   "catalogKey": "office_chair",
+   "name": "Ghế đầu bàn",
+   "x": 17.7,
+   "y": 4.4,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 1.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_lobby_console_1",
+   "catalogKey": "lobby_console",
+   "name": "Tủ thoáng TT",
+   "x": 19.9,
+   "y": 8.75,
+   "w": 1.5,
+   "d": 0.35,
+   "h": 0.85,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_lobby_console_2",
+   "catalogKey": "lobby_console",
+   "name": "Bàn console sảnh",
+   "x": 6.7,
+   "y": 3.5,
+   "w": 1.4,
+   "d": 0.4,
+   "h": 0.85,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_lobby_console_3",
+   "catalogKey": "lobby_console",
+   "name": "Bàn console sảnh thang",
+   "x": 3.35,
+   "y": 12.45,
+   "w": 1.2,
+   "d": 0.4,
+   "h": 0.85,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_reception_desk_1",
+   "catalogKey": "reception_desk",
+   "name": "Quầy đón khách tầng họp",
+   "x": 7.0,
+   "y": 12.75,
+   "w": 1.3,
+   "d": 0.6,
+   "h": 1.05,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_wc_toilet_1",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC",
+   "x": 8.85,
+   "y": 5.45,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  },
+  {
+   "id": "f12_wc_toilet_2",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu WC",
+   "x": 3.5,
+   "y": 13.35,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 17"
+   }
+  }
+ ],
+ "flows": [],
+ "bgImages": []
+}

@@ -1,0 +1,2068 @@
+{
+ "id": "f9-v11.14",
+ "name": "SOLAVITA · Tầng 9 (và 10) · 4 phòng khách sạn A B C D",
+ "scale": 45,
+ "room": {
+  "width": 21.6,
+  "depth": 18.9,
+  "height": 3.2,
+  "walls": [
+   [
+    0,
+    0.6
+   ],
+   [
+    4.62,
+    0.72
+   ],
+   [
+    4.62,
+    2.8
+   ],
+   [
+    13.6,
+    2.86
+   ],
+   [
+    21.1,
+    2.98
+   ],
+   [
+    20.88,
+    9.4
+   ],
+   [
+    20.783,
+    10.08
+   ],
+   [
+    20.499,
+    10.706
+   ],
+   [
+    20.052,
+    11.227
+   ],
+   [
+    19.477,
+    11.602
+   ],
+   [
+    15.35,
+    11.68
+   ],
+   [
+    15.28,
+    14.4
+   ],
+   [
+    15.05,
+    15.8
+   ],
+   [
+    14.5,
+    16.9
+   ],
+   [
+    13.6,
+    17.75
+   ],
+   [
+    12.5,
+    18.25
+   ],
+   [
+    11.3,
+    18.4
+   ],
+   [
+    10.0,
+    18.12
+   ],
+   [
+    0.05,
+    18.12
+   ]
+  ],
+  "edges": [
+   "solid",
+   "solid",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "glazed",
+   "solid"
+  ],
+  "doors": []
+ },
+ "items": [
+  {
+   "id": "f9w_lift_n",
+   "catalogKey": "partition_wall",
+   "name": "Tường bắc giếng thang 1",
+   "x": 1.67,
+   "y": 2.96,
+   "w": 2.561,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.34,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_w",
+   "catalogKey": "partition_wall",
+   "name": "Tường tây giếng thang",
+   "x": 0.25,
+   "y": 6.63,
+   "w": 7.143,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_1a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (bắc)",
+   "x": 3.045,
+   "y": 3.305,
+   "w": 0.751,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 92.29,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_1b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 1 (nam)",
+   "x": 3.005,
+   "y": 5.09,
+   "w": 0.94,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.83,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 1 / 2",
+   "x": 1.6,
+   "y": 5.435,
+   "w": 2.601,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.54,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_2a",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 (bắc)",
+   "x": 2.78,
+   "y": 5.88,
+   "w": 0.6,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.91,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_23e",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 2 / 3",
+   "x": 2.72,
+   "y": 7.875,
+   "w": 1.351,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.7,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường giếng thang 2 / 3",
+   "x": 1.435,
+   "y": 7.8,
+   "w": 2.371,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.45,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_3b",
+   "catalogKey": "partition_wall",
+   "name": "Trụ cửa thang 3 (nam)",
+   "x": 2.66,
+   "y": 9.915,
+   "w": 0.73,
+   "d": 0.2,
+   "h": 3.2,
+   "rot": 91.57,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9w_lift_s",
+   "catalogKey": "partition_wall",
+   "name": "Tường nam giếng thang 3",
+   "x": 1.325,
+   "y": 10.155,
+   "w": 2.451,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.64,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9_lift_1",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy hàng (giếng 1)",
+   "x": 1.85,
+   "y": 4.15,
+   "w": 2.1,
+   "d": 2.2,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9_lift_2",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 2)",
+   "x": 1.62,
+   "y": 6.69,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9_lift_3",
+   "catalogKey": "elevator_door_bank",
+   "name": "Thang máy khách (giếng 3)",
+   "x": 1.55,
+   "y": 9.05,
+   "w": 2.0,
+   "d": 2.0,
+   "h": 2.8,
+   "rot": 271.6,
+   "fixed": true,
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9_stairs_1",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ thoát hiểm 1 (20 bậc)",
+   "x": 1.87,
+   "y": 1.75,
+   "w": 3.28,
+   "d": 1.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.78,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "lõi thang chung (tầng 1)"
+   }
+  },
+  {
+   "id": "f9_stairs_2",
+   "catalogKey": "staircase_fire_exit",
+   "name": "Cầu thang bộ 2 (phía Tây Nam)",
+   "x": 1.08,
+   "y": 15.1,
+   "w": 2.9,
+   "d": 1.7,
+   "h": 3.2,
+   "rot": 91.6,
+   "fixed": true,
+   "params": {
+    "landing": 0.9,
+    "risers": 20,
+    "flights": 2
+   },
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_col_1c",
+   "catalogKey": "column_square",
+   "name": "Cột K1-C",
+   "x": 0.19,
+   "y": 2.86,
+   "w": 0.4,
+   "d": 0.4,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_2c",
+   "catalogKey": "column_square",
+   "name": "Cột K2-C",
+   "x": 4.8,
+   "y": 2.91,
+   "w": 0.35,
+   "d": 0.96,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_3c",
+   "catalogKey": "column_square",
+   "name": "Cột K3-C",
+   "x": 9.09,
+   "y": 3.05,
+   "w": 0.43,
+   "d": 0.92,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_4c",
+   "catalogKey": "column_square",
+   "name": "Cột K4-C",
+   "x": 13.77,
+   "y": 3.36,
+   "w": 0.43,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_5c",
+   "catalogKey": "column_square",
+   "name": "Cột K5-C",
+   "x": 18.0,
+   "y": 3.5,
+   "w": 0.56,
+   "d": 0.66,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_6c",
+   "catalogKey": "column_square",
+   "name": "Cột K6-C",
+   "x": 20.52,
+   "y": 3.62,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_w1",
+   "catalogKey": "column_square",
+   "name": "Cột tây 1",
+   "x": 0.16,
+   "y": 11.42,
+   "w": 0.42,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_1a",
+   "catalogKey": "column_square",
+   "name": "Cột góc Tây Nam",
+   "x": 0.19,
+   "y": 16.79,
+   "w": 0.4,
+   "d": 0.42,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_2b",
+   "catalogKey": "column_square",
+   "name": "Cột K2-B",
+   "x": 4.52,
+   "y": 11.06,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_wc",
+   "catalogKey": "column_square",
+   "name": "Cột cạnh bàn decor",
+   "x": 4.04,
+   "y": 11.87,
+   "w": 0.46,
+   "d": 0.46,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_2a",
+   "catalogKey": "column_square",
+   "name": "Cột K2-A",
+   "x": 4.06,
+   "y": 16.6,
+   "w": 0.56,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_bar_n",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee bắc",
+   "x": 8.91,
+   "y": 11.05,
+   "w": 0.46,
+   "d": 0.52,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_bar_w",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee tây",
+   "x": 7.66,
+   "y": 11.81,
+   "w": 0.58,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_bar_e",
+   "catalogKey": "column_square",
+   "name": "Cột quầy coffee đông",
+   "x": 11.12,
+   "y": 11.3,
+   "w": 0.62,
+   "d": 1.08,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_e1",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 1",
+   "x": 13.46,
+   "y": 10.88,
+   "w": 0.47,
+   "d": 0.5,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_e2",
+   "catalogKey": "column_square",
+   "name": "Cột cửa chính 2",
+   "x": 13.58,
+   "y": 11.53,
+   "w": 0.5,
+   "d": 0.41,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_4a",
+   "catalogKey": "column_square",
+   "name": "Cột K4-A",
+   "x": 13.46,
+   "y": 14.35,
+   "w": 0.56,
+   "d": 0.51,
+   "h": 3.2,
+   "rot": 1.5,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_3a",
+   "catalogKey": "column_square",
+   "name": "Cột K3-A",
+   "x": 7.77,
+   "y": 16.5,
+   "w": 0.53,
+   "d": 0.6,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9_col_p23",
+   "catalogKey": "column_square",
+   "name": "Cột mặt nam",
+   "x": 11.26,
+   "y": 16.41,
+   "w": 0.5,
+   "d": 0.58,
+   "h": 3.2,
+   "rot": 1.6,
+   "fixed": true,
+   "mep": {
+    "source": "cột kết cấu (khớp mọi tầng)"
+   }
+  },
+  {
+   "id": "f9w_1",
+   "catalogKey": "partition_wall",
+   "name": "Tường 1",
+   "x": 5.19,
+   "y": 5.869,
+   "w": 5.832,
+   "d": 0.22,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_2",
+   "catalogKey": "partition_wall",
+   "name": "Tường 2",
+   "x": 7.978,
+   "y": 13.489,
+   "w": 5.6,
+   "d": 0.19,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_3",
+   "catalogKey": "partition_wall",
+   "name": "Tường 3",
+   "x": 7.215,
+   "y": 8.725,
+   "w": 4.36,
+   "d": 0.19,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_4",
+   "catalogKey": "partition_wall",
+   "name": "Tường 4",
+   "x": 12.58,
+   "y": 6.74,
+   "w": 4.45,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_5",
+   "catalogKey": "partition_wall",
+   "name": "Tường 5",
+   "x": 12.1,
+   "y": 3.752,
+   "w": 1.866,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_6",
+   "catalogKey": "partition_wall",
+   "name": "Tường 6",
+   "x": 7.477,
+   "y": 10.772,
+   "w": 2.52,
+   "d": 0.18,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_7",
+   "catalogKey": "partition_wall",
+   "name": "Tường 7",
+   "x": 3.953,
+   "y": 14.136,
+   "w": 4.29,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_8",
+   "catalogKey": "partition_wall",
+   "name": "Tường 8",
+   "x": 13.82,
+   "y": 11.01,
+   "w": 0.99,
+   "d": 0.24,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_9",
+   "catalogKey": "partition_wall",
+   "name": "Tường 9",
+   "x": 9.429,
+   "y": 5.679,
+   "w": 2.46,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_10",
+   "catalogKey": "partition_wall",
+   "name": "Tường 10",
+   "x": 15.085,
+   "y": 3.825,
+   "w": 1.98,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_11",
+   "catalogKey": "partition_wall",
+   "name": "Tường 11",
+   "x": 11.755,
+   "y": 4.62,
+   "w": 1.96,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_12",
+   "catalogKey": "partition_wall",
+   "name": "Tường 12",
+   "x": 7.862,
+   "y": 17.422,
+   "w": 0.97,
+   "d": 0.19,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_13",
+   "catalogKey": "partition_wall",
+   "name": "Tường 13",
+   "x": 8.945,
+   "y": 12.845,
+   "w": 1.72,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_14",
+   "catalogKey": "partition_wall",
+   "name": "Tường 14",
+   "x": 9.971,
+   "y": 17.295,
+   "w": 1.43,
+   "d": 0.12,
+   "h": 3.2,
+   "rot": 59.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_15",
+   "catalogKey": "partition_wall",
+   "name": "Tường 15",
+   "x": 12.618,
+   "y": 11.48,
+   "w": 2.17,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_16",
+   "catalogKey": "partition_wall",
+   "name": "Tường 16",
+   "x": 10.73,
+   "y": 7.88,
+   "w": 2.07,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_17",
+   "catalogKey": "partition_wall",
+   "name": "Tường 17",
+   "x": 11.53,
+   "y": 8.89,
+   "w": 1.91,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_18",
+   "catalogKey": "partition_wall",
+   "name": "Tường 18",
+   "x": 2.84,
+   "y": 11.91,
+   "w": 1.99,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_19",
+   "catalogKey": "partition_wall",
+   "name": "Tường 19",
+   "x": 13.425,
+   "y": 8.432,
+   "w": 1.97,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_20",
+   "catalogKey": "partition_wall",
+   "name": "Tường 20",
+   "x": 14.665,
+   "y": 11.16,
+   "w": 1.44,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_21",
+   "catalogKey": "partition_wall",
+   "name": "Tường 21",
+   "x": 14.36,
+   "y": 8.16,
+   "w": 1.59,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_22",
+   "catalogKey": "partition_wall",
+   "name": "Tường 22",
+   "x": 9.72,
+   "y": 16.168,
+   "w": 1.1,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_23",
+   "catalogKey": "partition_wall",
+   "name": "Tường 23",
+   "x": 14.744,
+   "y": 8.916,
+   "w": 1.65,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_24",
+   "catalogKey": "partition_wall",
+   "name": "Tường 24",
+   "x": 15.025,
+   "y": 7.42,
+   "w": 1.24,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_25",
+   "catalogKey": "partition_wall",
+   "name": "Tường 25",
+   "x": 12.0,
+   "y": 7.745,
+   "w": 0.97,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_26",
+   "catalogKey": "partition_wall",
+   "name": "Tường 26",
+   "x": 8.525,
+   "y": 13.935,
+   "w": 0.92,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_27",
+   "catalogKey": "partition_wall",
+   "name": "Tường 27",
+   "x": 10.745,
+   "y": 10.845,
+   "w": 0.59,
+   "d": 0.17,
+   "h": 3.2,
+   "rot": 149.5,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_28",
+   "catalogKey": "partition_wall",
+   "name": "Tường 28",
+   "x": 9.79,
+   "y": 13.485,
+   "w": 1.18,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_29",
+   "catalogKey": "partition_wall",
+   "name": "Tường 29",
+   "x": 9.739,
+   "y": 4.535,
+   "w": 0.45,
+   "d": 0.17,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_30",
+   "catalogKey": "partition_wall",
+   "name": "Tường 30",
+   "x": 13.028,
+   "y": 7.373,
+   "w": 1.11,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_31",
+   "catalogKey": "partition_wall",
+   "name": "Tường 31",
+   "x": 11.16,
+   "y": 11.358,
+   "w": 0.57,
+   "d": 0.15,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_32",
+   "catalogKey": "partition_wall",
+   "name": "Tường 32",
+   "x": 15.545,
+   "y": 5.115,
+   "w": 0.76,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_33",
+   "catalogKey": "partition_wall",
+   "name": "Tường 33",
+   "x": 4.87,
+   "y": 10.705,
+   "w": 0.35,
+   "d": 0.19,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_34",
+   "catalogKey": "partition_wall",
+   "name": "Tường 34",
+   "x": 15.494,
+   "y": 7.111,
+   "w": 0.74,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_35",
+   "catalogKey": "partition_wall",
+   "name": "Tường 35",
+   "x": 9.675,
+   "y": 6.855,
+   "w": 0.46,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_36",
+   "catalogKey": "partition_wall",
+   "name": "Tường 36",
+   "x": 15.315,
+   "y": 4.762,
+   "w": 0.61,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9w_37",
+   "catalogKey": "partition_wall",
+   "name": "Tường 37",
+   "x": 13.955,
+   "y": 9.128,
+   "w": 0.38,
+   "d": 0.1,
+   "h": 3.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_door_single_1",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 7.91,
+   "y": 16.613,
+   "w": 0.65,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 91.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_door_single_2",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 5.631,
+   "y": 10.732,
+   "w": 1.0,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 1.25,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_door_single_3",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 10.37,
+   "y": 4.62,
+   "w": 0.811,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_door_single_4",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 13.994,
+   "y": 7.42,
+   "w": 0.822,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 0.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_door_single_5",
+   "catalogKey": "door_single",
+   "name": "Cửa phòng",
+   "x": 15.545,
+   "y": 6.118,
+   "w": 1.0,
+   "d": 0.12,
+   "h": 2.2,
+   "rot": 90.0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bed_1",
+   "catalogKey": "bed",
+   "name": "Giường đôi phòng D 1.8 x 2.0 m",
+   "x": 6.75,
+   "y": 15.05,
+   "w": 1.8,
+   "d": 2.1,
+   "h": 1.3,
+   "rot": 91.4,
+   "fixed": true,
+   "style": "king",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_1",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 7.52,
+   "y": 16.269,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_2",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 7.579,
+   "y": 13.87,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_tv_console_1",
+   "catalogKey": "tv_console",
+   "name": "Kệ tivi phòng D",
+   "x": 4.32,
+   "y": 15.0,
+   "w": 1.6,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_minibar_1",
+   "catalogKey": "minibar",
+   "name": "Tủ bar + bàn bar phòng D",
+   "x": 4.3,
+   "y": 12.55,
+   "w": 0.9,
+   "d": 0.5,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_sofa_lounge_1",
+   "catalogKey": "sofa_lounge",
+   "name": "Sofa văng cạnh cửa sổ phòng D",
+   "x": 6.5,
+   "y": 17.55,
+   "w": 1.4,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_side_table_1",
+   "catalogKey": "side_table",
+   "name": "Bàn phụ phòng D",
+   "x": 5.65,
+   "y": 17.4,
+   "w": 0.44,
+   "d": 0.44,
+   "h": 0.52,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bathtub_1",
+   "catalogKey": "bathtub",
+   "name": "Bồn tắm",
+   "x": 3.35,
+   "y": 12.6,
+   "w": 1.45,
+   "d": 0.75,
+   "h": 0.6,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_toilet_1",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu",
+   "x": 2.75,
+   "y": 14.15,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_lavabo_2",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo",
+   "x": 2.72,
+   "y": 15.7,
+   "w": 1.3,
+   "d": 0.5,
+   "h": 0.85,
+   "rot": 271.4,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_luggage_bench_1",
+   "catalogKey": "luggage_bench",
+   "name": "Kệ vali phòng D",
+   "x": 2.55,
+   "y": 16.95,
+   "w": 1.0,
+   "d": 0.45,
+   "h": 0.48,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bed_2",
+   "catalogKey": "bed",
+   "name": "Giường đôi phòng C 1.8 x 2.0 m",
+   "x": 12.6,
+   "y": 16.2,
+   "w": 1.8,
+   "d": 2.1,
+   "h": 1.3,
+   "rot": 326.3,
+   "fixed": true,
+   "style": "king",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_3",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường phòng C",
+   "x": 13.15,
+   "y": 14.9,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 326.3,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_tv_console_2",
+   "catalogKey": "tv_console",
+   "name": "Tủ TT + tivi phòng C",
+   "x": 12.4,
+   "y": 11.95,
+   "w": 2.0,
+   "d": 0.45,
+   "h": 0.55,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_minibar_2",
+   "catalogKey": "minibar",
+   "name": "Mini bar phòng C",
+   "x": 14.55,
+   "y": 11.95,
+   "w": 0.9,
+   "d": 0.5,
+   "h": 0.9,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_writing_desk_1",
+   "catalogKey": "writing_desk",
+   "name": "Bàn làm việc phòng C (cao 750)",
+   "x": 13.45,
+   "y": 13.95,
+   "w": 1.4,
+   "d": 0.7,
+   "h": 0.75,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_office_chair_1",
+   "catalogKey": "office_chair",
+   "name": "Ghế bàn làm việc phòng C",
+   "x": 12.82,
+   "y": 13.95,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bathtub_2",
+   "catalogKey": "bathtub",
+   "name": "Bồn tắm",
+   "x": 8.85,
+   "y": 17.55,
+   "w": 1.45,
+   "d": 0.72,
+   "h": 0.6,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_toilet_3",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu",
+   "x": 8.55,
+   "y": 13.4,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_lavabo_4",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo",
+   "x": 8.28,
+   "y": 15.3,
+   "w": 1.2,
+   "d": 0.5,
+   "h": 0.85,
+   "rot": 271.4,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_luggage_bench_2",
+   "catalogKey": "luggage_bench",
+   "name": "Kệ vali phòng C",
+   "x": 7.35,
+   "y": 11.55,
+   "w": 1.0,
+   "d": 0.45,
+   "h": 0.48,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bed_3",
+   "catalogKey": "bed",
+   "name": "Giường đơn 1 phòng A 1.2 x 2.08 m",
+   "x": 6.7,
+   "y": 4.8,
+   "w": 1.18,
+   "d": 2.08,
+   "h": 1.3,
+   "rot": 271.4,
+   "fixed": true,
+   "style": "twin",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_4",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 5.888,
+   "y": 5.67,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bed_4",
+   "catalogKey": "bed",
+   "name": "Giường đơn 2 phòng A 1.2 x 2.08 m",
+   "x": 6.7,
+   "y": 6.9,
+   "w": 1.18,
+   "d": 2.08,
+   "h": 1.3,
+   "rot": 271.4,
+   "fixed": true,
+   "style": "twin",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_5",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 5.888,
+   "y": 7.77,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_side_table_2",
+   "catalogKey": "side_table",
+   "name": "Bàn Nhật phòng A",
+   "x": 8.12,
+   "y": 3.3,
+   "w": 0.9,
+   "d": 0.5,
+   "h": 0.38,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_armchair_1",
+   "catalogKey": "armchair",
+   "name": "Ghế bàn Nhật",
+   "x": 7.4,
+   "y": 3.3,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.75,
+   "rot": 91.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_armchair_2",
+   "catalogKey": "armchair",
+   "name": "Ghế bàn Nhật",
+   "x": 8.85,
+   "y": 3.3,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 0.75,
+   "rot": 271.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_writing_desk_2",
+   "catalogKey": "writing_desk",
+   "name": "Bàn làm việc phòng A",
+   "x": 5.95,
+   "y": 3.4,
+   "w": 1.0,
+   "d": 0.5,
+   "h": 0.75,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_tv_console_3",
+   "catalogKey": "tv_console",
+   "name": "Kệ tivi phòng A",
+   "x": 8.75,
+   "y": 5.9,
+   "w": 1.6,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wardrobe_1",
+   "catalogKey": "wardrobe",
+   "name": "Tủ áo phòng A",
+   "x": 6.3,
+   "y": 8.78,
+   "w": 1.9,
+   "d": 0.55,
+   "h": 2.3,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_luggage_bench_3",
+   "catalogKey": "luggage_bench",
+   "name": "Bar + vali phòng A",
+   "x": 8.15,
+   "y": 8.8,
+   "w": 1.1,
+   "d": 0.45,
+   "h": 0.48,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bathtub_3",
+   "catalogKey": "bathtub",
+   "name": "Bồn tắm",
+   "x": 10.95,
+   "y": 6.6,
+   "w": 0.72,
+   "d": 1.5,
+   "h": 0.6,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_toilet_5",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu",
+   "x": 11.0,
+   "y": 8.55,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_lavabo_6",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo",
+   "x": 9.72,
+   "y": 5.8,
+   "w": 1.2,
+   "d": 0.5,
+   "h": 0.85,
+   "rot": 271.4,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_shower_1",
+   "catalogKey": "shower",
+   "name": "Buồng tắm đứng",
+   "x": 11.05,
+   "y": 4.55,
+   "w": 0.95,
+   "d": 0.95,
+   "h": 2.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bed_5",
+   "catalogKey": "bed",
+   "name": "Giường đôi phòng B 1.88 x 2.1 m",
+   "x": 18.3,
+   "y": 6.95,
+   "w": 1.88,
+   "d": 2.1,
+   "h": 1.3,
+   "rot": 181.4,
+   "fixed": true,
+   "style": "king",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_6",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 17.041,
+   "y": 7.719,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_nightstand_7",
+   "catalogKey": "nightstand",
+   "name": "Tab đầu giường",
+   "x": 19.52,
+   "y": 7.78,
+   "w": 0.48,
+   "d": 0.42,
+   "h": 0.55,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_tv_console_4",
+   "catalogKey": "tv_console",
+   "name": "Tivi treo phòng B",
+   "x": 19.35,
+   "y": 3.36,
+   "w": 1.5,
+   "d": 0.45,
+   "h": 0.55,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_writing_desk_3",
+   "catalogKey": "writing_desk",
+   "name": "Bàn làm việc sau đầu giường phòng B",
+   "x": 18.2,
+   "y": 8.75,
+   "w": 2.0,
+   "d": 0.5,
+   "h": 0.75,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_office_chair_2",
+   "catalogKey": "office_chair",
+   "name": "Ghế bàn làm việc phòng B",
+   "x": 17.7,
+   "y": 9.28,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_office_chair_3",
+   "catalogKey": "office_chair",
+   "name": "Ghế bàn làm việc phòng B",
+   "x": 18.7,
+   "y": 9.28,
+   "w": 0.56,
+   "d": 0.56,
+   "h": 0.9,
+   "rot": 181.4,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_armchair_3",
+   "catalogKey": "armchair",
+   "name": "Ghế bành góc kính phòng B",
+   "x": 20.15,
+   "y": 9.75,
+   "w": 0.66,
+   "d": 0.66,
+   "h": 0.8,
+   "rot": 225,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_armchair_4",
+   "catalogKey": "armchair",
+   "name": "Ghế bành góc kính phòng B",
+   "x": 19.05,
+   "y": 11.05,
+   "w": 0.66,
+   "d": 0.66,
+   "h": 0.8,
+   "rot": 200,
+   "fixed": false,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_side_table_3",
+   "catalogKey": "side_table",
+   "name": "Bàn tròn Ø630 phòng B",
+   "x": 19.6,
+   "y": 10.4,
+   "w": 0.63,
+   "d": 0.63,
+   "h": 0.55,
+   "rot": 0,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_luggage_bench_4",
+   "catalogKey": "luggage_bench",
+   "name": "Vali kết hợp để giày + đôn ngồi phòng B",
+   "x": 16.6,
+   "y": 11.15,
+   "w": 1.4,
+   "d": 0.45,
+   "h": 0.48,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_minibar_3",
+   "catalogKey": "minibar",
+   "name": "Mini bar phòng B",
+   "x": 14.8,
+   "y": 8.25,
+   "w": 0.9,
+   "d": 0.5,
+   "h": 0.9,
+   "rot": 181.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wardrobe_2",
+   "catalogKey": "wardrobe",
+   "name": "Tủ áo phòng B",
+   "x": 15.75,
+   "y": 4.2,
+   "w": 2.3,
+   "d": 0.55,
+   "h": 2.3,
+   "rot": 271.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_bathtub_4",
+   "catalogKey": "bathtub",
+   "name": "Bồn tắm",
+   "x": 14.45,
+   "y": 5.0,
+   "w": 0.72,
+   "d": 1.5,
+   "h": 0.6,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_toilet_7",
+   "catalogKey": "wc_toilet",
+   "name": "Bồn cầu",
+   "x": 13.1,
+   "y": 8.45,
+   "w": 0.42,
+   "d": 0.7,
+   "h": 0.8,
+   "rot": 91.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_wc_lavabo_8",
+   "catalogKey": "wc_lavabo",
+   "name": "Bàn đá lavabo",
+   "x": 13.0,
+   "y": 6.3,
+   "w": 1.2,
+   "d": 0.5,
+   "h": 0.85,
+   "rot": 91.4,
+   "fixed": true,
+   "style": "stone",
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  },
+  {
+   "id": "f9_shower_2",
+   "catalogKey": "shower",
+   "name": "Buồng tắm đứng",
+   "x": 12.6,
+   "y": 3.75,
+   "w": 0.95,
+   "d": 0.95,
+   "h": 2.1,
+   "rot": 1.4,
+   "fixed": true,
+   "mep": {
+    "source": "PDF 11.14 trang 13"
+   }
+  }
+ ],
+ "flows": [],
+ "bgImages": []
+}

@@ -13,7 +13,7 @@ export type LightingMode='light'|'dark';
 const STORAGE_PREFIX='solavita.lighting.';
 
 function defaultModeFor(id:ThemeId):LightingMode{
- return id==='zen'||id==='luxe'||id==='noir'?'dark':'light';
+ return id==='zen'||id==='luxe'||id==='noir'||id==='truc'?'dark':'light';
 }
 
 function readInitialMode():LightingMode{
@@ -173,6 +173,33 @@ const PRESETS:Record<ThemeId,Record<LightingMode,LightingPreset>>={
    bloomThreshold:1.5,bloomIntensity:.26,contrast:.08,saturation:.06,vignette:.36,
    sheerColor:'#ddd4c4',sheerOpacity:.48,
    background:PALETTES.noir.light.background,
+  },
+ },
+ // Trúc: a night restaurant. The woven bamboo and the column uplights do the work; a stronger bloom lets them glow.
+ truc:{
+  light:{
+   sky:'#fff3e2',ground:'#4f4234',hemi:.36,ambient:.03,
+   key:'#ffecd0',keyIntensity:1.5,fill:'#cfdffa',fillIntensity:.2,
+   // env: Trúc reflects a capture of its own room (TrucDecor), the room's real radiance.
+   env:1,exposure:1.02,
+   diningFill:1.4,kitchenFill:2.3,chandelierIntensity:4.2,
+   lightMapFloor:.85,lightMapWalls:.9,lightMapCeiling:.88,
+   windowUrl:'/assets/hdri/city_day.jpg',windowIntensity:.75,windowTurn:.85,
+   bloomThreshold:1.7,bloomIntensity:.2,contrast:.08,saturation:.07,vignette:.28,
+   sheerColor:'#e4dccd',sheerOpacity:.4,
+   background:'radial-gradient(120% 90% at 50% 38%,#544c42 0%,#342f29 48%,#1a1714 100%)',
+  },
+  dark:{
+   // Night: no sun through the glazing (on the polished black marble a key light reads as a white glare).
+   sky:'#4e4236',ground:'#1a140f',hemi:.2,ambient:.015,
+   key:'#c9d4ff',keyIntensity:.08,fill:'#7f95bd',fillIntensity:.1,
+   env:1,exposure:1.0,
+   diningFill:2.4,kitchenFill:2.3,chandelierIntensity:6,
+   lightMapFloor:.44,lightMapWalls:.48,lightMapCeiling:.58,
+   windowUrl:'/assets/hdri/city_night.jpg',windowIntensity:.95,windowTurn:.35,
+   bloomThreshold:1.35,bloomIntensity:.34,contrast:.1,saturation:.1,vignette:.4,
+   sheerColor:'#cfc4b2',sheerOpacity:.35,
+   background:PALETTES.truc.light.background,
   },
  },
  original:{

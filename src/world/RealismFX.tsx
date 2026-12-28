@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react';
 import {useThree} from '@react-three/fiber';
-import {EffectComposer,N8AO,Bloom,SMAA,ToneMapping,Vignette,BrightnessContrast,HueSaturation} from '@react-three/postprocessing';
-import {ToneMappingMode} from 'postprocessing';
+import {EffectComposer,N8AO,Bloom,SMAA,ToneMapping,Vignette,HueSaturation,createEffectComponent} from '@react-three/postprocessing';
+import {ToneMappingMode,BrightnessContrastEffect} from 'postprocessing';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import * as T from 'three';
 import {create} from 'zustand';
@@ -69,6 +69,20 @@ function RealEnvironment({envIntensity}:{envIntensity:number}){
 
  return null;
 }
+
+/* postprocessing grades brightness/contrast in sRGB and decodes the result with pow(). Contrast pushes pure
+ * black below zero, the decode turns that into NaN, and the HueSaturation that follows (min(color,1.0)) into
+ * white: dark, warm scenes (a black blue channel after AgX) broke out in white blotches. Same grade, clamped at black. */
+const SAFE_BRIGHTNESS_CONTRAST=`uniform float brightness;uniform float contrast;
+void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){
+ vec3 color=inputColor.rgb+vec3(brightness-0.5);
+ if(contrast>0.0){color/=vec3(1.0-contrast);}else{color*=vec3(1.0+contrast);}
+ outputColor=vec4(max(color+vec3(0.5),0.0),inputColor.a);
+}`;
+class SafeBrightnessContrastEffect extends BrightnessContrastEffect{
+ constructor(options?:ConstructorParameters<typeof BrightnessContrastEffect>[0]){super(options);this.setFragmentShader(SAFE_BRIGHTNESS_CONTRAST);}
+}
+const BrightnessContrast=createEffectComponent<typeof SafeBrightnessContrastEffect,{brightness:number;contrast:number}>(SafeBrightnessContrastEffect);
 
 export function RealismFX(){
  const on=useRealism(s=>s.on),quality=useGame(s=>s.quality),camera=useGame(s=>s.camera);

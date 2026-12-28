@@ -38,6 +38,8 @@ SETS = {
     'herringbone_parquet': '2k',      # Lumière dining floor
     'wool_boucle': '1k',              # Lumière lounge upholstery
     'brown_leather': '1k',            # Lumière cognac leather chairs
+    'painted_concrete_02': '2k',      # basement: sealed / epoxy-painted concrete floor
+    'long_white_tiles': '1k',         # basement prep kitchen: white subway tile walls
 }
 MAPS = {'Diffuse': 'diff', 'nor_gl': 'nor', 'Rough': 'rough'}
 

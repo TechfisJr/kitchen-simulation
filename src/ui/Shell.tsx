@@ -12,7 +12,7 @@ import {plan,zones,zoneAt,validatePlan,VERSION,VERSIONS,setPlanVersion,SPACE_MOD
 import {eventLog} from '../game/registry';
 import {THEMES,THEME,REALISTIC,REALISTIC_AVAILABLE,REALISTIC_VERSION,setTheme} from '../data/themes';
 import {useRealView} from '../world/realView';
-import {FLOOR,FLOORS,floorTag,hasDrawing,setFloor} from '../data/building';
+import {FLOOR,FLOORS,floorLabel,floorTag,hasDrawing,setFloor} from '../data/building';
 import {PortRows} from '../travel/TravelUI';
 import './building.css';
 
@@ -189,7 +189,7 @@ function FloorSwitch(){
  const setView=useView(s=>s.setView);
  return <span className="floor-seg" role="group" aria-label="Chuyển tầng">
   <button onClick={()=>setView('building')} title="Xem toàn tòa nhà" aria-label="Xem toàn tòa nhà"><Icon name="layers" size={15}/></button>
-  {FLOORS.map(f=>{const on=f.id===FLOOR.id,ready=hasDrawing(f);return <button key={f.id} className={on?'on':''} aria-pressed={on} disabled={!ready} style={{['--floor' as string]:f.accent}} onClick={()=>setFloor(f.id)} title={ready?`${f.name} · ${f.purpose}`:`${f.name} · chưa có bản vẽ`}>{on?f.name:f.number}</button>;})}
+  {FLOORS.map(f=>{const on=f.id===FLOOR.id,ready=hasDrawing(f);return <button key={f.id} className={on?'on':''} aria-pressed={on} disabled={!ready} style={{['--floor' as string]:f.accent}} onClick={()=>setFloor(f.id)} title={ready?`${f.name} · ${f.purpose}`:`${f.name} · chưa có bản vẽ`}>{on?f.name:floorLabel(f)}</button>;})}
  </span>;
 }
 export function Breadcrumb(){

@@ -25,7 +25,7 @@ export interface PlanVersion{
  reference:{url:string;title:string};
  /** Items not in the JSON (read from the PDF separately). */
  extras:ExtraItem[];
- zones:{id:string;name:string;point:[number,number];view:[number,number]}[];
+ zones:{id:string;name:string;point:[number,number];view:[number,number];rect?:[number,number,number,number]}[];
  zoneAt:(x:number,y:number)=>string;
  floors:{kind:FloorKind;rect:Rect}[];
  /** Widened-aisle strips; only defined where they have been checked against this revision. */
@@ -34,8 +34,10 @@ export interface PlanVersion{
 
 type P2=[number,number];
 /** Kind of a room-outline edge (plan JSON room.edges): solid wall, glazing, or the main entrance. */
-export type EdgeKind='solid'|'glazed'|'door';
-export type FinishKind='marble'|'portoro'|'carpet'|'herringbone'|'plank'|'terrazzo';
+/** 'parapet' = low wall with a glass rail round an open roof. */
+export type EdgeKind='solid'|'glazed'|'door'|'parapet';
+/** 'walnut' = dark walnut planks of the hotel rooms, 'runner' = royal-blue cut-pile corridor carpet (sample photos). */
+export type FinishKind='marble'|'portoro'|'carpet'|'herringbone'|'plank'|'terrazzo'|'walnut'|'runner'|'epoxy'|'quarry';
 /** Data-driven interior of a floor drawn by world/FloorShell.tsx. */
 export interface FloorDecor{
  /** Finish of the whole floor, then polygons laid over it (later ones on top). */
@@ -47,7 +49,7 @@ export interface FloorDecor{
  paintings:{id:string;art:'landscape'|'pine_gold'|'art_pine';x:number;y:number;rot:number;w:number;h:number;cy?:number}[];
  /** Feature walls clad in stone: centre of the face, width, height. */
  cladding:{x:number;y:number;rot:number;w:number}[];
- plants:{kind:'potted'|'pachira';x:number;y:number;scale:number;rot?:number}[];
+ plants:{kind:'potted'|'pachira';x:number;y:number;scale:number;rot?:number;/** planter the tree grows in (inner w, d, plan rot): planted over with ground cover */bed?:[number,number,number]}[];
  /** Pendant lamps over tables; chandelier over the flower table. */
  pendants:P2[];
  chandelier?:{x:number;y:number;r:number};
@@ -55,14 +57,20 @@ export interface FloorDecor{
  rugs:{x:number;y:number;w:number;d:number;rot:number}[];
  /** Curtains on glazed edges, by outline edge index. */
  curtains:number[];
+ /** Open to the sky (roof garden): no ceiling. */
+ open?:boolean;
+ /** Outdoor terraces and balconies outside the outline: paved slab with a glass balustrade. */
+ decks?:{poly:P2[];kind:FinishKind}[];
  /** Outside the main entrance: terrace, steps down to the street, planters, platform lift. */
  exterior?:{street:number;terrace:P2[];steps:{x0:number;x1:number;y0:number;y1:number;risers:number};planters:{x:number;y:number;w:number;d:number;rot?:number}[];column?:[number,number,number,number];lift?:{x:number;y:number;w:number;d:number}};
 }
 export interface FloorStart{name:string;role:string;position:P2;yaw:number}
 export interface FloorDef{
  id:string;
- /** Storey number written on the drawings. */
+ /** Storey number written on the drawings (basement -1, roof 13). */
  number:number;
+ /** Short label when it is not the number (B1 basement, R roof). */
+ tag?:string;
  name:string;purpose:string;
  /** Identity colour: floor switcher, minimap, building view. */
  accent:string;
@@ -71,6 +79,8 @@ export interface FloorDef{
  /** Drawing revisions, newest first. Empty = no drawing yet (shown as an empty storey). */
  versions:PlanVersion[];
  themes:ThemeId[];
+ /** Realistic theme the floor opens in when nothing was chosen yet (the first theme otherwise). */
+ defaultTheme?:ThemeId;
  /** Where the two characters and the tray start. */
  starts:FloorStart[];tray:[number,number,number];
  /** The shift simulation is written for the kitchen and restaurant of floor 3. */

@@ -91,7 +91,7 @@ export const FLOOR3_VERSIONS:PlanVersion[]=[
 
 export const FLOOR3:FloorDef={
  id:'f3',number:3,name:'Tầng 3',purpose:'Nhà hàng & bếp',accent:'#d3a24c',storey:3.6,versions:FLOOR3_VERSIONS,
- themes:['original','indochine','zen','luxe'],
+ themes:['original','truc','indochine','zen','luxe'],defaultTheme:'truc',
  // The aisle centre (y) is adjusted for the widened mode in game/store.ts.
  starts:[{name:'Linh',role:'Bếp nóng',position:[9.07,4.46],yaw:0},{name:'Minh',role:'Bếp nguội & tráng miệng',position:[10.42,4.46],yaw:Math.PI}],
  tray:[9.3,.03,4.4],shift:true,

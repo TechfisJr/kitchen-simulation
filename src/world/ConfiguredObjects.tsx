@@ -12,7 +12,9 @@ export class ModelBoundary extends Component<{children:ReactNode;label:string},{
  render(){return this.state.error?null:this.props.children;}
 }
 export function AssetModel({uri,dimensions,id}:{uri:string;dimensions:Vec3;id?:string}){
- const gltf=useGLTF(uri);const model=useMemo(()=>{const root=clone(gltf.scene);root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());const wrapper=new T.Group();root.position.sub(new T.Vector3(center.x,box.min.y,center.z));wrapper.add(root);wrapper.scale.set(dimensions[0]/Math.max(size.x,.001),dimensions[1]/Math.max(size.y,.001),dimensions[2]/Math.max(size.z,.001));root.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true;}});return wrapper;},[gltf,dimensions[0],dimensions[1],dimensions[2]]);
+ const gltf=useGLTF(uri);const model=useMemo(()=>{const root=clone(gltf.scene);root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());const wrapper=new T.Group();root.position.sub(new T.Vector3(center.x,box.min.y,center.z));wrapper.add(root);wrapper.scale.set(dimensions[0]/Math.max(size.x,.001),dimensions[1]/Math.max(size.y,.001),dimensions[2]/Math.max(size.z,.001));root.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true;
+  // The props' 'Satin steel' carries a sea-green tint that reads as painted plastic: stainless is a neutral grey.
+  const m=o.material as T.MeshStandardMaterial;if(m?.name==='Satin steel'&&!m.userData.neutral){m.color.setRGB(.56,.57,.58);m.roughness=.34;m.metalness=.9;m.userData.neutral=true;}}});return wrapper;},[gltf,dimensions[0],dimensions[1],dimensions[2]]);
  useEffect(()=>{if(id){const names:string[]=[];model.traverse(o=>names.push(o.name));registerModelNodes(id,names);}},[model,id]);
  return <primitive object={model}/>;
 }

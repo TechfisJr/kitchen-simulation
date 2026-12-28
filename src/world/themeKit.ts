@@ -3,6 +3,7 @@ import {PALETTE,type Palette} from '../data/themes';
 import {pbr} from './pbr';
 import {portoro,silk} from './photo';
 import * as luxe from './luxe';
+import * as truc from './truc';
 
 /* =====================================================================
  * Realistic themes: procedural CanvasTextures (wood grain, woven fabric, natural stone,
@@ -94,7 +95,7 @@ export function paintingTexture(kind:Palette['painting']){return texture('painti
  }
 },null);}
 /** Rug (not tiled): Indochine navy lattice with cream key border; Zen sand wool with three sculpted ribs. */
-export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().column==='shoji'||P().column==='noir';return texture(`rug${field}${round}`,1024,1024,(x,w,h,r)=>{
+export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().column==='shoji'||P().column==='noir'||P().column==='bamboo';return texture(`rug${field}${round}`,1024,1024,(x,w,h,r)=>{
  const cx=w/2,cy=h/2,shape=(inset:number)=>{x.beginPath();if(round)x.arc(cx,cy,w/2-inset,0,Math.PI*2);else x.rect(inset,inset,w-2*inset,h-2*inset);};
  if(!zen){
   x.fillStyle=field;shape(0);x.fill();x.fillStyle=border;shape(40);x.fill();x.fillStyle=field;shape(150);x.fill();
@@ -111,7 +112,7 @@ export function rugTexture(round:boolean){const [field,border]=P().rug,zen=P().c
  }
 },null);}
 /** Radial floor inlay under the flower table / chandelier. */
-export function medallionTexture(){const p=P(),zen=p.column==='shoji'||p.column==='noir';return texture('medallion'+p.brass,1024,1024,(x,w)=>{
+export function medallionTexture(){const p=P(),zen=p.column==='shoji'||p.column==='noir'||p.column==='bamboo';return texture('medallion'+p.brass,1024,1024,(x,w)=>{
  const c=w/2,ground=zen?'#2b2520':'#e7dfcd',dark=zen?'#d8cdb4':p.wcBorder[0];
  x.fillStyle=ground;x.beginPath();x.arc(c,c,c,0,Math.PI*2);x.fill();
  for(const [r,col,wd] of [[c-6,p.brass,10],[c-40,dark,18],[c*.62,p.brass,6],[c*.3,dark,10]] as const){x.strokeStyle=col;x.lineWidth=wd;x.beginPath();x.arc(c,c,r,0,Math.PI*2);x.stroke();}
@@ -151,7 +152,8 @@ export const fabric=(color:string,weave:'velvet'|'linen'|'wool'='velvet')=>cache
 /** Polished natural stone (marble photo set tinted to the palette), honed under a clear coat. */
 // Black washroom stone is the Portoro marble cut from the theme photos.
 // Lumière: light stones are the Calacatta scan in its own colour.
-export const stone=(base=P().stone[0],_vein=P().stone[1],rough=.28,period=1.2,_tile=0)=>new T.Color(base).getHSL({h:0,s:0,l:0}).l<.12?portoro():P().column==='onyx'?luxe.calacatta(Math.max(1.2,period*1.3)):cached(`stone${base}${rough}${period}`,()=>pbr('marble_01',{color:base,roughness:Math.max(.25,rough*1.4),period:period*1.25,clearcoat:.7,clearcoatRoughness:Math.max(.03,rough*.25)}));
+// Trúc: the theme's own stone is the Nero Marquina scan.
+export const stone=(base=P().stone[0],_vein=P().stone[1],rough=.28,period=1.2,_tile=0)=>P().column==='bamboo'&&base===P().stone[0]?truc.marble(Math.max(1.2,period*1.3)):new T.Color(base).getHSL({h:0,s:0,l:0}).l<.12?portoro():P().column==='onyx'?luxe.calacatta(Math.max(1.2,period*1.3)):cached(`stone${base}${rough}${period}`,()=>pbr('marble_01',{color:base,roughness:Math.max(.25,rough*1.4),period:period*1.25,clearcoat:.7,clearcoatRoughness:Math.max(.03,rough*.25)}));
 /** Satin-brushed brass. */
 export const brass=()=>cached('brass',()=>pbr('brushed_steel',{color:P().brass,metalness:1,roughness:.26,normalScale:.25,period:.35}));
 /** Painted plaster: limewash relief from a real wall scan, tinted to the paint colour. */

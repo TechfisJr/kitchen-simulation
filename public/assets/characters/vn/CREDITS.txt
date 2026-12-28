@@ -1,0 +1,16 @@
+Vietnamese / East-Asian cast: Microsoft Rocketbox avatars and motion-capture clips
+https://github.com/microsoft/Microsoft-Rocketbox (MIT licence, see ROCKETBOX-LICENSE.md)
+
+Built by scripts/build-vn-characters.py (Blender 5.2):
+  chef-nu      Professions/Chef_Female_01
+  chef-nam     Professions/Police_Male_05, cap removed, epaulettes painted out, chef toque added
+  phuc-vu-nam  Professions/Police_Male_05, cap removed, plain white shirt
+  quan-ly-nu   Professions/Business_Female_03
+  quan-ly-nam  Professions/Business_Male_02
+  khach-nu-1..4  Adults/Female_Adult_03, _05, _08, _11
+  khach-nu-5   Professions/Sports_Female_02
+  khach-nam-1  Adults/Male_Adult_09
+  khach-nam-2  Adults/Male_Adult_10
+Clips (retargeted in world space, 15 fps): walk, run, idle, look, talk, listen, phone, sit, sit_relaxed, sit_table.
+Facial bones folded into Head; textures 1024 px (hair cards 512 px, alpha-clipped).
+<id>-far.glb: decimated geometry, same skeleton, no textures (runtime keeps the near material).

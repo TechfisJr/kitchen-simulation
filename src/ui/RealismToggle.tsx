@@ -1,11 +1,13 @@
 import {useEffect} from 'react';
 import {useRealism} from '../world/RealismFX';
 import {useLightingMode} from '../world/lightingMode';
+import {usePeople} from '../world/peopleToggle';
 
-/** Floating viewport switches for "Ngày / Tối" (L key) and "Ảnh thật" (F key). */
+/** Floating viewport switches for "Ngày / Tối" (L key), "Người" (P key) and "Ảnh thật" (F key). */
 export function RealismToggle(){
  const on=useRealism(s=>s.on),toggle=useRealism(s=>s.toggle);
  const lightMode=useLightingMode(s=>s.mode),toggleLight=useLightingMode(s=>s.toggle);
+ const people=usePeople(s=>s.on),togglePeople=usePeople(s=>s.toggle);
  const isDark=lightMode==='dark';
 
  useEffect(()=>{
@@ -15,9 +17,10 @@ export function RealismToggle(){
    if(e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='f'||e.key==='F')toggle();
    if(e.key==='l'||e.key==='L')toggleLight();
+   if(e.key==='p'||e.key==='P')togglePeople();
   };
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
- },[toggle,toggleLight]);
+ },[toggle,toggleLight,togglePeople]);
 
  const pillBase={
   display:'flex',alignItems:'center',gap:7,padding:'8px 14px',borderRadius:999,
@@ -34,6 +37,14 @@ export function RealismToggle(){
   }}>
    <span style={{fontSize:14,lineHeight:1}}>{isDark?'☾':'☀'}</span>
    {isDark?'Tối':'Ngày'}
+  </button>
+  <button onClick={togglePeople} title="Hiện / ẩn người trong cảnh (phím P)" aria-pressed={people} style={{
+   ...pillBase,
+   background:people?'var(--hud-bg, rgba(20,18,15,.72))':'rgba(246,238,224,.90)',
+   color:people?'var(--hud-text, #f3ece0)':'#2b2218',
+  }}>
+   <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style={{opacity:people?1:.55}}><circle cx="8" cy="4.2" r="2.9" fill="currentColor"/><path d="M2.4 15c.3-3.6 2.6-5.6 5.6-5.6s5.3 2 5.6 5.6z" fill="currentColor"/>{!people&&<path d="M1.5 1.5l13 13" stroke="currentColor" strokeWidth="1.6"/>}</svg>
+   Người · {people?'Bật':'Tắt'}
   </button>
   <button onClick={toggle} title="Bật/tắt chế độ ảnh thật (phím F)" aria-pressed={on} style={{
    ...pillBase,

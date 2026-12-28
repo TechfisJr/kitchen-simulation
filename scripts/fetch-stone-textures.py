@@ -5,9 +5,10 @@ stone itself (vein colour, onyx banding) is the design, so it is never retinted.
 Each set: diff.jpg (sRGB colour), nor.jpg (OpenGL normal), rough.jpg. `size` is the metres one
 repeat covers on a wall or floor, chosen so the veining reads at slab scale.
 
-Run: python scripts/fetch-stone-textures.py
+Run: python scripts/fetch-stone-textures.py [ids...]   (ids: only download these sets; the manifest keeps all)
 """
 import io
+import sys
 import json
 import os
 import urllib.request
@@ -23,6 +24,7 @@ SETS = {
     'Marble012': (1.6, 'Calacatta-type white marble with grey veins: table and counter tops, lobby floor'),
     'Onyx013': (1.4, 'black onyx with gold and white banding: column cladding'),
     'Onyx007': (1.2, 'honey onyx: the backlit bar front'),
+    'Marble016': (1.8, 'Nero Marquina-type black marble with white veins: Truc theme floor and tops'),
 }
 MAPS = {'Color': 'diff', 'NormalGL': 'nor', 'Roughness': 'rough'}
 
@@ -35,7 +37,11 @@ def get(url):
 def main():
     os.makedirs(ROOT, exist_ok=True)
     manifest = {}
+    only = set(sys.argv[1:])
     for sid, (size, note) in SETS.items():
+        if only and sid not in only:
+            manifest[sid] = {'size': [size, size], 'note': note}
+            continue
         z = zipfile.ZipFile(io.BytesIO(get(f'https://ambientcg.com/get?file={sid}_2K-JPG.zip')))
         out = os.path.join(ROOT, sid)
         os.makedirs(out, exist_ok=True)

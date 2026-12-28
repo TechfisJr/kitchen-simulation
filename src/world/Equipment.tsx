@@ -13,7 +13,7 @@ import { sliceItems, doorSwing, toWorld, toWorldRotation, contract, type PlanIte
 import { entities } from '../game/registry';
 import { useGame } from '../game/store';
 import {REALISTIC,PALETTE} from '../data/themes';
-import {FLOOR} from '../data/building';
+import {FLOOR,IS_RESTAURANT} from '../data/building';
 import {MainGlazedDoor} from './floorParts';
 import * as kit from './themeKit';
 import {stainless} from './pbr';
@@ -23,6 +23,9 @@ import {CEILING_HEIGHT,DOOR_HEAD} from '../data/realistic';
 import {useWallMode} from './realView';
 import {MOULDING,buildWallMouldingGeos,disposeMouldingGeos,pushBox,pushPearlLine,mergeOrNull} from './moulding';
 import {CarvedLotusMedallion} from './WallFixtures';
+import * as truc from './truc';
+import {BambooColumn,BAMBOO_COLUMNS} from './TrucDecor';
+import {IS_BASEMENT,wallPaint,dado,bumper,subway,hazard,tiledAt,yardAt} from './basement';
 
 const steel='#9aa3a3', dark='#1f2629', edge='#cfd6d4', warm='#b87c4d';
 const plainMaterials=new Map<string,THREE.MeshStandardMaterial>();
@@ -58,7 +61,7 @@ const panelled=(column:string)=>column==='chinoiserie'||column==='noir';
  *  stepped crown cornice & continuous 2700K ceiling cove LED (WC keeps stone + white LED cove). */
 function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen:boolean}){
   const p=PALETTE!,wc=WC_WALLS.has(it.id);
-  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):kitchen?kit.paint('#e4e8e5'):panelled(p.column)?grasscloth(p.wall):kit.paint(p.wall);
+  const body=wc?kit.stone(p.wcStone[0],p.wcStone[1],.2,1.2):IS_BASEMENT?wallPaint():kitchen?kit.paint('#e4e8e5'):panelled(p.column)?grasscloth(p.wall):p.column==='bamboo'?truc.plaster():kit.paint(p.wall);
   const classic=panelled(p.column)&&!wc&&!kitchen;
   const M=MOULDING;
 
@@ -104,6 +107,8 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
    </>}
    {trims&&<><Trim parts={trims.wood} material={classic?kit.wood(p.cornice):kit.paint(p.cornice,.55)}/>{trims.brass.length>0&&<Trim parts={trims.brass} material={kit.brass()}/>}{trims.silk.length>0&&<Trim parts={trims.silk} material={silkTeal()}/>}</>}
    <MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={body}/>
+   {IS_BASEMENT&&!wc&&h>1.2&&<ServiceFaces it={it} tiled={tiledAt} dadoElse tileH={2.1}/>}
+   {IS_RESTAURANT&&kitchen&&!wc&&h>1.2&&<ServiceFaces it={it} tiled={plainArea} dadoElse={false} tileH={Math.min(h-.2,2.4)}/>}
    {!kitchen&&!classic&&<MBox at={[0,.06,0]} size={[it.w+.004,.12,it.d+.024]} material={wc?kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6):kit.wood(p.woodDark)} castShadow={false}/>}
    {/* Washroom: dark stone floor border along the foot of the wall + clean white stepped ceiling LED cove! */}
    {wc&&<MBox at={[0,.003,0]} size={[it.w,.006,it.d+.3]} material={kit.stone(p.wcBorder[0],p.wcBorder[1],.2,.6)} castShadow={false}/>}
@@ -115,6 +120,17 @@ function WallReal({it,h,real,kitchen}:{it:PlanItem;h:number;real:boolean;kitchen
    {real&&!classic&&!wc&&<><MBox at={[0,h-.042,0]} size={[it.w+.01,.09,it.d+.08]} material={kitchen?kit.paint('#f3ede0',.8):kit.wood(p.cornice)} castShadow={false}/>
     {!kitchen&&<MBox at={[0,h-.105,0]} size={[it.w+.005,.03,it.d+.05]} material={kit.bead(p.brass)} castShadow={false}/>}</>}
   </>;
+}
+/** Back-of-house partitions, each face on its own: white subway tile (to tileH) where it faces a kitchen, else, in the
+ * basement, a charcoal dado with a PVC bumper rail and kick strip. Face s (local +-z) looks along s*(-sin rot, cos rot)
+ * on the drawing; the room it faces is taken 30 cm in front of it. */
+function ServiceFaces({it,tiled,dadoElse,tileH}:{it:PlanItem;tiled:(x:number,y:number)=>boolean;dadoElse:boolean;tileH:number}){
+  const [sx,sy]=contract(it.x,it.y),r=it.rot*Math.PI/180;
+  return <>{[-1,1].map(s=>{const nx=-Math.sin(r)*s,ny=Math.cos(r)*s,z=s*(it.d/2);
+   if(tiled(sx+nx*.3,sy+ny*.3))return <MBox key={s} at={[0,tileH/2,z+s*.004]} size={[it.w,tileH,.008]} material={subway()} castShadow={false}/>;
+   if(!dadoElse)return null;
+   return <group key={s}><MBox at={[0,.55,z+s*.003]} size={[it.w,1.1,.006]} material={dado()} castShadow={false}/>
+      <MBox at={[0,.95,z+s*.011]} size={[it.w,.1,.022]} material={bumper()} castShadow={false}/><MBox at={[0,.05,z+s*.006]} size={[it.w,.1,.012]} material={bumper()} castShadow={false}/></group>;})}</>;
 }
 type Piece=[[number,number,number],[number,number,number]];
 /** Many small mouldings in one material, merged into a single mesh (UVs in metres). */
@@ -244,6 +260,15 @@ function ColumnReal({it,h,real}:{it:PlanItem;h:number;real:boolean}){
    {sconce&&[-1,1].map(s=><group key={'s'+s} position={[0,1.75,s*(D/2+.045)]} rotation={[0,s<0?Math.PI:0,0]}>
     <MBox at={[0,0,-.02]} size={[.2,.66,.05]} material={kit.wood(p.woodDark)} castShadow={false}/>
     <mesh position={[0,0,.008]} material={kit.shoji()}><planeGeometry args={[.16,.6]}/></mesh></group>)}</>;
+}
+/** Trúc: the free-standing dining columns are clad in uplit bamboo; piers in walls, in the display island or behind
+ *  the bar are carved plaster with a dark walnut skirting and a shadow band under the ceiling. */
+function TrucColumn({it,h,real}:{it:PlanItem;h:number;real:boolean}){
+  const p=PALETTE!,W=it.w+.03,D=it.d+.03;
+  if(BAMBOO_COLUMNS.has(it.id)){let seed=7;for(const c of it.id)seed=(seed*31+c.charCodeAt(0))>>>0;return <BambooColumn W={W} D={D} h={h} seed={seed}/>;}
+  return <><MBox at={[0,h/2,0]} size={[W,h,D]} material={truc.plaster()}/>
+   <MBox at={[0,.06,0]} size={[W+.02,.12,D+.02]} material={kit.wood(p.woodDark)} castShadow={false}/>
+   {real&&<MBox at={[0,h-.035,0]} size={[W+.02,.07,D+.02]} material={kit.wood(p.cornice,.6)} castShadow={false}/>}</>;
 }
 /** 3-Bay Imperial Olive-Moss Quatrefoil Lattice Screen (ref: 05_Theme_Imperial_Indochine_Olive_Gold):
  *  Lower raised-panel olive dado (0..0.94 m) with carved lotus reliefs + upper frosted glass
@@ -477,9 +502,14 @@ function Wall({it}:{it:PlanItem}){
    // Columns inside the washrooms take the washroom stone.
    if(column&&sx<5.35&&sy>11.7)return <><MBox at={[0,h/2,0]} size={[it.w+.02,h,it.d+.02]} material={kit.stone(PALETTE.wcStone[0],PALETTE.wcStone[1],.2,1.2)}/>
     <MBox at={[0,.06,0]} size={[it.w+.04,.12,it.d+.04]} material={kit.stone(PALETTE.wcBorder[0],PALETTE.wcBorder[1],.2,.6)} castShadow={false}/></>;
-   if(column&&!kitchen)return <ColumnReal it={it} h={h} real={real}/>;
+   if(column&&!kitchen)return PALETTE.column==='bamboo'?<TrucColumn it={it} h={h} real={real}/>:<ColumnReal it={it} h={h} real={real}/>;
+   // Trúc: a kitchen column on the open edge of the kitchen is seen from the dining room, so it is carved plaster too.
+   if(column&&PALETTE.column==='bamboo'&&(sx+it.w/2>13.9||sy+it.d/2>6))return <TrucColumn it={it} h={h} real={real}/>;
+   // Basement yard: hazard-striped column bases (vehicles), bumper-height dado elsewhere in the basement.
+   if(column&&IS_BASEMENT&&yardAt(sx,sy))return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={wallPaint()}/>
+    <MBox at={[0,Math.min(h,1.2)/2,0]} size={[it.w+.012,Math.min(h,1.2),it.d+.012]} material={hazard()} castShadow={false}/></>;
    // Kitchen columns: washable paint with stainless corner guards, no decorative cladding.
-   if(column)return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={kit.paint('#e4e8e5',.6)}/>
+   if(column)return <><MBox at={[0,h/2,0]} size={[it.w,h,it.d]} material={IS_BASEMENT?wallPaint():kit.paint('#e4e8e5',.6)}/>
     {[-1,1].flatMap(sx=>[-1,1].map(sz=><MBox key={sx+'_'+sz} at={[sx*(it.w/2-.012),Math.min(h,1.5)/2,sz*(it.d/2-.012)]} size={[.03,Math.min(h,1.5),.03]} material={kit.paint('#b9c1c0',.25)} castShadow={false}/>))}
     {real&&<MBox at={[0,h-.037,0]} size={[it.w+.02,.08,it.d+.02]} material={kit.paint('#f3ede0',.8)} castShadow={false}/>}</>;
    if(it.style==='screen')return <ScreenReal it={it} h={h}/>;
@@ -527,7 +557,7 @@ function Lintel({it}:{it:PlanItem}){
   useEffect(()=>{if(prevCrown.current&&prevCrown.current!==crown)disposeMouldingGeos(prevCrown.current);prevCrown.current=crown;},[crown]);
 
   if(p&&!kitchen)return <>
-   <MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.08,h,.146]} material={classic?grasscloth(p.wall):kit.paint(p.wall)}/>
+   <MBox at={[0,DOOR_HEAD+.03+h/2,0]} size={[it.w+.08,h,.146]} material={classic?grasscloth(p.wall):p.column==='bamboo'?truc.plaster():kit.paint(p.wall)}/>
    {/* Stepped over-door cornice hood matching reference suite entry doors! */}
    <MBox at={[0,DOOR_HEAD+.04,0]} size={[it.w+.22,.052,.21]} material={kit.wood(p.woodDark)} castShadow={false}/>
    <MBox at={[0,DOOR_HEAD+.082,0]} size={[it.w+.28,.038,.25]} material={kit.wood(p.cornice)} castShadow={false}/>

@@ -7,7 +7,7 @@ import {ToneMappingMode} from 'postprocessing';
 import type {OrbitControls as Orbit} from 'three-stdlib';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {activeVersion,elevationOf,FLOOR,FLOORS,hasDrawing,setFloor} from '../data/building';
+import {activeVersion,elevationOf,FLOOR,FLOORS,floorLabel,hasDrawing,setFloor} from '../data/building';
 import type {FinishKind,FloorDef} from '../data/floors/types';
 import {metricGeometry} from '../world/Architecture';
 import {pbr} from '../world/pbr';
@@ -102,7 +102,7 @@ function Storey({floor,index}:{floor:FloorDef;index:number}){
   {!cut&&index===TOP&&model&&<Roof outline={outline} shape={shape}/>}
   {on&&<Html position={[corner[0]+.8,1.2,corner[1]-.6]} zIndexRange={[6,0]}>
    <button className={'storey-tag'+(lit?' on':'')+(ghost?' ghost':'')} style={{['--floor' as string]:floor.accent}} onClick={()=>set({picked:floor.id})} onDoubleClick={()=>openFloor(floor)} onPointerEnter={()=>set({hover:floor.id})} onPointerLeave={leave}>
-    <b>{floor.number}</b><span><strong>{floor.name}</strong><small>{floor.purpose}</small></span><em>{signed(elevationOf(floor.id))}</em></button></Html>}
+    <b>{floorLabel(floor)}</b><span><strong>{floor.name}</strong><small>{floor.purpose}</small></span><em>{signed(elevationOf(floor.id))}</em></button></Html>}
  </group>;
 }
 /** Warm underside seen through the windows when the building is closed up. */
@@ -174,7 +174,7 @@ function Panel(){
    <header><h2>Tòa nhà</h2><small>{FLOORS.length} tầng · {drawn.length} tầng đã dựng</small></header>
    <div className="storey-list">{[...FLOORS].reverse().map(f=>{const i=FLOORS.indexOf(f),n=info[i],ready=hasDrawing(f),off=hidden.includes(f.id),eye=off?`Hiện ${f.name}`:`Ẩn ${f.name}`;
     return <div key={f.id} className={'storey-card'+(picked===f.id||hover===f.id?' on':'')+(off?' off':'')+(ready?'':' ghost')} style={{['--floor' as string]:f.accent}} onPointerEnter={()=>set({hover:f.id})} onPointerLeave={()=>set({hover:null})}>
-     <button className="storey-main" onClick={()=>set({picked:f.id})}><b>{f.number}</b><span><strong>{f.name}</strong><small>{f.purpose}</small></span><em>{signed(elevationOf(f.id))} m</em></button>
+     <button className="storey-main" onClick={()=>set({picked:f.id})}><b>{floorLabel(f)}</b><span><strong>{f.name}</strong><small>{f.purpose}</small></span><em>{signed(elevationOf(f.id))} m</em></button>
      <button className="storey-eye" aria-pressed={!off} onClick={()=>toggle(f.id)} title={eye} aria-label={eye}><Icon name={off?'minus':'eye'} size={16}/></button>
      {picked===f.id&&<div className="storey-more">{ready?<><span>{n.area.toFixed(0)} m² · {n.items} vật thể{n.seats?` · ${n.seats} chỗ ngồi`:''}</span><span>{activeVersion(f)!.label}</span><button className="primary" onClick={()=>openFloor(f)}>Vào {f.name}<Icon name="chevronRight" size={15}/></button></>:<span>Giữ chỗ bằng đường bao tầng kế bên. Khi có bản vẽ, tầng này sẽ được dựng vào đúng cao độ.</span>}</div>}
     </div>;})}</div>

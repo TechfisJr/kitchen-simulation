@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useProgress} from '@react-three/drei';
 import {Icon} from '../ui/Icon';
 import {useGame} from '../game/store';
-import {FLOOR,FLOORS,elevationOf} from '../data/building';
+import {FLOOR,FLOORS,elevationOf,floorLabel} from '../data/building';
 import {PORTS,portOf,useTravel,openPanel,closePanel,chooseFloor,goToPort,blockedReason,revealArrival,type Port} from './travel';
 import './travel.css';
 
@@ -28,10 +28,10 @@ function FloorPanel({port}:{port:Port}){
  return <section ref={box} tabIndex={-1} className="lift-panel" role="dialog" aria-label={`Chọn tầng · ${port.name}`}>
   <header><div><h2>{port.name}</h2><small aria-live="polite">{!lift?'Chọn tầng muốn đến':arrived?(dest?'Mời vào thang':'Thang đã tới, cửa đang mở'):`Thang đang ${car>HERE?'xuống':'lên'}, chờ một chút`}</small></div>
    <button className="lift-close" onClick={closePanel} aria-label="Đóng" title="Đóng (Esc)"><Icon name="x" size={17}/></button></header>
-  {lift&&<div className={'lift-display'+(arrived?' here':'')} aria-hidden><i>{arrived?'':car>HERE?'▼':'▲'}</i><b key={car}>{at(car).number}</b></div>}
+  {lift&&<div className={'lift-display'+(arrived?' here':'')} aria-hidden><i>{arrived?'':car>HERE?'▼':'▲'}</i><b key={car}>{floorLabel(at(car))}</b></div>}
   <div className="lift-floors">{top.map(f=>{const here=f.id===FLOOR.id,why=blockedReason(port,f);
    return <button key={f.id} disabled={!!why} className={(here?'here ':'')+(dest===f.id?'lit':'')} style={{['--floor' as string]:f.accent}} onClick={()=>chooseFloor(f.id)} aria-label={`${f.name}${why?' · '+why:''}`}>
-    <b>{f.number}</b><span><strong>{f.name}</strong><small>{why||f.purpose}</small></span>{!why&&<em>{effort(port,f.id)}</em>}</button>;})}</div>
+    <b>{floorLabel(f)}</b><span><strong>{f.name}</strong><small>{why||f.purpose}</small></span>{!why&&<em>{effort(port,f.id)}</em>}</button>;})}</div>
   {note&&<p className="lift-note" role="alert">{note}</p>}
   <footer>Bấm phím số của tầng · <kbd>Esc</kbd> đóng</footer>
  </section>;
@@ -55,7 +55,7 @@ function RideScreen(){
  // The display climbs one storey a second and waits just short of the goal until the floor is ready.
  const passed=r?Math.floor((Date.now()-r.started)/1100):0,now=!r||!shown?FLOORS[Math.max(0,to)]:FLOORS[from+dir*Math.min(Math.abs(to-from)-(phase==='arriving'?0:1),Math.max(0,passed))];
  return <div className={'ride-screen'+(shown?' on':'')} onTransitionEnd={()=>{if(!shown)setGone(true);}} role="status" aria-label={r?`Đang tới ${FLOORS[to]?.name}`:''}>
-  <div className="ride-card" style={{['--floor' as string]:now.accent}}><i>{dir>0?'▲':'▼'}</i><b key={now.id}>{now.number}</b>
+  <div className="ride-card" style={{['--floor' as string]:now.accent}}><i>{dir>0?'▲':'▼'}</i><b key={now.id}>{floorLabel(now)}</b>
    <p>{r?.kind==='stairs'?(dir>0?'Đang lên cầu thang':'Đang xuống cầu thang'):'Thang máy đang chạy'} tới <strong>{FLOORS[Math.max(0,to)].name}</strong></p><small>{FLOORS[Math.max(0,to)].purpose}</small>
    <span className="ride-bar"><i style={{width:`${phase==='arriving'&&active?Math.max(8,progress):shown&&phase!=='arriving'?8:100}%`}}/></span></div>
  </div>;

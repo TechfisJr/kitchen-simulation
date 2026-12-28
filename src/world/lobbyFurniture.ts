@@ -1,6 +1,8 @@
 import * as T from 'three';
 import type {PlanItem} from '../data/layout';
 import type {Builder} from './Furniture';
+import {FLOOR} from '../data/building';
+import {bookRun,bookPile,dressShelf,uniformRail,glowStrip,hashStr,type ShelfKind} from './props';
 
 /* =====================================================================
  * Lobby, coffee and office pieces, built to the drawing sizes (local +z = front).
@@ -39,17 +41,17 @@ function panel(b:Builder,x:number,y:number,z:number,w:number,h:number,knob:0|1|-
  if(w>.2&&h>.22)b.box([x,y,z+.013],[w-f*2-.05,h-f*2-.05,.01],'black');
  if(knob)b.ball([x+knob*(w/2-.032),h>.5?y+h/2-.16:y,z+.03],[.011,.011,.011],gold);
 }
-function books(b:Builder,x0:number,x1:number,y:number,z:number,d:number,seed:number){
- const tones=['#d8ccb4','#8a6f4e','#3b3430','#b7a27c','#6d2f28','#cfc7b8','#2c3a4d'];let x=x0,i=0;
- while(x<x1-.03){const t=.018+rnd(seed+i)*.026,h=.17+rnd(seed+i*3+1)*.08;if(rnd(seed+i*7)<.86)b.box([x+t/2,y+h/2,z],[t,h,d*.72],tones[Math.floor(rnd(seed+i*5)*tones.length)]);x+=t+.001;i++;}
-}
+/** A run of real books (printed spines, page blocks) between x0 and x1 on a shelf of depth d centred on z. */
+function books(b:Builder,x0:number,x1:number,y:number,z:number,d:number,seed:number){bookRun(b,x0,x1,y,z,d*.8,.34,Math.round(seed*97));}
 /** One decorative object for a shelf cell. */
 function ornament(b:Builder,x:number,y:number,z:number,k:number,seed:number){
  const kind=Math.floor(rnd(seed)*5);
  if(kind===0)b.skin([x,y,z],[[.0,0],[.045*k,0],[.052*k,.01],[.075*k,.06*k],[.08*k,.11*k],[.05*k,.17*k],[.028*k,.2*k],[.036*k,.225*k]],seed%2<1?'sk:vase_bronze':'sk:vase_satsuma',36);
  else if(kind===1)b.lathe([x,y,z],[[0,0],[.05*k,0],[.085*k,.05*k],[.09*k,.1*k],[.06*k,.155*k],[.035*k,.17*k],[.04*k,.185*k],[0,.185*k]],'gl:#1d1b1c',32);
- else if(kind===2){b.box([x,y+.035,z],[.24*k,.07,.16],'#6a4a30');b.box([x,y+.072,z],[.25*k,.012,.17],'#8a6a48');}
- else if(kind===3){for(let i=0;i<3;i++)b.box([x+(rnd(seed+i)-.5)*.02,y+.016+i*.03,z],[.22*k,.028,.15],['#cdbf9f','#5a4632','#9a8460'][i]);b.ball([x,y+.12,z],[.035,.035,.035],gold);}
+ else if(kind===2){// red lacquer box with a gilt lid line and a small celadon cup on it
+  b.box([x,y+.034,z],[.24*k,.068,.16],'pc:#5a1712');b.box([x,y+.07,z],[.25*k,.012,.17],'pc:#4a120e');b.box([x,y+.062,z+.0805],[.24*k,.004,.002],'pm:#c9a45a');
+  b.lathe([x+.05,y+.076,z],[[0,0],[.022,0],[.03,.012],[.04,.04],[.037,.04],[.026,.012],[0,.008]],'pc:#a9bfa6',28);}
+ else if(kind===3)bookPile(b,x,y,z,.2,.36,seed);
  else b.lathe([x,y,z],[[0,0],[.03*k,0],[.026*k,.012],[.012*k,.03],[.012*k,.07],[.075*k,.11],[.095*k,.15],[.09*k,.155],[.0,.12]],'gl:#51705e',32);
 }
 
@@ -85,7 +87,7 @@ function library(b:Builder,w:number,d:number,h:number,niche:boolean){
    if(r)b.box([x,y-.012,0],[bw-post,.024,d-.03],'black');
    b.box([x,y+rh-.028-(r===rows-1?.0:.0),z-.035],[bw-post-.02,.008,.012],'led');
    // Glow spilling on the back panel just under the shelf above.
-   b.box([x,y+rh-.075,-z+.026],[bw-post-.03,.07,.002],'backlit');
+   glowStrip(b,x,y+rh-.03,-z+.026,bw-post-.03,Math.min(.34,rh*.8));
    const s=i*13+r*7+w*3,half=bw/2-post;
    if(rnd(s)<.45)books(b,x-half+.02,x-half+.02+(half*2-.04)*(.35+rnd(s+1)*.35),y,-.02,d,s);else ornament(b,x-half*.5,y,-.01,.95,s+2);
    if(half>.25)ornament(b,x+half*.55,y,-.01,.95,s+4);
@@ -115,8 +117,33 @@ function espresso(b:Builder,x:number,y:number,z:number){
  for(let i=0;i<9;i++){const cx=x-.28+(i%5)*.14,cz=z-.12+Math.floor(i/5)*.12;b.lathe([cx,y+.45,cz],[[0,0],[.02,0],[.034,.045],[.03,.045],[0,.01]],'porcelain',18);}
 }
 function grinder(b:Builder,x:number,y:number,z:number){b.box([x,y+.15,z],[.17,.3,.22],'#1b1a1a');b.cyl([x,y+.42,z],.085,.045,.2,'bt:#c9b79a');b.cyl([x,y+.38,z],.06,.042,.1,'#3b2416');b.cyl([x,y+.53,z],.088,.088,.016,'#1b1a1a');b.box([x,y+.13,z+.13],[.05,.03,.07],steel);}
-function bottles(b:Builder,x0:number,x1:number,y:number,z:number,seed:number){for(let x=x0,i=0;x<x1;x+=.085,i++){const c=['bt:#6b4a24','bt:#3f5a3c','bt:#e6ddc8','bt:#8a3a24'][Math.floor(rnd(seed+i)*4)];const h=.24+rnd(seed+i*3)*.06;b.lathe([x,y,z],[[0,0],[.032,0],[.034,h*.55],[.013,h*.75],[.012,h],[0,h]],c,20);b.cyl([x,y+h+.008,z],.014,.014,.022,gold);}}
 
+/** Carcass and stone top of a sink counter: the top is cut round an undermount steel bowl (opening SX×SZ at z = SZ0),
+ * the carcass steps down under it, and a gooseneck mixer stands behind. */
+const SX=.46,SZ=.36,SZ0=.02;
+function sinkTop(b:Builder,w:number,d:number,h:number){
+ const W=w+.005,D=d+.02,zc=.005,t=.05,low=h-.25;
+ const top=new T.Shape([new T.Vector2(-W/2,-D/2),new T.Vector2(W/2,-D/2),new T.Vector2(W/2,D/2),new T.Vector2(-W/2,D/2)]);
+ // Shape y is minus world z once the slab is laid flat.
+ const hole=new T.Path(),r=.035,hx=SX/2,y0=-(SZ0-zc),hz=SZ/2;
+ hole.moveTo(-hx+r,y0-hz);hole.lineTo(hx-r,y0-hz);hole.absarc(hx-r,y0-hz+r,r,-Math.PI/2,0,false);hole.lineTo(hx,y0+hz-r);hole.absarc(hx-r,y0+hz-r,r,0,Math.PI/2,false);
+ hole.lineTo(-hx+r,y0+hz);hole.absarc(-hx+r,y0+hz-r,r,Math.PI/2,Math.PI,false);hole.lineTo(-hx,y0-hz+r);hole.absarc(-hx+r,y0-hz+r,r,Math.PI,Math.PI*1.5,false);
+ top.holes.push(hole);const g=new T.ExtrudeGeometry(top,{depth:t,bevelEnabled:false,curveSegments:8});g.rotateX(-Math.PI/2);b.add2(g,[0,h-t,zc],'top');
+ // Carcass: full width below the bowl, a ring of panels around it above.
+ const z0=-d/2,z1=d/2-.02,side=w/2-SX/2-.012;
+ b.box([0,(.07+low)/2,-.01],[w,low-.07,d-.02],'black');
+ for(const sg of [-1,1])b.box([sg*(w/2-side/2),(low+h-t)/2,-.01],[side,h-t-low,d-.02],'black');
+ const zf=SZ0+SZ/2+.01,zb=SZ0-SZ/2-.01;b.box([0,(low+h-t)/2,(zf+z1)/2],[SX+.03,h-t-low,z1-zf],'black');b.box([0,(low+h-t)/2,(z0+zb)/2],[SX+.03,h-t-low,zb-z0],'black');
+ // Bowl: brushed steel walls and floor, basket drain.
+ const iw=SX-.01,id=SZ-.01,bd=.19,yb=h-t-bd;
+ b.box([0,yb,SZ0],[iw,.008,id],steel);for(const sg of [-1,1]){b.box([sg*iw/2,yb+bd/2,SZ0],[.006,bd,id],steel);b.box([0,yb+bd/2,SZ0+sg*id/2],[iw,bd,.006],steel);}
+ b.cyl([0,yb+.006,SZ0+.04],.042,.042,.004,steel);b.cyl([0,yb+.007,SZ0+.04],.03,.03,.004,'#2a2c2d');for(let i=0;i<6;i++)b.box([0,yb+.0095,SZ0+.04],[.05,.002,.004],steel,[0,i*Math.PI/6,0]);
+ // Gooseneck mixer with a side lever.
+ const zt=SZ0-SZ/2-.06;b.cyl([0,h+.02,zt],.026,.03,.04,steel);b.cyl([0,h+.09,zt],.016,.016,.11,steel);
+ const neck=new T.CubicBezierCurve3(new T.Vector3(0,h+.14,zt),new T.Vector3(0,h+.42,zt),new T.Vector3(0,h+.42,zt+.24),new T.Vector3(0,h+.26,zt+.24));
+ b.add2(new T.TubeGeometry(neck,40,.011,14,false),[0,0,0],steel);b.cyl([0,h+.25,zt+.24],.014,.012,.03,steel);
+ b.box([.045,h+.1,zt],[.07,.012,.014],steel,[0,0,.35]);
+}
 function counter(b:Builder,it:PlanItem){
  const {w,d,h}=it,s=it.style;
  if(s==='tall'){b.box([0,h/2,0],[w,h,d],'black');const n=2;for(let i=0;i<n;i++)for(const [y,ph] of [[.55,.9],[1.62,1.14]] as const)panel(b,-w/2+(i+.5)*w/n,y,d/2,w/n,ph,i%2?-1:1);b.box([0,h-.04,.02],[w+.03,.08,d+.05],'black');return;}
@@ -128,13 +155,18 @@ function counter(b:Builder,it:PlanItem){
   for(let i=0;i<6;i++)b.lathe([-.17+(i%3)*.17,y+(i<3?.006:.165),-.2+(i%2)*.16],[[0,0],[.045,0],[.05,.03],[.03,.055],[0,.06]],['#c08a4e','#e9d8b4','#6b3a22'][i%3],18);
   b.box([.05,y+.012,d*.36],[.2,.024,.16],'#1b1b1d');b.box([.05,y+.13,d*.34],[.26,.18,.014],'#17181a',[-.3,0,0]);return;}
  // Back counters: panelled front, stone top, splashback shelf with LED.
- b.box([0,.05,-.02],[w-.02,.1,d-.06],'black');b.box([0,h/2+.02,-.01],[w,h-.1,d-.02],'black');b.box([0,h-.025,.005],[w+.005,.05,d+.02],'top');
+ b.box([0,.05,-.02],[w-.02,.1,d-.06],'black');
+ if(s==='machine'){b.box([0,h/2+.02,-.01],[w,h-.1,d-.02],'black');b.box([0,h-.025,.005],[w+.005,.05,d+.02],'top');}else sinkTop(b,w,d,h);
  const n=Math.max(2,Math.round(w/.5)),pw=w/n;for(let i=0;i<n;i++)panel(b,-w/2+pw*(i+.5),.1+(h-.16)/2,d/2-.012,pw,h-.17,i%2?-1:1);
  b.box([0,h+.3,-d/2+.012],[w,.6,.02],'top');
  for(const y of [h+.62,h+1.0]){b.box([0,y,-d/2+.13],[w,.03,.24],'black');b.box([0,y-.02,-d/2+.235],[w-.04,.008,.012],'led');}
  for(const x of [-w/2+.02,w/2-.02])b.box([x,h+.82,-d/2+.12],[.03,.42,.22],'black');
- if(s==='machine'){espresso(b,-.2,h,.02);grinder(b,.34,h,.04);grinder(b,.56,h,.04);bottles(b,-w*.4,w*.1,h+.635,-d/2+.12,3);for(let i=0;i<6;i++)cup(b,w*.16+i*.095,h+.635,-d/2+.12);bottles(b,-w*.42,w*.42,h+1.015,-d/2+.12,17);}
- else{b.box([0,h-.004,.02],[.46,.012,.36],steel);b.box([0,h-.07,.02],[.4,.12,.3],'#8e989a');b.cyl([0,h+.14,-.16],.012,.014,.28,steel);b.cyl([0,h+.275,-.08],.01,.01,.17,steel,[Math.PI/2,0,0]);for(let i=0;i<8;i++)cup(b,-w*.38+i*.11,h+.635,-d/2+.12);ornament(b,-w*.25,h+1.015,-d/2+.12,.9,1);books(b,0,w*.38,h+1.015,-d/2+.12,.2,9);}
+ // What sits on the two splashback shelves depends on the room: prep kitchen in the basement,
+ // a home kitchen on floor 11, the coffee bar on floor 1. The machine side keeps bottles on top.
+ const room:ShelfKind=FLOOR.id==='b1'?'kitchen':FLOOR.id==='f11'?'homekitchen':'coffee',seed=hashStr(it.id);
+ dressShelf(b,room,-w/2+.04,w/2-.04,h+.635,-d/2+.13,.2,.33,seed);
+ dressShelf(b,s==='machine'&&FLOOR.id!=='b1'?'bar':room,-w/2+.04,w/2-.04,h+1.015,-d/2+.13,.2,.42,seed+1);
+ if(s==='machine'){espresso(b,-.2,h,.02);grinder(b,.34,h,.04);grinder(b,.56,h,.04);}
 }
 
 /** Washroom vanity: floating black stone trough, oak drawers, vessel basin, mirror with two light bars, towels. */
@@ -161,7 +193,7 @@ export function buildLobby(b:Builder,it:PlanItem){
   b.skin([-w*.3,h,0],[[0,0],[.06,0],[.075,.02],[.12,.12],[.125,.2],[.07,.3],[.045,.34],[.06,.38]],'sk:vase_satsuma',48);
   for(let i=0;i<11;i++){const a=i*2.4,t=.16+rnd(i)*.3,len=.3+rnd(i+5)*.22,x=-w*.3+Math.sin(a)*t*len,z=Math.cos(a)*t*len*.5;b.box([(-w*.3+x)/2,h+.36+len*.45,z/2],[.006,len,.006],'#4a3626',[Math.cos(a)*t*.5,0,-Math.sin(a)*t]);b.ball([x,h+.36+len*.9,z],[.036,.03,.036],i%3?'#f2d8cf':'#c9525a');}
   b.lathe([w*.32,h,0],[[0,0],[.07,0],[.08,.03],[.1,.1],[.06,.18],[.025,.2],[.025,.24]],'gl:#1d1b1c',40);b.lathe([w*.32,h+.23,0],[[.15,0],[.12,.22],[.0,.222]],'ds:#efdcb6',48);b.cyl([w*.32,h+.25,0],.1,.11,.03,'led');
-  for(let i=0;i<3;i++)b.box([.04,h+.016+i*.03,0],[.26-.02*i,.028,.19],['#cdbf9f','#33445c','#7a5c3c'][i],[0,i*.12,0]);
+  bookPile(b,.04,h,0,.19,.3,hashStr(it.id));
  }else if(k==='office_desk'){
   b.box([0,h-.015,0],[w-.01,.03,d],oak);for(const s of [-1,1])b.box([s*(w/2-.03),(h-.03)/2,0],[.03,h-.03,d-.06],'black');b.box([0,h-.2,-d/2+.06],[w-.08,.3,.018],'black');
   b.box([w*.3,h-.16,.04],[.36,.24,d-.14],'black');for(const y of [h-.1,h-.22])b.ball([w*.3,y,d/2-.02],[.01,.01,.01],gold);
@@ -171,8 +203,14 @@ export function buildLobby(b:Builder,it:PlanItem){
   for(let i=0;i<5;i++){const a=i*Math.PI*.4;b.box([Math.cos(a)*.14,.075,Math.sin(a)*.14],[.28,.03,.035],'#1c1b1b',[0,-a,0]);b.ball([Math.cos(a)*.27,.03,Math.sin(a)*.27],[.028,.028,.028],'#1c1b1b');}
   b.cyl([0,.25,0],.025,.03,.34,steel);b.soft([0,.46,.02],[.5,.1,.48],'amber');b.soft([0,.74,-.23],[.46,.5,.08],'amber',[-.12,0,0]);for(const s of [-1,1]){b.box([s*.27,.62,0],[.04,.03,.28],'#1c1b1b');b.box([s*.27,.53,-.08],[.03,.18,.03],'#1c1b1b');}
  }else if(k==='storage_shelf'){
+  // Open shelving dressed for what the room stores (named in the drawing); the uniform store is a hanging rail.
+  const name=it.name||'',seed=hashStr(it.id);
+  if(/đồng phục/i.test(name)){uniformRail(b,w,h,d,seed);return;}
+  const kind:ShelfKind=/đồ uống/i.test(name)?'drinks':/văn phòng/i.test(name)?'office':/sound/i.test(name)?'sound':FLOOR.id==='f2'?'spa':'supplies';
   for(const x of [-w/2+.02,0,w/2-.02])b.box([x,h/2,0],[.03,h,d],'black');
-  for(let r=0;r<5;r++){const y=.08+r*(h-.1)/4;b.box([0,y,0],[w,.026,d],oak);if(r<4)for(let i=0;i<6;i++)if(rnd(r*7+i)<.8){const bh=.2+rnd(r+i*3)*.12;b.box([-w/2+.2+i*(w-.4)/5,y+.013+bh/2,0],[.28,bh,d*.8],['#b89b72','#8a8f93','#d8d0c0'][Math.floor(rnd(r*3+i)*3)]);}}
+  const gap=(h-.1)/4;
+  for(let r=0;r<5;r++){const y=.08+r*gap;b.box([0,y,0],[w,.026,d],oak);
+   if(r<4)for(const [x0,x1] of [[-w/2+.035,-.015],[.015,w/2-.035]])dressShelf(b,kind,x0,x1,y+.013,0,d-.02,gap-.03,seed+r*2+(x0<0?0:1));}
  }else if(k==='side_table'){
   b.lathe([0,0,0],[[0,0],[w*.36,0],[w*.38,.02],[w*.2,h*.45],[w*.34,h-.04],[0,h-.04]],'gl:#1a1817',48);b.lathe([0,h-.04,0],[[0,0],[w/2-.006,0],[w/2,.01],[w/2,.034],[w/2-.006,.04],[0,.04]],'top',56);
   b.lathe([0,h,0],[[0,0],[.06,0],[.07,.03],[.09,.1],[.05,.17],[.022,.19],[.022,.22]],'gl:#23201f',40);b.lathe([0,h+.21,0],[[.15,0],[.125,.22],[0,.222]],'ds:#f0dfbc',48);b.cyl([0,h+.23,0],.1,.11,.03,'led');

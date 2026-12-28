@@ -2,7 +2,7 @@ import {Component,Suspense,useMemo,type ReactNode} from 'react';
 import {useGLTF} from '@react-three/drei';
 import * as T from 'three';
 import {plan,expand} from '../data/layout';
-import {REALISTIC} from '../data/themes';
+import {REALISTIC,PALETTE} from '../data/themes';
 import {useWallMode} from './realView';
 
 /* =====================================================================
@@ -102,8 +102,9 @@ function HeroDecorInner(){
   });
 
   // Add real cloth-sculpted throw pillows onto the lounge sofa
+  // (Trúc keeps the sofa's own plain cushions: the printed chevrons belong to the warmer themes.)
   const sofa=plan.items.find(i=>i.catalogKey==='sofa_lounge');
-  if(sofa){
+  if(sofa&&PALETTE?.column!=='bamboo'){
    const a=sofa.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
    const pt=(lx:number,lz:number):[number,number,number]=>[sofa.x+lx*c-lz*s,.43,sofa.y+lx*s+lz*c];
    g.add(prepClone(pillows.scene,pt(-.85,-.08),-a+.12,.85));

@@ -3,6 +3,7 @@ import {useGLTF} from '@react-three/drei';
 import * as T from 'three';
 import {CEILING_HEIGHT} from '../data/realistic';
 import {prepFohGlb} from './Furniture';
+import {PALETTE} from '../data/themes';
 
 /* =====================================================================
  * D02 · DiningPendant: Cycles-audited SOLAVITA Indochine 36-pleat
@@ -38,6 +39,8 @@ function DiningPendantInner({x,z,bottom=2.5,lamp}:{x:number;z:number;bottom?:num
 }
 
 export function DiningPendant(props:{x:number;z:number;bottom?:number;lamp:string}){
+ // Trúc: the woven bamboo serpents and the table lamps light the tables.
+ if(PALETTE?.column==='bamboo')return null;
  return <Suspense fallback={null}><DiningPendantInner {...props}/></Suspense>;
 }
 

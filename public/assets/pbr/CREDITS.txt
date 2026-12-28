@@ -16,3 +16,5 @@ leather_white: Rob Tuytel
 herringbone_parquet: Jenelle van Heerden, Sergej Majboroda
 wool_boucle: colormass, Rico Cilliers
 brown_leather: Rob Tuytel
+painted_concrete_02: Rob Tuytel
+long_white_tiles: Jenelle van Heerden, Sergej Majboroda

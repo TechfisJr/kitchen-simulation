@@ -10,6 +10,7 @@ import {useShift} from '../service/sim';
 import {useLayoutEditor} from '../ui/LayoutEditor';
 import {REALISTIC,PALETTE} from '../data/themes';
 import * as luxe from './luxe';
+import * as truc from './truc';
 import * as kit from './themeKit';
 import {pbr} from './pbr';
 import {CEILING_HEIGHT} from '../data/realistic';
@@ -67,7 +68,8 @@ function Downlights(){
 function FloorTransitions(){
  const p=PALETTE;
  const built=useMemo(()=>{
-  if(!p)return null;
+  // Trúc: one continuous black marble floor, no zone borders.
+  if(!p||p.column==='bamboo')return null;
   const brassList:T.BufferGeometry[]=[],borderList:T.BufferGeometry[]=[];
   const fohZones=ZONES.filter(z=>z.kind==='terrazzo'||z.kind==='walnut');
   const yB=.0085,yD=.0075,bw=.024,dw=.085;
@@ -160,9 +162,10 @@ export function Architecture(){
  const floors=useMemo(()=>{const P=PALETTE;const base={
   kitchen:pbr('anti_skid_tiles',{color:'#8f9893',roughness:.78}),
   // Lumière: herringbone oak in the dining room and lounge (70 mm blocks), Calacatta slabs in the lobby.
-  oak:P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floor,roughness:.44,clearcoat:.22,clearcoatRoughness:.24,period:2.4}):pbr('oak_wood_planks',{color:P?.floor??'#b48a5c',roughness:.50,clearcoat:.16,clearcoatRoughness:.28}),
-  walnut:P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floorLounge,roughness:.42,clearcoat:.24,clearcoatRoughness:.22,period:2.4}):pbr('oak_wood_planks',{color:P?.floorLounge??'#6b4932',roughness:.48,clearcoat:.18,clearcoatRoughness:.26}),
-  terrazzo:P?.column==='onyx'?luxe.calacatta(1.6):pbr('terrazzo_tiles',{color:P?.lobby[0]??'#e4ddcd',roughness:.34,clearcoat:.35,clearcoatRoughness:.14}),
+  // Trúc: polished Nero Marquina everywhere the guests walk (the photos' black marble floor).
+  oak:P?.column==='bamboo'?truc.marble(1.8,true):P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floor,roughness:.44,clearcoat:.22,clearcoatRoughness:.24,period:2.4}):pbr('oak_wood_planks',{color:P?.floor??'#b48a5c',roughness:.50,clearcoat:.16,clearcoatRoughness:.28}),
+  walnut:P?.column==='bamboo'?truc.marble(1.8,true):P?.column==='onyx'?pbr('herringbone_parquet',{color:P.floorLounge,roughness:.42,clearcoat:.24,clearcoatRoughness:.22,period:2.4}):pbr('oak_wood_planks',{color:P?.floorLounge??'#6b4932',roughness:.48,clearcoat:.18,clearcoatRoughness:.26}),
+  terrazzo:P?.column==='bamboo'?truc.marble(1.8,true):P?.column==='onyx'?luxe.calacatta(1.6):pbr('terrazzo_tiles',{color:P?.lobby[0]??'#e4ddcd',roughness:.34,clearcoat:.35,clearcoatRoughness:.14}),
   wc:pbr('interior_tiles',{color:P?.wcStone[0]??'#dcdcd6',roughness:.34,clearcoat:.35,clearcoatRoughness:.12}),
  } as Record<FloorKind,T.MeshPhysicalMaterial>;
  if(!useLm)return base;
@@ -175,7 +178,7 @@ export function Architecture(){
  const zoneMaterials=useMemo(()=>ZONES.map((z,i)=>{const m=floors[z.kind].clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-i;return m;}),[floors]);
  // Indochine walls: woven grasscloth (from the Royal Indochine Gold photos); Zen keeps fine plaster.
  const plaster=useMemo(()=>{
-  const wallBase=PALETTE?.column==='chinoiserie'?grasscloth(PALETTE.wall):kit.paint(PALETTE?.wall??'#efe8da',.88);
+  const wallBase=PALETTE?.column==='chinoiserie'?grasscloth(PALETTE.wall):PALETTE?.column==='bamboo'?truc.plaster():kit.paint(PALETTE?.wall??'#efe8da',.88);
   const ceilBase=pbr('beige_wall_001',{color:PALETTE?.ceiling??'#ece6d8',roughness:.95,normalScale:.3,side:T.BackSide});
   if(!useLm)return {wall:wallBase,ceiling:ceilBase};
   const wall=wallBase.clone();wall.lightMap=lm!.walls;wall.lightMapIntensity=lightPreset.lightMapWalls;

@@ -17,6 +17,7 @@ import * as kit from './themeKit';
 import * as luxe from './luxe';
 import * as photo from './photo';
 import {pbr} from './pbr';
+import {IS_BASEMENT,BasementMarkings,BasementServices,epoxy,quarry,wallPaint,dado,bumper,subway,soffit,tiledAt} from './basement';
 
 /* =====================================================================
  * Shell of a floor described by data (FloorDecor in data/floors/*): slab, floor finishes,
@@ -38,10 +39,20 @@ function finish(kind:FinishKind):T.Material{
  switch(kind){
   case 'portoro':return photo.portoro();
   // Navy ground with gold vines and birds: the bedroom carpet of the sample photos (MAP THẢM sheet).
-  case 'carpet':{const m=photo.carpet().clone();m.color.setRGB(1.25,1.25,1.5);return m;}
+  case 'carpet':{const m=photo.carpet().clone();m.color.setRGB(1.25,1.25,1.5);
+   // As the floor base it must stay under the finish areas laid over it (they set their own offsets).
+   m.polygonOffset=false;m.polygonOffsetFactor=0;return m;}
   case 'herringbone':return pbr('herringbone_parquet',{color:p.floor,roughness:.44,clearcoat:.2,clearcoatRoughness:.26,period:2.4});
   case 'plank':return pbr('oak_wood_planks',{color:p.floorLounge,roughness:.5,clearcoat:.16,clearcoatRoughness:.28});
   case 'terrazzo':return pbr('terrazzo_tiles',{color:'#b9b1a2',roughness:.4,clearcoat:.2,clearcoatRoughness:.2});
+  // Hotel rooms: wide dark walnut boards under a satin lacquer (sample photos 2, 7, 12, 24-29).
+  case 'walnut':return pbr('oak_wood_planks',{color:'#3a281c',roughness:.42,clearcoat:.35,clearcoatRoughness:.22,period:2.4});
+  // Hotel corridors: royal-blue cut-pile carpet (sample photos 6, 10, 19).
+  // Measured off photos 10 and 19: sRGB ~ (18,36,64) in the shade, (45,64,103) under the downlights. A strong blue
+  // sheen made it read as plastic; the pile now only lifts the colour a little at grazing angles.
+  case 'epoxy':return epoxy();
+  case 'quarry':return quarry();
+  case 'runner':return pbr('velour_velvet',{color:'#1f2d55',roughness:.96,sheen:.5,sheenColor:'#2f416c',sheenRoughness:.62,normalScale:1,period:.35});
   default:return p.column==='noir'?pbr('marble_01',{color:p.lobby[0],roughness:.24,clearcoat:.55,clearcoatRoughness:.08,period:1.6}):luxe.calacatta(1.8);
  }
 }
@@ -82,17 +93,32 @@ function Perimeter({decor}:{decor:FloorDecor}){
   // Interior side (+z in wall space) decides whether this stretch gets millwork.
   const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len,plain=!!FLOOR.plainAt?.(mx+nx*.3,my+ny*.3);
   return <group key={i} position={[mx,0,my]} rotation={[0,ang,0]} onClick={e=>e.stopPropagation()}>
-   {kind==='glazed'?<Glazing len={len} h={h} full={full} curtain={full&&decor.curtains.includes(i)} sheer={sheer} drape={drape}/>:<SolidWall len={len} h={h} full={full} plain={plain}/>}
+   {kind==='glazed'?<Glazing len={len} h={h} full={full} curtain={full&&decor.curtains.includes(i)} sheer={sheer} drape={drape}/>:kind==='parapet'?<Parapet len={len} h={Math.min(h,PARAPET)}/>:<SolidWall len={len} h={h} full={full} plain={plain} a={a as P2} b={b as P2} n={[nx,ny]}/>}
   </group>;})}</>;
 }
-function SolidWall({len,h,full,plain}:{len:number;h:number;full:boolean;plain:boolean}){
+/** Basement walls: charcoal dado and a PVC bumper rail, or white subway tile where the wall faces a tiled room
+ * (decided every 10 cm along the wall, a point 30 cm in front of it). Interior face = +z in wall space. */
+function BasementSkin({len,h,a,b,n}:{len:number;h:number;a:P2;b:P2;n:[number,number]}){
+ const runs=useMemo(()=>{const out:{u0:number;u1:number;tiled:boolean}[]=[];const step=.1,N=Math.max(1,Math.round(len/step));
+  for(let i=0;i<N;i++){const u=(i+.5)/N,x=a[0]+(b[0]-a[0])*u+n[0]*.3,y=a[1]+(b[1]-a[1])*u+n[1]*.3,t=tiledAt(x,y),u0=-len/2+len*i/N,u1=-len/2+len*(i+1)/N;
+   const last=out[out.length-1];if(last&&last.tiled===t)last.u1=u1;else out.push({u0,u1,tiled:t});}
+  return out;},[len,a,b,n]);
+ return <>{runs.map((r,i)=>{const w=r.u1-r.u0,c=(r.u0+r.u1)/2;return r.tiled
+  ?<mesh key={i} position={[c,1.05,.086]} material={subway()} receiveShadow><boxGeometry args={[w,2.1,.008]}/></mesh>
+  :<group key={i}><mesh position={[c,.55,.084]} material={dado()} receiveShadow><boxGeometry args={[w,1.1,.006]}/></mesh>
+    <mesh position={[c,.95,.094]} material={bumper()} castShadow receiveShadow><boxGeometry args={[w,.1,.022]}/></mesh>
+    <mesh position={[c,.05,.09]} material={bumper()} receiveShadow><boxGeometry args={[w,.1,.012]}/></mesh></group>;})}
+  {h>2.2&&<mesh position={[0,h-.01,.083]}><boxGeometry args={[len,.02,.004]}/><meshStandardMaterial color="#bfc1bd" roughness={.8}/></mesh>}</>;
+}
+function SolidWall({len,h,full,plain,a,b,n}:{len:number;h:number;full:boolean;plain:boolean;a:P2;b:P2;n:[number,number]}){
  const p=PALETTE!,geo=useMemo(()=>kit.metricBox(len+.14,full?h-.004:h,.16),[len,h,full]),face=useMemo(()=>kit.metricBox(len+.18,h-.4,.03),[len,h]),trims=useMemo(()=>full&&!plain?buildWallMouldingGeos(len,.16,h,{faces:[1],panels:true,acGrille:len>=3.5,crown:h>=MOULDING.H-.05,skirting:true}):null,[len,h,full,plain]);
  useEffect(()=>()=>{geo.dispose();face.dispose();},[geo,face]);useEffect(()=>()=>disposeMouldingGeos(trims),[trims]);
  return <>
   {/* Street side: pale stone facade on a black stone base. */}
   <mesh position={[0,h/2+.2,-.09]} geometry={face} material={pbr('marble_01',{color:'#cfc3ad',roughness:.6,period:2.2})} castShadow receiveShadow/>
   <mesh position={[0,.12,-.1]} material={photo.portoro()} castShadow receiveShadow><boxGeometry args={[len+.2,.56,.05]}/></mesh>
-  <mesh position={[0,(full?h-.004:h)/2,0]} geometry={geo} material={plain?kit.paint('#e4dfd4'):p.column==='noir'||p.column==='chinoiserie'?photo.grasscloth(p.wall):kit.paint(p.wall)} castShadow receiveShadow/>
+  <mesh position={[0,(full?h-.004:h)/2,0]} geometry={geo} material={IS_BASEMENT?wallPaint():plain?kit.paint('#e4dfd4'):p.column==='noir'||p.column==='chinoiserie'?photo.grasscloth(p.wall):kit.paint(p.wall)} castShadow receiveShadow/>
+  {IS_BASEMENT&&<BasementSkin len={len} h={h} a={a} b={b} n={n}/>}
   {!full&&<mesh position={[0,h+.005,0]}><boxGeometry args={[len+.14,.012,.165]}/><meshStandardMaterial color="#8d7a5e" roughness={.6}/></mesh>}
   {trims&&<>{trims.wood&&<mesh geometry={trims.wood} material={kit.wood(p.cornice)} receiveShadow/>}{trims.dark&&<mesh geometry={trims.dark} material={kit.wood(p.woodDark)} receiveShadow/>}{trims.brass&&<mesh geometry={trims.brass} material={kit.brass()}/>}{trims.led&&<mesh geometry={trims.led} material={kit.glow(p.lamp,2.5)}/>}
    {/* Light line at the foot of the wall, as along the sample corridors. */}
@@ -118,6 +144,29 @@ function Glazing({len,h,full,curtain,sheer,drape}:{len:number;h:number;full:bool
   <Merged boxes={frame} material={kit.wood(p.woodDark,.42)}/>
   {cloth&&<group raycast={quiet}><mesh geometry={cloth.sheer} material={sheer} position={[0,cloth.y,.12]}/>{cloth.list.map((c,i)=><mesh key={i} geometry={c.g} material={drape} position={[c.x,cloth.y,.19]} castShadow receiveShadow/>)}</group>}
  </>;
+}
+
+/** Roof parapet: stone upstand, a frameless glass balustrade and a timber handrail. */
+const PARAPET=1.1;
+function Parapet({len,h}:{len:number;h:number}){
+ const p=PALETTE!,wall=Math.min(h,.45);
+ return <>
+  <mesh position={[0,wall/2,-.02]} material={pbr('marble_01',{color:'#cfc3ad',roughness:.6,period:2.2})} castShadow receiveShadow><boxGeometry args={[len+.12,wall,.2]}/></mesh>
+  {h>wall+.1&&<><mesh position={[0,(wall+h)/2,-.02]} material={paneMaterial()}><boxGeometry args={[len,h-wall-.05,.016]}/></mesh>
+   <mesh position={[0,h-.02,-.02]} material={kit.wood(p.woodDark,.42)} castShadow><boxGeometry args={[len+.12,.05,.09]}/></mesh></>}
+ </>;
+}
+/** Terrace or balcony outside the outline: slab, paving and a glass balustrade on every edge. */
+function Deck({poly,kind}:{poly:P2[];kind:FinishKind}){
+ const mode=useWallMode(),h=mode==='plan'?.16:PARAPET;
+ const geos=useMemo(()=>{const shape=shapeOf(poly),top=metricGeometry(shape),slab=new T.ExtrudeGeometry(shape,{depth:.32,bevelEnabled:false});slab.translate(0,0,-.32);return {top,slab};},[poly]);
+ useEffect(()=>()=>{geos.top.dispose();geos.slab.dispose();},[geos]);
+ return <group>
+  <mesh geometry={geos.top} rotation={[-Math.PI/2,0,0]} position={[0,.002,0]} material={finish(kind)} receiveShadow/>
+  <mesh geometry={geos.slab} rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]}><meshStandardMaterial color="#3b3530" roughness={.9}/></mesh>
+  {poly.map((a,i)=>{const b=poly[(i+1)%poly.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.05)return null;
+   return <group key={i} position={[(a[0]+b[0])/2,0,(a[1]+b[1])/2]} rotation={[0,-Math.atan2(b[1]-a[1],b[0]-a[0]),0]}><Parapet len={len} h={h}/></group>;})}
+ </group>;
 }
 
 /* ---------- ceiling ---------- */
@@ -147,7 +196,7 @@ function Ceiling({decor}:{decor:FloorDecor}){
   // Downlights in threes, clear of trays and walls (sample photos).
   const poly=plan.room.walls as P2[],hit=(x:number,z:number,m:number)=>decor.trays.some(t=>t.shape==='round'?Math.hypot(x-t.x,z-t.y)<t.w/2+m:Math.abs(x-t.x)<t.w/2+m&&Math.abs(z-t.y)<t.d/2+m);
   const spots:[number,number,number][]=[];
-  for(let x=1;x<plan.room.width;x+=1.55)for(let z=.8;z<plan.room.depth;z+=1.55)if([[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]].every(([u,v])=>inside(poly,x+u,z+v))&&!hit(x,z,.32))for(const o of [-.13,0,.13])spots.push([x+o,H-.003,z]);
+  if(!IS_BASEMENT)for(let x=1;x<plan.room.width;x+=1.55)for(let z=.8;z<plan.room.depth;z+=1.55)if([[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45]].every(([u,v])=>inside(poly,x+u,z+v))&&!hit(x,z,.32))for(const o of [-.13,0,.13])spots.push([x+o,H-.003,z]);
   for(const t of decor.trays)if(t.shape==='rect')for(const s of [-1,0,1])for(const o of [-.13,0,.13])spots.push([t.x+s*t.w*.3+o,H+RECESS-.003,t.y]);
   const disc=new T.CircleGeometry(.034,14);disc.rotateX(Math.PI/2);const lamp=new T.InstancedMesh(disc,new T.MeshStandardMaterial({color:'#fff4dc',emissive:'#ffdfae',emissiveIntensity:2.6}),spots.length);
   const rim=new T.RingGeometry(.034,.046,14);rim.rotateX(Math.PI/2);const rims=new T.InstancedMesh(rim,new T.MeshStandardMaterial({color:'#4b3d2f',metalness:.5,roughness:.5}),spots.length),o=new T.Object3D();
@@ -155,13 +204,14 @@ function Ceiling({decor}:{decor:FloorDecor}){
   return {main:metricGeometry(outline),wood:mergeOrNull(wood.map(g=>g.index?g.toNonIndexed():g)),led:mergeOrNull(led.map(g=>g.index?g.toNonIndexed():g)),riser:mergeOrNull(riser),inner:mergeOrNull(inner),lamp,rims};
  },[decor]);
  const plaster=pbr('beige_wall_001',{color:p.ceiling,roughness:.6,normalScale:.15,clearcoat:.18,clearcoatRoughness:.35,side:T.DoubleSide});
- const underside=pbr('beige_wall_001',{color:p.ceiling,roughness:.6,normalScale:.15,clearcoat:.18,clearcoatRoughness:.35,side:T.BackSide});
+ const underside=IS_BASEMENT?soffit(T.BackSide):pbr('beige_wall_001',{color:p.ceiling,roughness:.6,normalScale:.15,clearcoat:.18,clearcoatRoughness:.35,side:T.BackSide});
  return <group raycast={quiet}>
   <mesh geometry={built.main} rotation={[-Math.PI/2,0,0]} position={[0,H,0]} material={underside} raycast={quiet}/>
   <mesh geometry={built.main} rotation={[-Math.PI/2,0,0]} position={[0,H+CEILING_SKIN,0]} material={ceilingTop(p.ceiling)} raycast={quiet}/>
   {built.riser&&<mesh geometry={built.riser} material={plaster} raycast={quiet}/>}{built.inner&&<mesh geometry={built.inner} material={plaster} raycast={quiet}/>}
   {built.wood&&<mesh geometry={built.wood} material={kit.wood(p.woodDark,.42)} raycast={quiet}/>}{built.led&&<mesh geometry={built.led} material={kit.glow(p.lamp,2.6)} raycast={quiet}/>}
   <primitive object={built.lamp}/><primitive object={built.rims}/>
+  {IS_BASEMENT&&<BasementServices/>}
  </group>;
 }
 
@@ -190,22 +240,25 @@ function Cladding({x,y,rot,w}:{x:number;y:number;rot:number;w:number}){
 
 /* ---------- plants ---------- */
 const PLANT={potted:'/assets/furniture/plant_potted_hero.glb',pachira:'/assets/furniture/plant_pachira_hero.glb'};
-function Plants({list}:{list:FloorDecor['plants']}){
+function Plants({list,outdoor}:{list:FloorDecor['plants'];outdoor?:boolean}){
  const potted=useGLTF(PLANT.potted),pachira=useGLTF(PLANT.pachira);
  const group=useMemo(()=>{const g=new T.Group();for(const q of list){const c=(q.kind==='potted'?potted:pachira).scene.clone(true);c.position.set(q.x,0,q.y);c.rotation.y=q.rot??q.x*2.3;c.scale.setScalar(q.scale);
-  c.traverse(o=>{o.raycast=()=>{};if(!(o instanceof T.Mesh))return;o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial&&(m.transparent||m.alphaTest>0||/leaves/i.test(m.name))){m.alphaTest=Math.max(m.alphaTest,.4);m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide;}});
-  g.add(c);}return g;},[potted,pachira,list]);
- return <primitive object={group}/>;
+  c.traverse(o=>{o.raycast=()=>{};if(!(o instanceof T.Mesh))return;o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial&&(m.transparent||m.alphaTest>0||/leaves/i.test(m.name))){m.alphaTest=Math.max(m.alphaTest,.4);m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide;
+   // out in the sun a leaf lets light through: without it the dark scanned leaves read black against the sky
+   if(outdoor&&/leaves/i.test(m.name)&&!m.userData.sunlit){m.userData.sunlit=true;m.color.setScalar(1.5);m.emissiveMap=m.map;m.emissive.setRGB(1.1,1.7,.55);m.emissiveIntensity=.55;m.needsUpdate=true;}}});
+  g.add(c);}return g;},[potted,pachira,list,outdoor]);
+ // a tree's planter is planted over with low ground cover, the trunk coming up through it
+ return <><primitive object={group}/>{list.map((q,i)=>q.bed&&<group key={i} position={[q.x,.57,q.y]} rotation={[0,deg(q.bed[2]),0]}><Hedge w={q.bed[0]-.14} d={q.bed[1]-.14} h={.26} seed={i*53+7} core={false}/></group>)}</>;
 }
 
 /* ---------- outside the main entrance ---------- */
 /** Clipped hedge: many small leaves over a soft box. */
-function Hedge({w,d,h,seed}:{w:number;d:number;h:number;seed:number}){
+function Hedge({w,d,h,seed,core=true}:{w:number;d:number;h:number;seed:number;core?:boolean}){
  const mesh=useMemo(()=>{const n=Math.round(w*d*2600),g=new T.PlaneGeometry(.05,.085,1,2),a=g.getAttribute('position');for(let i=0;i<a.count;i++){if(Math.abs(a.getY(i))>.03)a.setX(i,a.getX(i)*.25);}
   const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:'#ffffff',side:T.DoubleSide,roughness:.7}),n),o=new T.Object3D(),c=new T.Color();let s=seed;const r=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296;};
   for(let i=0;i<n;i++){const u=r()*2-1,v=r()*2-1,e=r();o.position.set(u*w/2,h*(.25+.75*Math.sqrt(e))+Math.sin(u*9+v*5)*.03,v*d/2);o.rotation.set(r()*3,r()*6.3,r()*3);o.scale.setScalar(.7+r()*.7);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.setHSL(.27+r()*.06,.32+r()*.2,.16+e*.16));}
   m.castShadow=true;m.receiveShadow=true;m.raycast=()=>{};return m;},[w,d,h,seed]);
- return <><mesh position={[0,h*.4,0]}><boxGeometry args={[w*.94,h*.8,d*.9]}/><meshStandardMaterial color="#1d2a18" roughness={1}/></mesh><primitive object={mesh}/></>;
+ return <>{core&&<mesh position={[0,h*.4,0]}><boxGeometry args={[w*.94,h*.8,d*.9]}/><meshStandardMaterial color="#1d2a18" roughness={1}/></mesh>}<primitive object={mesh}/></>;
 }
 function Exterior({e}:{e:NonNullable<FloorDecor['exterior']>}){
  const full=useWallMode()==='full',p=PALETTE!,drop=-e.street,s=e.steps,depth=s.y1-s.y0,cy=(s.y0+s.y1)/2,n=s.risers-1,run=(s.x1-s.x0)/n,rise=drop/s.risers;
@@ -237,14 +290,16 @@ export function FloorShell({decor}:{decor:FloorDecor}){
  return <group onClick={floorClick}>
   <mesh geometry={base} rotation={[-Math.PI/2,0,0]} receiveShadow material={finish(decor.base)}/>
   <Finishes decor={decor}/>
+  {IS_BASEMENT&&<BasementMarkings/>}
   <mesh geometry={slab} rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]} onClick={e=>e.stopPropagation()}><meshStandardMaterial color="#3b3530" roughness={.9}/></mesh>
   <Perimeter decor={decor}/>
-  {full&&ceiling&&<Ceiling decor={decor}/>}
+  {full&&ceiling&&!decor.open&&<Ceiling decor={decor}/>}
+  {decor.decks?.map((d,i)=><Deck key={i} {...d}/>)}
   {full&&decor.cladding.map((c,i)=><Cladding key={i} {...c}/>)}
   {full&&decor.paintings.map(d=><Painting key={d.id} d={d}/>)}
   {full&&decor.pendants.map(([x,y],i)=><DiningPendant key={i} x={x} z={y} bottom={1.95} lamp={p.lamp}/>)}
   {full&&decor.chandelier&&<CrystalChandelier at={[decor.chandelier.x,decor.chandelier.y]} p={p}/>}
-  <Suspense fallback={null}>{mode!=='plan'&&<Plants list={decor.plants}/>}</Suspense>
+  <Suspense fallback={null}>{mode!=='plan'&&<Plants list={decor.plants} outdoor={!!decor.open}/>}</Suspense>
   {decor.exterior&&<Exterior e={decor.exterior}/>}
  </group>;
 }
